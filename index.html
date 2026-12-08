@@ -1025,6 +1025,7 @@
 </head>
 <body>
 <header>
+  <div class="brand" id="myLogo" style="display:none"></div>
   <div class="brand-text">
     <h1 id="title">Dnevni plan pregledov</h1>
     <div id="subtitle">Predlog lahko pregledate, dopolnite in potrdite.</div>
@@ -1111,6 +1112,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none">
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -7027,6 +7029,30 @@ try { syncYearLog(); } catch (e) {}   // že opravljene preteklih dni zapišemo 
 applyLanguage();
 renderWelcome();
 </script>
-<script>if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+<script>
+(function () {
+  const K = "planApp_logo", box = document.getElementById("myLogo"), f = document.getElementById("logoFile");
+  function show() {
+    const d = localStorage.getItem(K);
+    box.textContent = "";
+    if (d && d.startsWith("data:image/")) { const i = new Image(); i.src = d; i.className = "ca-logo"; i.alt = ""; box.appendChild(i); box.style.display = ""; }
+    else box.style.display = "none";
+  }
+  document.getElementById("logoBtn").addEventListener("click", () => {
+    if (localStorage.getItem(K)) { if (confirm("Odstranim logotip s te naprave?\n(Novega potem izberete z istim gumbom.)")) { localStorage.removeItem(K); show(); } }
+    else f.click();
+  });
+  f.addEventListener("change", () => {
+    const x = f.files[0]; f.value = "";
+    if (!x) return;
+    if (!/^image\//.test(x.type)) { alert("Izberite sliko (PNG, JPG ali SVG)."); return; }
+    if (x.size > 1500000) { alert("Slika je prevelika (največ 1,5 MB)."); return; }
+    const r = new FileReader();
+    r.onload = () => { try { localStorage.setItem(K, r.result); show(); } catch (e) { alert("Slike ni bilo mogoče shraniti."); } };
+    r.readAsDataURL(x);
+  });
+  show();
+})();
+</script><script>if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
