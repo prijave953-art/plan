@@ -343,6 +343,7 @@
   #gpsTop.gps-on { color: #fff; background: #2e7d32; border-color: #2e7d32; }   /* zeleno = povezan z GPS (3.12.) */
   .badge-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; margin-top: 6px; }
   .badge-row button { width: auto; min-width: 0; white-space: nowrap; font-weight: 600; color: #23395d; line-height: 1.1; padding: 4px 6px; overflow: hidden; }
+  .leave-top .vac-of { font-size: .78em; font-weight: 500; color: #5b6b85; }
   .leave-top small { display: block; font-size: .62rem; font-weight: 500; color: #5b6b85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .leave-top.neg { color: #a32d2d; }
   dialog#leaveDialog { width: min(420px, 94vw); padding: 16px; border: 0; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
@@ -370,6 +371,19 @@
   .ot-stmt .leave-grid { margin-top: 6px; }
   .ot-head { margin: 0 0 6px; font-size: .92rem; }
   .ot-head small { color: #5b6b85; }
+  .ot-man { border: 1px dashed var(--ca-navy, #12345a); border-radius: 8px; padding: 8px; margin-bottom: 10px; background: #f6f8fb; font-size: .85rem; }
+  .ot-man-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+  .ot-man-row input, .ot-man-row select { width: auto; min-width: 0; min-height: 34px; padding: 4px 6px; font-size: .85rem; }
+  .ot-man-row #otManH { width: 70px; } .ot-man-row #otManN { flex: 1; min-width: 90px; } .ot-man-row #otManD { width: 140px; }
+  .ot-man-row button { width: auto; }
+  #otManHint { display: block; margin-top: 4px; color: #667; } #otManHint.err { color: #b3261e; }
+  .ot-tag { background: #eef2f8; border-radius: 4px; padding: 0 5px; font-size: .7rem; color: #34507a; }
+  .vac-pick { padding: 8px; border-bottom: 1px solid #eef1f6; font-size: .8rem; background: #fbfcfe; }
+  .vac-pick .vp-day { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 5px; }
+  .vac-pick .vp-day b { min-width: 70px; }
+  .vac-pick button { width: auto !important; min-height: 28px !important; padding: 2px 8px !important; font-size: .78rem !important; }
+  .vac-pick button.sel { border: 2px solid var(--ca-navy, #12345a) !important; font-weight: 600; }
+  .vac-row-btn { cursor: pointer; }
   .ot-list { max-height: 210px; overflow-y: auto; border: 1px solid var(--ca-line); border-radius: 8px; margin-bottom: 10px; }
   .ot-row { display: grid; grid-template-columns: 1fr auto 28px; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid #eef1f6; font-size: .82rem; }
   .ot-row:last-child { border-bottom: 0; }
@@ -1122,7 +1136,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 10:08</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 10:29</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -1363,6 +1377,17 @@
   <!-- ⏱ način: stanje, izpisek, seznam po dnevih; 🏖️ način: dopust -->
   <div id="otPart">
     <div class="ot-head" id="otHead"></div>
+    <div class="ot-man">
+      <b id="otManT">+ Ročni vpis</b>
+      <div class="ot-man-row">
+        <input type="date" id="otManD" aria-label="Datum">
+        <select id="otManS" aria-label="+ / −"><option value="-1">−</option><option value="1">+</option></select>
+        <input type="number" id="otManH" step="0.25" min="0" inputmode="decimal" placeholder="h" aria-label="h">
+        <input type="text" id="otManN" maxlength="40" placeholder="opomba">
+        <button type="button" class="small primary" id="otManAdd">Dodaj</button>
+      </div>
+      <small id="otManHint"></small>
+    </div>
     <div class="ot-list" id="otList"></div>
     <details class="ot-stmt"><summary id="otStmtSum">Nov izpisek</summary>
       <div class="leave-grid">
@@ -1988,7 +2013,8 @@ function renderLeaveTop() {
   const t = words(), v = document.getElementById("vacTop"), o = document.getElementById("otTop");
   if (!v || !o) return;
   const L = leaveInfo();
-  v.innerHTML = `🏖️ ${L.vacFree < 0 ? "−" : ""}${fmtNum(Math.abs(L.vacFree))}<small>${esc(t.vacLabel)}</small>`;
+  // 8.12.2026: ostanek / letošnji skupni dopust (prenos + 25 na 1.1.), npr. »4/29«
+  v.innerHTML = `🏖️ ${L.vacFree < 0 ? "−" : ""}${fmtNum(Math.abs(L.vacFree))}<span class="vac-of">/${fmtNum(L.vacYearTotal)}</span><small>${esc(t.vacLabel)}</small>`;
   v.title = `${t.leaveVacBal}: ${fmtNum(L.s.vacBalance)} (${L.s.vacAsOf}) − ${L.vacUsed} − ${L.vacPlanned} ${t.leavePlanned}`;
   v.classList.toggle("neg", L.vacFree < 0);
   o.innerHTML = `⏱ ~${fmtNum(L.otHours)} h<small>${esc(t.otLabel)}${L.otPlanned ? ` · ${L.otPlanned} ${esc(t.leavePlanned)}` : ""}</small>`;
@@ -2016,9 +2042,11 @@ function openLeaveDialog(mode) {
 function renderVacList() {
   const t = words(), L = leaveInfo(), year = localDateStr(new Date()).slice(0, 4);
   const neg = L.vacFree < 0;
-  const vf = L.vacFree, vfTxt = `${vf < 0 ? "−" : ""}${fmtNum(Math.abs(vf))} ${Math.abs(vf) === 1 ? t.vacDay1 : t.vacDays}`;
+  const vf = L.vacFree, vfTxt = `${vf < 0 ? "−" : ""}${fmtNum(Math.abs(vf))}/${fmtNum(L.vacYearTotal)} ${t.vacDays}`;
+  const carry = L.vacYearTotal - Number(L.s.vacPerYear);
+  const totTxt = `${year}: ${fmtNum(L.vacYearTotal)} = ${carry >= 0 ? fmtNum(carry) : "−" + fmtNum(-carry)} + ${fmtNum(L.s.vacPerYear)} · `;
   $("vacHead").innerHTML = `<div class="ot-big ${neg ? "vac-neg" : ""}">🏖️ ${esc(t.vacTitle)}: <b>${esc(vfTxt)}</b></div>` +
-    `<small>${esc(t.vacNewState.replace(/^Novo |^Neuer |^New /, "").replace(/^./, c => c.toUpperCase()))} ${formatDateShort(L.s.vacAsOf)}: ${fmtNum(L.s.vacBalance)} ${esc(t.vacDays)} · 1.1. +${fmtNum(L.s.vacPerYear)}${L.vacNext ? ` · ${Number(year) + 1}: −${L.vacNext}` : ""}</small>`;
+    `<small>${esc(totTxt)}${esc(t.vacNewState.replace(/^Novo |^Neuer |^New /, "").replace(/^./, c => c.toUpperCase()))} ${formatDateShort(L.s.vacAsOf)}: ${fmtNum(L.s.vacBalance)} ${esc(t.vacDays)} · 1.1. +${fmtNum(L.s.vacPerYear)}${L.vacNext ? ` · ${Number(year) + 1}: −${L.vacNext}` : ""}</small>`;
   // letošnji dopust + ves že vpisan dopust za naprej (tudi v naslednjem letu – tudi ta je odštet od stanja)
   const todayStr = localDateStr(new Date());
   const days = [...L.vac].filter(d => d.startsWith(year) || (d >= todayStr && d > L.s.vacAsOf)).sort();
@@ -2034,10 +2062,30 @@ function renderVacList() {
     : g.from.slice(0, 4) === g.to.slice(0, 4) ? `${dm(g.from)}–${dm(g.to)}${g.to.slice(0, 4)}`
     : `${dm(g.from)}${g.from.slice(0, 4)}–${dm(g.to)}${g.to.slice(0, 4)}`;
   // tekoče leto na vrhu (najnovejši najprej), nato naslednje leto (po vrsti)
+  // 8.12.2026: dnevi iz koledarja (Urlaub), ki so popravljeni v ZA ali »ne šteje« – ostanejo vidni z oznako
+  const M = manWords(), kinds = dayKinds(), seenM = leaveSeen();
+  const fixedDays = Object.keys(kinds).filter(d => kinds[d] !== "vac" && (d.startsWith(year) || d >= todayStr) && d > L.s.vacAsOf &&
+    isCountedWorkday(d) && (seenM[d] === "vac" || leaveKindRaw(d) === "vac"));
+  fixedDays.forEach(d => groups.push({from: d, to: d, n: 0, old: false, fixed: kinds[d]}));
+  groups.sort((a, b) => a.from.localeCompare(b.from));
   const cur = groups.slice().reverse(), later = [];   // 6.12.2026: strogo po datumu, najnovejše zgoraj
-  $("vacList").innerHTML = cur.concat(later).map(g =>
-    `<div class="ot-row${g.old ? " ot-old" : ""}"><span>${esc(span(g))}${g.old ? ` <small class="vac-plan">${esc(stmtWord())}</small>` : g.from >= today ? ` <small class="vac-plan">${esc(t.vacBooked)}</small>` : ""}</span>` +
-    `<span class="neg">−${g.n} ${esc(g.n === 1 ? t.vacDay1 : t.vacDays)}</span><span class="ot-del-sp"></span></div>`).join("");
+  $("vacList").innerHTML = cur.concat(later).map(g => {
+    const key = g.from + "|" + g.to, open = !g.old && vacPickOpen === key;
+    const row = g.fixed
+      ? `<div class="ot-row vac-row-btn" data-vg="${esc(key)}"><span>${esc(span(g))} <span class="ot-tag">${esc(M.fixed)}</span> ${esc(g.fixed === "ot" ? M.toZa : M.toNone)}</span>` +
+        `<span class="${g.fixed === "ot" ? "neg" : ""}">${g.fixed === "ot" ? "−" + zaHours(g.from) + " h" : "0"} ▾</span><span class="ot-del-sp"></span></div>`
+      : `<div class="ot-row${g.old ? " ot-old" : " vac-row-btn"}"${g.old ? "" : ` data-vg="${esc(key)}"`}><span>${esc(span(g))}${g.old ? ` <small class="vac-plan">${esc(stmtWord())}</small>` : g.from >= today ? ` <small class="vac-plan">${esc(t.vacBooked)}</small>` : ""}</span>` +
+        `<span class="neg">−${g.n} ${esc(g.n === 1 ? t.vacDay1 : t.vacDays)}${g.old ? "" : " ▾"}</span><span class="ot-del-sp"></span></div>`;
+    if (!open) return row;
+    // izbira za vsak dan v obdobju
+    const ds = [];
+    for (let d = g.from; d && d <= g.to; d = nextCountedWorkday(d)) if (L.vac.has(d) || fixedDays.includes(d)) ds.push(d);
+    return row + `<div class="vac-pick"><div>${esc(M.asks)}</div>` + ds.map(d => {
+      const k = kinds[d] || (L.vac.has(d) ? "vac" : "");
+      const b = (v, txt) => `<button type="button" class="small${k === v ? " sel" : ""}" data-vpd="${esc(d)}" data-vpk="${v}">${esc(txt)}</button>`;
+      return `<div class="vp-day"><b>${esc(shortDay(d))}</b>${b("vac", "🏖️ " + M.vac)}${b("ot", `⏱ ${M.za} −${zaHours(d)} h`)}${b("work", "✕ " + M.none)}</div>`;
+    }).join("") + `<small style="display:block;margin-top:6px;color:#667">${esc(M.only)}</small></div>`;
+  }).join("");
   $("vacList").hidden = !groups.length;
   // stari uvoz koledarja: večdnevni dopust ni pravilno viden → opozorilo
   // sproti iz trenutnega koledarja (po novem uvozu opozorilo takoj izgine)
@@ -2045,6 +2093,23 @@ function renderVacList() {
   if (calIsOld) $("vacList").insertAdjacentHTML("afterbegin",
     `<div class="ot-row vac-old">⚠ ${esc(t.calOldImport)}</div>`), $("vacList").hidden = false;
 }
+// 8.12.2026: tap na dan dopusta → izbira Dopust / ZA / Ne šteje (shrani v dayKinds, kot »Zaključi dan«)
+let vacPickOpen = "";
+document.addEventListener("click", event => {
+  const pick = event.target.closest("[data-vpd]");
+  if (pick) {
+    const d = pick.dataset.vpd, k = pick.dataset.vpk, m = dayKinds();
+    const raw = leaveSeen()[d] === "vac" || leaveKindRaw(d) === "vac" ? "vac" : "";
+    if (k === raw) delete m[d]; else m[d] = k;
+    saveDayKinds(m); touchLocal();
+    renderVacList(); renderAll();
+    return;
+  }
+  const row = event.target.closest("#vacList [data-vg]");
+  if (!row) return;
+  vacPickOpen = vacPickOpen === row.dataset.vg ? "" : row.dataset.vg;
+  renderVacList();
+});
 // vpis, ki je že zajet v vpisanem stanju (izpisek) – ostane na seznamu, a se ne šteje več
 function stmtWord() { return {sl: "v izpisku", de: "im Auszug", en: "in statement", hr: "u izvodu"}[lang()] || "v izpisku"; }
 function nextCountedWorkday(s) {
@@ -2068,10 +2133,18 @@ function renderOtList() {
   const t = words(), L = leaveInfo();
   $("otHead").innerHTML = `<div class="ot-big">⏱ ${esc(t.otTitle)}: <b>${fmtNum(L.otHours)} h</b></div>` +
     `<small>${esc(t.otStmt)} ${formatDateShort(L.s.otAsOf)}: ${fmtNum(L.s.otHours)} h</small>`;
+  const M = manWords(), kinds = dayKinds();
+  $("otManT").textContent = M.title; $("otManAdd").textContent = M.add; $("otManN").placeholder = M.note;
+  if (!$("otManHint").classList.contains("err")) $("otManHint").textContent = M.hint;
+  if (!$("otManD").value) $("otManD").value = localDateStr(new Date());
   $("otList").innerHTML = L.otList.length ? L.otList.map(e =>
-    `<div class="ot-row${e.old ? " ot-old" : ""}"><span>${esc(shortDay(e.d))}${e.kind === "za" ? " · Üst-Abbau" : ""}${e.old ? ` <small class="vac-plan">${esc(stmtWord())}</small>` : ""}</span>` +
+    `<div class="ot-row${e.old ? " ot-old" : ""}"><span>${esc(shortDay(e.d))}${e.kind === "za" ? " · Üst-Abbau" : ""}` +
+    (e.kind === "za" && kinds[e.d] === "ot" && leaveKindRaw(e.d) !== "ot" ? ` <span class="ot-tag">${esc(M.fixed)}</span>` : "") +
+    (e.kind === "man" ? ` <span class="ot-tag">${esc(M.tag)}</span>${e.n ? " " + esc(e.n) : ""}` : "") +
+    `${e.old ? ` <small class="vac-plan">${esc(stmtWord())}</small>` : ""}</span>` +
     `<span class="${e.h > 0 ? "pos" : "neg"}">${e.h > 0 ? "+" : "−"}${(Math.round(Math.abs(e.h) * 10) / 10).toLocaleString(lang() === "en" ? "en-GB" : "de-AT", {minimumFractionDigits: 1})} h</span>` +
-    (e.kind === "log" ? `<button type="button" class="ot-del" data-otdel="${esc(e.d)}" aria-label="${esc(t.failRemove)}">✕</button>` : `<span class="ot-del-sp"></span>`) +
+    (e.kind === "log" ? `<button type="button" class="ot-del" data-otdel="${esc(e.d)}" aria-label="${esc(t.failRemove)}">✕</button>`
+      : e.kind === "man" ? `<button type="button" class="ot-del" data-otman="${esc(e.id)}" aria-label="${esc(t.failRemove)}">✕</button>` : `<span class="ot-del-sp"></span>`) +
     `</div>`).join("") : "";
   $("otList").hidden = !L.otList.length;
 }
@@ -2081,6 +2154,23 @@ document.addEventListener("click", event => {
   const log = otLog(); delete log[b.dataset.otdel]; saveOtLog(log);
   renderOtList(); renderLeaveTop();
 });
+// ročni vpis ur: dodaj / izbriši (8.12.2026)
+document.addEventListener("click", event => {
+  const del = event.target.closest("[data-otman]");
+  if (del) { saveOtManual(otManual().filter(m => m.id !== del.dataset.otman)); renderOtList(); renderLeaveTop(); return; }
+  if (!event.target.closest("#otManAdd")) return;
+  const M = manWords(), hint = $("otManHint");
+  const d = $("otManD").value, h = parseFloat(String($("otManH").value).replace(",", "."));
+  const err = !d ? M.errD : !(h > 0) ? M.errH : "";
+  hint.classList.toggle("err", !!err);
+  if (err) { hint.textContent = err; return; }
+  const a = otManual();
+  a.push({id: "m" + Date.now().toString(36), d, h: Math.round(h * 100) / 100 * Number($("otManS").value), n: $("otManN").value.trim().slice(0, 40)});
+  saveOtManual(a);
+  $("otManH").value = ""; $("otManN").value = ""; hint.textContent = M.hint;
+  renderOtList(); renderLeaveTop();
+});
+["otManD", "otManH"].forEach(id => $(id).addEventListener("input", () => { const h = $("otManHint"); if (h.classList.contains("err")) { h.classList.remove("err"); h.textContent = manWords().hint; } }));
 document.addEventListener("click", event => {
   if (event.target.closest("#vacTop")) { openLeaveDialog("vac"); return; }
   if (event.target.closest("#otTop")) { openLeaveDialog("ot"); return; }
@@ -2157,6 +2247,26 @@ const LEAVE_DEFAULT = {vacBalance: 6, vacAsOf: "2026-11-23", vacPerYear: 25, otH
 const OTLOG_KEY = "inspectionPlanner_otlog";
 function otLog() { try { return JSON.parse(localStorage.getItem(OTLOG_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function saveOtLog(l) { try { localStorage.setItem(OTLOG_KEY, JSON.stringify(l)); } catch (e) {} }
+// 8.12.2026: ročni vpisi ur (npr. doma, zdravnik, za nazaj): [{id, d, h (+/−), n (opomba)}] – več na isti dan
+const OTMAN_KEY = "inspectionPlanner_otManual";
+function otManual() { try { const a = JSON.parse(localStorage.getItem(OTMAN_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function saveOtManual(a) { try { localStorage.setItem(OTMAN_KEY, JSON.stringify(a)); } catch (e) {} touchLocal(); }
+function manWords() {
+  return {
+    sl: {title: "+ Ročni vpis", add: "Dodaj", note: "opomba", hint: "+ ali − ure za kateri koli dan (tudi za nazaj)", tag: "ročno",
+      errD: "Izberite datum.", errH: "Vpišite ure (več kot 0).", fixed: "popravljeno", asks: "Ta dan šteje kot:", vac: "Dopust −1 dan",
+      za: "ZA", none: "Ne šteje", reset: "Kot v koledarju", only: "Velja samo na tej napravi, dokler se v koledarju ne popravi.", toZa: "→ ZA", toNone: "→ ne šteje"},
+    de: {title: "+ Manueller Eintrag", add: "Hinzufügen", note: "Notiz", hint: "+ oder − Stunden für jeden Tag (auch rückwirkend)", tag: "manuell",
+      errD: "Datum wählen.", errH: "Stunden eingeben (mehr als 0).", fixed: "korrigiert", asks: "Dieser Tag zählt als:", vac: "Urlaub −1 Tag",
+      za: "ZA", none: "Zählt nicht", reset: "Wie im Kalender", only: "Gilt nur auf diesem Gerät, bis es im Kalender korrigiert ist.", toZa: "→ ZA", toNone: "→ zählt nicht"},
+    en: {title: "+ Manual entry", add: "Add", note: "note", hint: "+ or − hours for any day (also past days)", tag: "manual",
+      errD: "Pick a date.", errH: "Enter hours (more than 0).", fixed: "corrected", asks: "This day counts as:", vac: "Leave −1 day",
+      za: "Time off (ZA)", none: "Doesn't count", reset: "As in calendar", only: "Only on this device, until it's fixed in the calendar.", toZa: "→ ZA", toNone: "→ doesn't count"},
+    hr: {title: "+ Ručni unos", add: "Dodaj", note: "napomena", hint: "+ ili − sati za bilo koji dan (i unazad)", tag: "ručno",
+      errD: "Izaberite datum.", errH: "Upišite sate (više od 0).", fixed: "ispravljeno", asks: "Ovaj dan se računa kao:", vac: "Godišnji −1 dan",
+      za: "ZA", none: "Ne računa se", reset: "Kao u kalendaru", only: "Vrijedi samo na ovom uređaju dok se ne ispravi u kalendaru.", toZa: "→ ZA", toNone: "→ ne računa se"}
+  }[lang()] || {};
+}
 // tedenske ure: do konca 2026 40 h, od 1.1.2027 38,5 h
 function weeklyHours(year) { return year >= 2027 ? 38.5 : 40; }
 // koliko ur odšteje en dan Üst-Abbau/ZA
@@ -2180,6 +2290,8 @@ function leaveInfo() {
   const vacPlanned = [...vac].filter(d => d >= todayStr && d > s.vacAsOf && d.slice(0, 4) <= curY).length;
   const vacNext = [...vac].filter(d => d > s.vacAsOf && d.slice(0, 4) > curY).length;   // vpisano za naslednje leto
   const vacFree = Number(s.vacBalance) + yearsAdded * Number(s.vacPerYear) - vacUsed - vacPlanned;
+  // 8.12.2026: letošnji skupni dopust = ostanek + ves letos vzet/vpisan dopust (= prenos iz lanskega leta + 25 na 1.1.)
+  const vacYearTotal = vacFree + [...vac].filter(d => d.slice(0, 4) === curY).length;
   // nadure: stanje z izpiska + nadure po dnevih (Zaključi dan) po izpisku − dnevi Üst-Abbau po izpisku do danes
   const otUsedDays = [...ot].filter(d => d > s.otAsOf && d <= todayStr).sort();
   const otUsed = otUsedDays.length;
@@ -2188,7 +2300,9 @@ function leaveInfo() {
   const logDays = Object.keys(log).filter(d => d > s.otAsOf).sort();
   const otPlus = logDays.reduce((sum, d) => sum + Number(log[d] || 0), 0);
   const otMinus = otUsedDays.reduce((sum, d) => sum + zaHours(d, ot), 0);
-  const otHours = Number(s.otHours) + otPlus - otMinus;
+  const man = otManual();
+  const otMan = man.filter(m => m.d > s.otAsOf).reduce((sum, m) => sum + Number(m.h || 0), 0);
+  const otHours = Number(s.otHours) + otPlus - otMinus + otMan;
   // seznam za okno ⏱: dnevi z nadurami (+/−) in dnevi Üst-Abbau, najnovejši zgoraj
   const year = todayStr.slice(0, 4);
   const oldLog = Object.keys(log).filter(d => d <= s.otAsOf && d.startsWith(year));
@@ -2197,8 +2311,9 @@ function leaveInfo() {
     .concat(otUsedDays.map(d => ({d, h: -zaHours(d, ot), kind: "za"})))
     .concat(oldLog.map(d => ({d, h: Number(log[d]), kind: "log", old: true})))
     .concat(oldZa.map(d => ({d, h: -zaHours(d, ot), kind: "za", old: true})))
+    .concat(man.filter(m => m.d > s.otAsOf || m.d.startsWith(year)).map(m => ({d: m.d, h: Number(m.h), kind: "man", id: m.id, n: m.n || "", old: m.d <= s.otAsOf})))
     .sort((a, b) => b.d.localeCompare(a.d));
-  return {s, vac, ot, vacFree, vacPlanned, vacNext, vacUsed, otHours, otUsed, otPlanned, otList};
+  return {s, vac, ot, vacFree, vacYearTotal, vacPlanned, vacNext, vacUsed, otHours, otUsed, otPlanned, otList};
 }
 function workdaysInfo(year) {
   const todayStr = localDateStr(new Date());
