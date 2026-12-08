@@ -1136,7 +1136,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 10:29</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 19:18</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -1574,7 +1574,7 @@ function askConfirm(text) {
 // note: Status2 iz vstopnice; missingKeys: true, če manjkajo ključi
 const TICKETS = [];
 // Tekoče stopnice / tekoči trak (Fahrtreppe, Rolltreppe, Fahrsteig) – lastna vrsta "escalator"
-// "Treppe" kot samostojna beseda (npr. Rennweg T-Center "Treppe AB/AUF") = tekoče stopnice;
+// "Treppe" kot samostojna beseda (npr. Muster-Center "Treppe AB/AUF") = tekoče stopnice;
 // Treppenlift / Treppenschrägaufzug ostaneta Treppenlift.
 const ESCALATOR_RE = /fahrtreppe|rolltreppe|fahrsteig|escalator|\btreppe\b/i;
 // Velja tudi za ročno uvožen seznam (shranjen v brskalniku) in za vsak nov uvoz – zato kot funkcija.
@@ -2237,11 +2237,11 @@ function leaveDays(re) {
   Object.entries(kinds).forEach(([s, k]) => { if (k === kind && isCountedWorkday(s)) set.add(s); });
   return set;
 }
-// Začetno stanje (vpis uporabnika): dopust 6 dni in 62,7 h nadur na dan 23.11.2026; ur na dan še ni znano (privzeto 8).
+// Zacetno stanje: prazno, dokler ga uporabnik ne vpise v oknu dopust/nadure.
 const LEAVE_KEY = "inspectionPlanner_leave";
 // Delavnik (2026): 07:00–16:30, petek 07:00–11:00 (40 h/teden). Üst-Abbau/ZA: pon–čet 9 h, petek 4 h
 // (cel teden ZA = 4 × 9 + 4 = 40 h). Z 2027 bo 38,5 h/teden – časi se popravijo v oknu ⏱.
-const LEAVE_DEFAULT = {vacBalance: 6, vacAsOf: "2026-11-23", vacPerYear: 25, otHours: 62.7, otAsOf: "2026-11-23", hoursPerDay: 8,
+const LEAVE_DEFAULT = {vacBalance: 0, vacAsOf: localDateStr(new Date()), vacPerYear: 25, otHours: 0, otAsOf: localDateStr(new Date()), hoursPerDay: 8,
   startTime: "07:00", endMonThu: "16:30", endFri: "11:00", zaDay: 9, zaFri: 4, savedAt: ""};
 // Dnevnik nadur po dnevih (iz okna "Zaključi dan"): {datum: ure (+/−)}
 const OTLOG_KEY = "inspectionPlanner_otlog";
@@ -2656,15 +2656,9 @@ function needsTermin(ticket) {
 
 // Kompleksi: več naslovov, ki so v resnici "ena zgradba" (ročno določeno).
 // Vpišite začetek naslova (ulica ali ulica + hišna številka) in PLZ.
-const COMPLEXES = [
-  {
-    name: "Lorystraße 91 / Otto-Mraz-Weg / Simmeringer Hauptstraße 166",
-    plz: "1110",
-    addresses: ["Lorystraße 91", "Otto-Mraz-Weg", "Simmeringer Hauptstraße 166"]
-  }
-];
+const COMPLEXES = [];
 
-// Lokacija = kompleks ali ulica brez hišne številke + PLZ (npr. Otto-Mraz-Weg 5, 7, 9 ... = ena lokacija).
+// Lokacija = kompleks ali ulica brez hišne številke + PLZ (npr. Musterweg 5, 7, 9 ... = ena lokacija).
 const LARGE_LOCATION = 7; // več kot toliko naprav = velika lokacija
 function findComplex(ticket) {
   const street = ticket.address.split(",")[0].trim();
@@ -2824,7 +2818,7 @@ function calTicketId(e) {
   let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return "EV-" + e.date + "-" + (h >>> 0).toString(36);
 }
-// "Fahrtreppe / Fahrsteig, 1030 Wien, Rennweg 97-99 FT AB" → {address: "Rennweg 97-99, 1030 Wien", unit: "FT AB", kind, type}
+// "Fahrtreppe / Fahrsteig, 1030 Wien, Musterweg 1-3 FT AB" → {address: "Musterweg 1-3, 1030 Wien", unit: "FT AB", kind, type}
 function calTitleAddr(title) {
   const parts = String(title || "").split(",").map(s => s.trim()).filter(Boolean);
   const i = parts.findIndex(p => /^\d{4}\s+\S/.test(p));
@@ -2843,7 +2837,7 @@ function addCalendarTickets() {
   calendar.forEach(e => {
     if (e.matched || !e.date || e.date < from || !isWorkEvent(e)) return;
     const loc = (e.location || "").trim().replace(/,\s*(?:österreich|austria)\s*$/i, ""), title = (e.title || "").trim();
-    // 6.12.2026: naslov naprave je v NASLOVU termina ("Fahrtreppe / Fahrsteig, 1030 Wien, Rennweg 97-99 FT AB");
+    // 6.12.2026: naslov naprave je v NASLOVU termina ("Fahrtreppe / Fahrsteig, 1030 Wien, Musterweg 1-3 FT AB");
     // »Lokacija« je pogosto naslov stranke/pisarne → naslov iz naslova termina ima prednost
     const ta = calTitleAddr(title);
     const src = ta ? ta.address : /\b\d{4}\s+\S/.test(loc) ? loc : title;
@@ -3053,7 +3047,7 @@ function takeWholeAddresses(items, max, target = max) {
   }
   return out;
 }
-// Velika lokacija (več kot 7 naprav, npr. Lorystraße 91 / Otto-Mraz-Weg / Simmeringer Hauptstraße 166):
+// Velika lokacija (več kot 7 naprav, npr. Musterweg 1 / Mustergasse 2):
 // koliko odprtih naprav ima, na koliko dni jo razdelimo in kako (enakomerno, po celih naslovih približno).
 function largeSplitInfo() {
   const limit = dailyLimit();
