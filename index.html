@@ -553,6 +553,10 @@
   /* ===== Telefon / tablica ===== */
   :root { --gut-l: max(12px, env(safe-area-inset-left)); --gut-r: max(12px, env(safe-area-inset-right)); }
   body { -webkit-text-size-adjust: 100%; }
+  /* iPad/iPhone kot aplikacija: prostor pod statusno vrstico (ura, baterija), sicer iPadOS vrh zamegli (8.12.2026) */
+  header { padding-top: max(8px, env(safe-area-inset-top)); }
+  .topbar { top: env(safe-area-inset-top, 0px); }
+  body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: #fff; z-index: 40; }
   @media (max-width: 760px) {
     header { padding-left: var(--gut-l); padding-right: var(--gut-r); padding-top: max(8px, env(safe-area-inset-top)); }
     .topbar { padding-left: var(--gut-l); padding-right: var(--gut-r); }
