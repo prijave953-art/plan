@@ -559,7 +559,7 @@
   body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: #fff; z-index: 40; }
   /* aplikacija z začetnega zaslona (iPadOS 26): sistem zamegli zgornji pas, zato vsebina začne pod njim, pas ostane bel */
   @media (display-mode: standalone) {
-    header { padding-top: calc(env(safe-area-inset-top, 0px) + 36px); }
+    html body header { padding-top: calc(env(safe-area-inset-top, 0px) + 36px); }   /* močnejše od pravila za telefon (≤760px) */
     .topbar { top: calc(env(safe-area-inset-top, 0px) + 30px); }
     body::before { height: calc(env(safe-area-inset-top, 0px) + 30px); }
   }
@@ -1122,7 +1122,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 10:01</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 10:08</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
