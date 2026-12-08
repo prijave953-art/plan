@@ -1122,7 +1122,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 09:38</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 10:01</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -2491,8 +2491,17 @@ function rank(ticket) {
   };
 }
 // Termin iz liste: "Termin …", "Termin und MB …" ali "Verständigung erfolgt" (stranka je obveščena).
+// 8.12.2026: termin, ki je že minil (vsi termini naprave v koledarju / ročni so pred danes), se ne upošteva več –
+// tudi če lista še piše »Termin bestätigt«. Ko pride nov termin (danes ali kasneje), velja spet ta novejši.
+let TP_TODAY = {at: 0, d: ""};
+function terminPast(ticket) {
+  const evs = EVENT_MATCH.get(ticket.id);
+  if (!evs || !evs.length) return false;
+  if (Date.now() - TP_TODAY.at > 60000) TP_TODAY = {at: Date.now(), d: localDateStr(new Date())};
+  return evs.every(e => e.date < TP_TODAY.d);
+}
 function hasTermin(ticket) {
-  return /termin|verst(ä|ae|a)ndigung/i.test(ticket.note || "");
+  return /termin|verst(ä|ae|a)ndigung/i.test(ticket.note || "") && !terminPast(ticket);
 }
 // Vrsta termina iz liste → ikona: 📌 Termin · 👷 Termin und MB · 📢 Verständigung;
 // stanje: ⏳ angefordert/erforderlich · ✅ bestätigt/erfolgt.
@@ -2514,7 +2523,7 @@ function isSchulung(ticket) {
   return /schulung/i.test(`${ticket.order || ""} ${ticket.note || ""} ${ticket.info || ""}`);
 }
 function terminIcon(group) {
-  const k = (Array.isArray(group) ? group : [group]).map(x => terminKind(x.note)).find(Boolean);
+  const k = (Array.isArray(group) ? group : [group]).filter(x => !terminPast(x)).map(x => terminKind(x.note)).find(Boolean);
   const list = Array.isArray(group) ? group : [group];
   // (ikone vrst naprav so v levem stolpcu pod "+ Dodaj" – typeIconsHTML)
   const abn =
@@ -2525,7 +2534,7 @@ function terminIcon(group) {
 // Gumb "📅 Termin" samo pri napravah, ki imajo termin v dokumentu (Status2)
 // ali že imajo vpisan termin (da ga lahko spremenite/odstranite).
 function needsTermin(ticket) {
-  return hasTermin(ticket) || !!manualTermini[ticket.id];
+  return /termin|verst(ä|ae|a)ndigung/i.test(ticket.note || "") || !!manualTermini[ticket.id];   // gumb ostane, da se vpiše nov termin
 }
 
 // ---------- Lokacije in Stiege ----------
@@ -2653,7 +2662,10 @@ function buildMatches() {
   // kartice iz koledarja (termin brez naprave na listi) se vsakič zgradijo na novo
   for (let i = TICKETS.length - 1; i >= 0; i--) if (TICKETS[i].fromCal) TICKETS.splice(i, 1);
   EVENT_MATCH = new Map();
-  // ročni termini imajo prednost pred Outlookom
+  // ročni termini imajo prednost pred Outlookom – a samo, dokler niso minili (8.12.2026: pretekli ročni termin
+  // ne zakrije novega termina iz koledarja)
+  const todayStr = localDateStr(new Date());
+  const manualOn = id => manualTermini[id] && manualTermini[id].date && manualTermini[id].date >= todayStr;
   Object.entries(manualTermini).forEach(([id, m]) => {
     if (!m || !m.date || !TICKETS.some(t => t.id === id)) return;
     EVENT_MATCH.set(id, [{date: m.date, time: m.time || "", title: words().manualTermin, manual: true}]);
@@ -2679,7 +2691,11 @@ function buildMatches() {
     e.matched = matched.length;
     e.evTicket = "";
     matched.forEach(t => {
-      if (manualTermini[t.id]) return;   // ročni termin velja namesto Outlooka
+      if (manualOn(t.id)) return;   // veljaven ročni termin velja namesto Outlooka
+      if (manualTermini[t.id] && !manualOn(t.id)) {   // ročni je minil → nov termin iz koledarja ga zamenja
+        const l = EVENT_MATCH.get(t.id);
+        if (l && l.length && l[0].manual && e.date >= todayStr) EVENT_MATCH.set(t.id, []);
+      }
       if (!EVENT_MATCH.has(t.id)) EVENT_MATCH.set(t.id, []);
       EVENT_MATCH.get(t.id).push(e);
     });
@@ -2735,7 +2751,8 @@ window.editTermin = ids => {
   editingIds = ids.split(",");
   const t = words();
   const first = TICKETS.find(x => x.id === editingIds[0]);
-  const current = manualTermini[editingIds[0]] || (EVENT_MATCH.get(editingIds[0]) || [])[0] || {};
+  const today = localDateStr(new Date());
+  const current = [manualTermini[editingIds[0]], ...(EVENT_MATCH.get(editingIds[0]) || [])].find(e => e && e.date && e.date >= today) || {};
   $("tdTitle").textContent = "🤝 " + t.terminTitle;
   $("tdAddress").textContent = first ? first.address + (editingIds.length > 1 ? ` (${editingIds.length} ${t.devices})` : (first.unit ? " – " + first.unit : "")) : "";
   $("tdDateLabel").textContent = t.date;
