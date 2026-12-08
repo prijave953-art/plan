@@ -557,6 +557,12 @@
   header { padding-top: max(8px, env(safe-area-inset-top)); }
   .topbar { top: env(safe-area-inset-top, 0px); }
   body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: #fff; z-index: 40; }
+  /* aplikacija z začetnega zaslona (iPadOS 26): sistem zamegli zgornji pas, zato vsebina začne pod njim, pas ostane bel */
+  @media (display-mode: standalone) {
+    header { padding-top: calc(env(safe-area-inset-top, 0px) + 36px); }
+    .topbar { top: calc(env(safe-area-inset-top, 0px) + 30px); }
+    body::before { height: calc(env(safe-area-inset-top, 0px) + 30px); }
+  }
   @media (max-width: 760px) {
     header { padding-left: var(--gut-l); padding-right: var(--gut-r); padding-top: max(8px, env(safe-area-inset-top)); }
     .topbar { padding-left: var(--gut-l); padding-right: var(--gut-r); }
