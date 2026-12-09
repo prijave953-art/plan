@@ -279,6 +279,7 @@
   .gut-body { padding: 8px 2px 2px; }
   .gut-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
   .gut-last { font-size: .78rem; color: #8a96a3; }
+  .gut-top select.gut-year { width: auto; min-width: 84px; flex: none; min-height: 32px; padding: 2px 8px; font-weight: 600; font-size: .9rem; }
   .gut-last.due { color: #185fa5; font-weight: 500; }
   .gut-btn { width: auto; min-height: 30px; padding: 2px 10px; font-size: .8rem; border: 1px solid #c9cfd6; border-radius: 8px; background: #fff; color: #5d6b7a; }
   .gut-btn.due { background: #378add; border-color: #378add; color: #fff; font-weight: 500; animation: gutPulse 1.6s ease-in-out infinite; }
@@ -843,7 +844,7 @@
   .dropdown.month-due > summary { background: #fcebeb !important; border-color: #a32d2d !important; color: #791f1f !important; animation: custPulse 1.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .dropdown.month-due > summary { animation: none; } }
   .quota-stat { min-width: 0; max-width: 100%; overflow: hidden; }
-  .q-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 52px)); gap: 4px; align-items: center; font-size: .8rem; padding: 3px 0; border-bottom: 1px solid #eef1f4; }
+  .q-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 50px)); gap: 4px; align-items: center; font-size: .8rem; padding: 3px 0; border-bottom: 1px solid #eef1f4; }
   .q-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .q-row .q-extra { color: #5b2a86; }
   .q-note { margin: 4px 0 0; font-size: .68rem; color: #8a96a3; line-height: 1.3; }
@@ -852,6 +853,8 @@
   .q-row.q-head span { text-align: right; }
   .q-row .q-more small { display: block; color: #0c447c; font-size: .66rem; line-height: 1; }
   .q-row .q-done { color: #2e7d32; }
+  .q-row .q-bar { display: block; height: 4px; margin-top: 2px; background: #e6eaf0; border-radius: 2px; overflow: hidden; }
+  .q-row .q-bar i { display: block; height: 4px; background: #2e7d32; }
   .quota-bar.full .gut-track > span { background: #2e7d32; }
   .q-new { font-style: normal; font-size: .72rem; background: #e6f1fb; color: #0c447c; border-radius: 5px; padding: 0 4px; }
   .gut-dist .gut-unk > summary > span:first-child { color: inherit; }
@@ -1144,7 +1147,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 8.12.2026 19:32 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 14:02 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -3510,11 +3513,25 @@ function renderFailMenu() {
     .sort((a, b) => (failed[a.id].recheck || failed[a.id].date).localeCompare(failed[b.id].recheck || failed[b.id].date) || compareTickets(a, b));
   const list = TICKETS.filter(x => !completed[x.id] && failActive(x, today) && !due.includes(x))
     .sort((a, b) => (failed[b.id].date || "").localeCompare(failed[a.id].date || "") || compareTickets(a, b));
-  const n = due.length + list.length;
+  // 9.12.2026: »Potrebna uskladitev« s petkove liste (außer Betrieb, Prüfung 2027, manjkajo ključi …) – svoj razdelek,
+  // 14 dni od dneva, ko je oznaka prvič na listi (ali od »⏳ Še ni«); »✓ Urejeno« jo skrije, dokler se opomba na listi ne spremeni
+  const C = coordWords(), cst = coordSync();
+  const cAge = x => Math.round((new Date(today + "T12:00:00") - new Date((cst[x.id].recheck || cst[x.id].seen) + "T12:00:00")) / 86400000);
+  const coord = TICKETS.filter(x => cst[x.id] && !cst[x.id].ok && !completed[x.id] && !failed[x.id])
+    .sort((a, b) => cst[a.id].seen.localeCompare(cst[b.id].seen) || compareTickets(a, b));
+  const cDue = coord.filter(x => cAge(x) >= FAIL_DAYS), cRest = coord.filter(x => cAge(x) < FAIL_DAYS);
+  const n = due.length + list.length + coord.length, nDue = due.length + cDue.length;
   // ko oznaka doseže 14 dni: oranžno utripanje "⚠ … – preveri"
-  $("failSummary").textContent = due.length ? `⚠ ${t.failMenu} – ${t.failCheck} (${due.length})` : `⛔ ${t.failMenu} (${n})`;
-  $("failMenu").classList.toggle("fail-due", due.length > 0);
+  $("failSummary").textContent = nDue ? `⚠ ${t.failMenu} – ${t.failCheck} (${nDue})` : `⛔ ${t.failMenu} (${n})`;
+  $("failMenu").classList.toggle("fail-due", nDue > 0);
   const name = x => `${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}`;
+  const coordHTML = !coord.length ? "" : `<div class="termini-day">⚠ ${esc(C.head)} (${coord.length})</div>` +
+    cDue.map(x => `<div class="fail-item due"><button type="button" data-cfind="${esc(x.factory || x.address)}"><b>${name(x)}</b>` +
+      `<small>${esc(exclusionReason(x))} · ${esc(C.since)} ${formatDateShort(cst[x.id].seen)}</small><span class="fail-due-badge">${esc(t.failDueBadge)}</span></button>` +
+      `<div class="fail-due-btns"><button type="button" class="small" data-crecheck="${esc(x.id)}">⏳ ${esc(t.failSnooze)}</button>` +
+      `<button type="button" class="small" data-cok="${esc(x.id)}">✓ ${esc(t.failResolved)}</button></div></div>`).join("") +
+    cRest.map(x => `<button type="button" data-cfind="${esc(x.factory || x.address)}"><b>${name(x)}</b>` +
+      `<small>${esc(exclusionReason(x))} · ${esc(C.since)} ${formatDateShort(cst[x.id].seen)} (${esc(t.failLeft.replace("{n}", FAIL_DAYS - cAge(x)))})</small></button>`).join("");
   $("failList").innerHTML = (due.map(x => {
     const f = failed[x.id];
     return `<div class="fail-item due"><button type="button" data-id="${esc(x.id)}"><b>${name(x)}</b>` +
@@ -3525,8 +3542,38 @@ function renderFailMenu() {
     const f = failed[x.id], left = FAIL_DAYS - failAge(x.id, today);
     return `<button type="button" data-id="${esc(x.id)}"><b>${name(x)}</b>` +
       `<small>${esc(failText(f))} · ${esc(t.failSince)} ${formatDateShort(f.date)} (${esc(t.failLeft.replace("{n}", left))})</small></button>`;
-  }).join("")) || `<p class="muted">${esc(t.failNone)}</p>`;
+  }).join("") + coordHTML) || `<p class="muted">${esc(t.failNone)}</p>`;
 }
+const COORD_KEY = "inspectionPlanner_coord";
+function coordWords() {
+  return {sl: {head: "Uskladitev s liste", since: "na listi od"}, de: {head: "Abstimmung laut Liste", since: "auf der Liste seit"},
+    en: {head: "Coordination (from list)", since: "on the list since"}, hr: {head: "Usklađivanje sa spiska", since: "na spisku od"}}[lang()] || {head: "", since: ""};
+}
+function coordState() { try { return JSON.parse(localStorage.getItem(COORD_KEY) || "{}") || {}; } catch (e) { return {}; } }
+// naprave z »Potrebna uskladitev« na listi: datum, ko je oznaka prvič vidna; nova/spremenjena opomba → štetje znova
+function coordSync() {
+  const st = coordState(), today = localDateStr(new Date()), ids = new Set();
+  let ch = false;
+  TICKETS.filter(x => !x.fromCal && isExcluded(x)).forEach(x => {
+    ids.add(x.id);
+    const n = x.note || "";
+    if (!st[x.id] || st[x.id].n !== n) { st[x.id] = {seen: today, n}; ch = true; }
+  });
+  if (TICKETS.some(x => !x.fromCal)) Object.keys(st).forEach(id => { if (!ids.has(id)) { delete st[id]; ch = true; } });
+  if (ch) try { localStorage.setItem(COORD_KEY, JSON.stringify(st)); } catch (e) {}
+  return st;
+}
+document.addEventListener("click", event => {
+  const re = event.target.closest("[data-crecheck]"), ok = event.target.closest("[data-cok]");
+  if (!re && !ok) return;
+  event.stopImmediatePropagation();
+  const st = coordState(), id = (re || ok).dataset[re ? "crecheck" : "cok"];
+  if (st[id]) { if (re) st[id].recheck = localDateStr(new Date()); else st[id].ok = localDateStr(new Date()); }
+  try { localStorage.setItem(COORD_KEY, JSON.stringify(st)); } catch (e) {}
+  touchLocal();
+  renderAll();
+  $("failMenu").open = true;
+});
 // "⏳ Še ni urejeno": še 14 dni · "✓ Urejeno": oznaka odstranjena, naprava je spet med predlogi
 document.addEventListener("click", event => {
   const re = event.target.closest("[data-recheck]"), ok = event.target.closest("[data-resolved]");
@@ -3609,6 +3656,14 @@ document.addEventListener("click", event => {
   if (!$("laterMenu").contains(event.target)) $("laterMenu").open = false;
 });
 $("failList").addEventListener("click", event => {
+  const cf = event.target.closest("button[data-cfind]");
+  if (cf) {   // uskladitev: napravo poiščemo (pokaže se med predlogi)
+    $("failMenu").open = false;
+    $("search").value = cf.dataset.cfind;
+    renderAll();
+    $("suggestionsTitle").scrollIntoView({behavior: "smooth", block: "start"});
+    return;
+  }
   const btn = event.target.closest("button[data-id]");
   if (!btn) return;
   $("failMenu").open = false;
@@ -4205,7 +4260,9 @@ function renderDone() {
     const failList = (failDays.get(d) || []).sort(compareTickets);
     return `<div class="done-day"><div class="done-day-head"><b>${esc(label(d))}</b><span>${items.length}${failList.length ? ` · ⛔ ${failList.length}` : ""}</span></div>` +
       items.map(row).join("") +
-      failList.map(x => `<div class="done-row fail"><span class="done-ico">⛔</span><span class="done-addr">${esc(x.address)}${x.unit ? " – " + esc(x.unit) : ""}</span></div>`).join("") +
+      // 9.12.2026: tudi ⛔ vrstica ima ↶ – odpre okno razjasnitve (Odstrani oznako / spremeni razlog)
+      failList.map(x => `<div class="done-row fail"><span class="done-ico">⛔</span><span class="done-addr" title="${esc(failText(failed[x.id]))}">${esc(x.address)}${x.unit ? " – " + esc(x.unit) : ""}</span>` +
+        `<button type="button" class="done-undo" title="${esc(t.failRemove)}" aria-label="${esc(t.failRemove)}" onclick="openFail('${esc(x.id)}')">↶</button></div>`).join("") +
       `</div>`;
   }).join("");
 }
@@ -4256,29 +4313,50 @@ function quotaMonth(x) {
 // Mesec je ZAKLJUČEN, ko pride prva lista naslednjega meseca: ostanejo številke + seznam takrat še odprtih naprav.
 // Če nova lista prinese NOVO napravo z Prüfmonatom zaključenega meseca → mesec se »odklene« (rdeče, kot pretečen rok),
 // dokler naprava ni opravljena.
+// 9.12.2026: mesec kvote = Prüfmonat + leto pregleda (ne datum uvoza). Lista pride vnaprej (npr. 1.11. že za december,
+// lahko tudi za december IN januar) → vsak NOV Prüfmonat na listi dobi svojo »Prvo listo« takoj ob prvem uvozu.
+// Upoštevamo tekoči mesec in 2 naslednja; mesec se zaključi, ko koledarsko mine.
+const qIdx = k => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7)) - 1;
+function quotaKey(x, today = localDateStr(new Date())) {
+  const m = quotaMonth(x);
+  if (!m) return "";
+  let y = 0; try { y = inspYear(x, today); } catch (e) {}
+  return `${y || today.slice(0, 4)}-${String(m).padStart(2, "0")}`;
+}
+// opravljeno za mesec kvote: Prüfmonat se ujema, opravljeno od 3 mesece prej do 8 mesecev pozneje
+function quotaDoneIn(e, key) {
+  if (!e.d || e.pm !== Number(key.slice(5, 7))) return false;
+  const j = Number(e.d.slice(0, 4)) * 12 + Number(e.d.slice(5, 7)) - 1, i = qIdx(key);
+  return j >= i - 3 && j <= i + 8;
+}
 function quotaSnapshot() {
   const sig = listSignature(), q = quotaState();
   if (!TICKETS.some(x => !x.fromCal) || q.sig === sig) return;
-  const now = new Date(), today = localDateStr(now), y = today.slice(0, 4), cm = now.getMonth() + 1;
-  const key = m => `${y}-${String(m).padStart(2, "0")}`;
-  const idsOf = m => TICKETS.filter(x => quotaMonth(x) === m && !isNextYear(x, today)).map(x => x.id);
-  const openOf = m => TICKETS.filter(x => quotaMonth(x) === m && !isNextYear(x, today) && !completed[x.id]).map(x => x.id);
-  const ck = key(cm), e = q.months[ck];
-  if (!e) { const ids = idsOf(cm); q.months[ck] = {first: ids.length, last: ids.length, ids, firstAt: today, lastAt: today}; }   // prva lista = referenca
-  else { const have = new Set(e.ids || []); idsOf(cm).forEach(id => have.add(id)); e.ids = [...have]; e.last = e.ids.length; e.lastAt = today; }
-  for (let m = 1; m < cm; m++) {
-    const k = key(m);
+  const now = new Date(), today = localDateStr(now), y = today.slice(0, 4), cm = now.getMonth() + 1, cur = qIdx(today.slice(0, 7));
+  const keyed = TICKETS.map(x => [quotaKey(x, today), x]).filter(([k]) => k);
+  const idsOf = k => keyed.filter(([kk]) => kk === k).map(([, x]) => x.id);
+  const openOf = k => keyed.filter(([kk, x]) => kk === k && !completed[x.id]).map(([, x]) => x.id);
+  // tekoči mesec + Prüfmonati z liste do 2 meseca naprej
+  const active = new Set([today.slice(0, 7)]);
+  keyed.forEach(([k]) => { const i = qIdx(k); if (i >= cur && i <= cur + 2) active.add(k); });
+  active.forEach(k => {
+    const e = q.months[k], ids = idsOf(k);
+    if (!e || (e.first == null && !e.frozen)) q.months[k] = {first: ids.length, last: ids.length, ids, firstAt: today, lastAt: today};   // prva lista = referenca
+    else if (!e.frozen) { const have = new Set(e.ids || []); ids.forEach(id => have.add(id)); e.ids = [...have]; e.last = e.ids.length; e.lastAt = today; }
+  });
+  for (let m = 1; m < cm; m++) { const k = `${y}-${String(m).padStart(2, "0")}`; if (!q.months[k]) q.months[k] = {first: null, last: idsOf(k).length}; }
+  Object.keys(q.months).filter(k => qIdx(k) < cur).forEach(k => {
     let f = q.months[k];
-    if (!f || !f.frozen) {   // zamrznemo: samo številke + takrat odprte naprave
-      const ids = f && f.ids ? f.ids : idsOf(m);
-      f = q.months[k] = Object.assign(f || {first: null, last: ids.length}, {frozen: today, openIds: openOf(m), newIds: []});
+    if (!f.frozen) {   // zamrznemo: samo številke + takrat odprte naprave
+      if (f.ids) f.last = f.ids.length;
+      Object.assign(f, {frozen: today, openIds: openOf(k), newIds: []});
       delete f.ids;
     } else {   // nove naprave v zaključenem mesecu
       const known = new Set([...(f.openIds || []), ...(f.newIds || [])]);
-      const fresh = openOf(m).filter(id => !known.has(id));
+      const fresh = openOf(k).filter(id => !known.has(id));
       if (fresh.length) { f.newIds = (f.newIds || []).concat(fresh); f.last = (f.last || 0) + fresh.length; }
     }
-  }
+  });
   if (q.sig) markWeek("list");   // nova lista uvožena → petkov seznam
   q.sig = sig;
   try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch (e2) {}
@@ -4332,23 +4410,23 @@ document.addEventListener("toggle", event => {
 // Dodatno (prevzemi, AW-šolanja, termini, ki niso na listi – šteti v mesecu, ko so opravljeni)
 // Klik na mesec v »🎯 Mesečna kvota« → okraji tega meseca: ✓ opravljeno (tudi naprave, ki jih ni več na listi) · odprto
 var quotaOpenMonth = 0;
-function monthDistricts(m) {
-  const today = localDateStr(new Date()), year = Number(today.slice(0, 4));
+function monthDistricts(qk) {
+  const today = localDateStr(new Date());
   const D = new Map(), get = k => D.get(k) || D.set(k, {d: 0, o: 0}).get(k);
   const ofAddr = a => { const r = String(a || "").match(/\b(\d{4})\s+([^,]+)/); return r ? (VIENNA_DISTRICTS[r[1]] || r[2].trim()) : "–"; };
   const seen = new Set();
   Object.entries(yearLog).forEach(([k, e]) => {
-    if (e.t !== "d" || e.pm !== m || !e.d || !(e.d.startsWith(String(year)) || (m >= 10 && e.d.startsWith(String(year + 1))))) return;
+    if (e.t !== "d" || !quotaDoneIn(e, qk)) return;
     const id = k.split("|")[1];
     if (seen.has(id)) return;
     seen.add(id);
     const x = TICKETS.find(t => t.id === id);
     get(x && x.district ? x.district : ofAddr(e.a)).d++;
   });
-  TICKETS.filter(x => quotaMonth(x) === m && !completed[x.id] && !isNextYear(x, today)).forEach(x => get(x.district || ofAddr(x.address)).o++);
+  TICKETS.filter(x => !completed[x.id] && quotaKey(x, today) === qk).forEach(x => get(x.district || ofAddr(x.address)).o++);
   return [...D.entries()].sort((a, b) => (b[1].d + b[1].o) - (a[1].d + a[1].o) || a[0].localeCompare(b[0]));
 }
-function monthDistrictHTML(m) {
+function monthDistrictHTML(qk) {
   const L = {sl: ["Okraj", "opravljeno", "odprto", "Ni podatkov za ta mesec."], de: ["Bezirk", "erledigt", "offen", "Keine Daten für diesen Monat."],
     en: ["District", "done", "open", "No data for this month."], hr: ["Okrug", "obavljeno", "otvoreno", "Nema podataka za ovaj mjesec."]}[lang()];
   const rows = monthDistricts(m);
@@ -4360,8 +4438,8 @@ function monthDistrictHTML(m) {
 document.addEventListener("click", event => {
   const r = event.target.closest("[data-qm]");
   if (!r) return;
-  const m = Number(r.dataset.qm);
-  quotaOpenMonth = quotaOpenMonth === m ? 0 : m;
+  const k = r.dataset.qm;
+  quotaOpenMonth = quotaOpenMonth === k ? 0 : k;
   renderStats();
 });
 function quotaHTML() {
@@ -4373,21 +4451,30 @@ function quotaHTML() {
   // Prüfmonat še ni v starih zapisih dnevnika → dopolnimo iz liste (naprava je še na listi)
   Object.entries(yearLog).forEach(([k, e]) => { if (e.t === "d" && !e.pm) { const x = TICKETS.find(t => t.id === k.split("|")[1]); if (x) e.pm = quotaMonth(x); } });
   const log = Object.values(yearLog).filter(e => e.t === "d" && e.d);
-  const done = m => log.filter(e => e.pm === m && (e.d.startsWith(String(year)) || (m >= 10 && e.d.startsWith(String(year + 1))))).length;
-  const extra = m => log.filter(e => e.pm === 0 && e.d.startsWith(`${year}-${String(m).padStart(2, "0")}`)).length;
+  const done = k => log.filter(e => quotaDoneIn(e, k)).length;
+  const extra = k => log.filter(e => e.pm === 0 && e.d.startsWith(k)).length;
+  // tekoče leto (jan–dec) + meseci naslednjega leta, ki so že na listi (npr. januar 2027 v decembru)
+  const keys = [];
+  for (let m = 1; m <= 12; m++) keys.push(`${year}-${String(m).padStart(2, "0")}`);
+  Object.keys(q.months).filter(k => Number(k.slice(0, 4)) > year).sort().forEach(k => keys.push(k));
   const rows = [];
-  for (let m = 1; m <= 12; m++) {
-    const s0 = q.months[`${year}-${String(m).padStart(2, "0")}`], s = s0 && s0.first != null ? s0 : null, d = done(m), x = extra(m);   // brez prve liste = »–«
-    if (!s && !x) continue;
+  keys.forEach(k => {
+    const m = Number(k.slice(5, 7)), ky = Number(k.slice(0, 4));
+    const s0 = q.months[k], s = s0 && s0.first != null ? s0 : null, d = done(k), x = extra(k);   // brez prve liste = »–«
+    if (!s && !x && !d) return;   // 9.12.2026: mesec z opravljenimi se pokaže tudi brez prve liste
     const more = s && s.last > s.first;
-    rows.push(`<div class="q-row q-click ${quotaOpenMonth === m ? "on" : ""}" data-qm="${m}" role="button" tabindex="0"><span>${quotaOpenMonth === m ? "▾" : "▸"} ${esc(MONTHS[lang()][m - 1])}</span><b>${s ? s.first : "–"}</b>` +
+    // 9.12.2026: stolpec »Opravljeno« – sproti ob vsaki kljukici; črta napredka glede na konec meseca
+    const pct = s && s.last ? Math.min(100, Math.round(d / s.last * 100)) : 0;
+    const on = quotaOpenMonth === k;
+    rows.push(`<div class="q-row q-click ${on ? "on" : ""}" data-qm="${k}" role="button" tabindex="0"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][m - 1])}${ky !== year ? " " + ky : ""}</span><b>${s ? s.first : "–"}</b>` +
       `<b class="${more ? "q-more" : ""}">${s ? s.last : "–"}${more ? `<small>+${s.last - s.first}</small>` : ""}</b>` +
-      `<b class="q-extra">${x || "–"}</b></div>` + (quotaOpenMonth === m ? monthDistrictHTML(m) : ""));
-  }
+      `<b class="q-done">${d || "–"}${s && s.last ? `<span class="q-bar"><i style="width:${pct}%"></i></span>` : ""}</b>` +
+      `<b class="q-extra">${x || "–"}</b></div>` + (on ? monthDistrictHTML(k) : ""));
+  });
   if (!rows.length) return "";
   const h = s => esc(s).replace("-", "&shy;");
   return `<details class="quota-stat" id="quotaStat" ${detailsOpen("quotaStat") ? "open" : ""}><summary class="gut-lbl">🎯 ${esc(L[0])} ▾</summary>` +
-    `<div class="q-row q-head" title="${esc(L[5])}"><span></span><span>${esc(L[1])}</span><span>${h(L[2])}</span><span>${h(L[4])}</span></div>${rows.join("")}` +
+    `<div class="q-row q-head" title="${esc(L[5])}"><span></span><span>${esc(L[1])}</span><span>${h(L[2])}</span><span>${h(L[3])}</span><span>${h(L[4])}</span></div>${rows.join("")}` +
     `<p class="q-note">${esc(L[5])}</p></details>`;
 }
 function renderStats() {
@@ -6010,10 +6097,19 @@ function toggleDevMg(btn, ev) {
   btn.classList.add("open");
 }
 // Uvozimo tekoče leto; januarja še poročila iz prejšnjega leta (decembrska, uvožena po novem letu)
+// 9.12.2026: šteje vsa leta (vsako leto ima svojo statistiko – izbira leta v »📄 Poročila«)
 function gutAcceptYears() {
-  const now = new Date(), y = now.getFullYear();
-  return now.getMonth() === 0 ? [String(y), String(y - 1)] : [String(y)];
+  const y = new Date().getFullYear(), out = [];
+  for (let k = y + 1; k >= 2000; k--) out.push(String(k));
+  return out;
 }
+let gutYearSel = "";
+document.addEventListener("change", event => {
+  if (!event.target || event.target.id !== "gutYearSel") return;
+  gutYearSel = event.target.value;
+  try { localStorage.setItem("inspectionPlanner_gutOpen", "1"); } catch (e) {}
+  renderAll();
+});
 // Vsako poročilo šteje: ključ = ime datoteke (dve poročili iste naprave na isti dan = 2).
 // Število se tako ujema s številom PDF-jev v mapi; razlika je razvidna v "Zadnji uvoz" (kaj je preskočeno in zakaj).
 async function importGutachten(files) {
@@ -6024,6 +6120,7 @@ async function importGutachten(files) {
     const f = files[i], fk = `${f.name}|${f.size}|${f.lastModified || 0}`, key = "f:" + f.name;
     let st = seen[fk];
     if (st === "ok" && !g.items[key]) st = undefined;   // zapis manjka → preberemo znova
+    if (st && st.startsWith("year:") && years.includes(st.slice(5))) st = undefined;   // prej preskočeno leto → zdaj šteje
     // 🛗 postaje + Mängel po naslovu: iz vseh PDF-jev (tudi lanskih), vsako datoteko preberemo enkrat
     const had = typeof st === "string", needDev = !dev.f[fk] && st !== "bad" && st !== "err";
     if (!had || needDev) {
@@ -6176,7 +6273,11 @@ function gutDistrictHTML(list, exp) {
 }
 // exp = za izvoz (💾): vedno odprto, brez gumba Uvozi in brez seznama preskočenih
 function gutHTML(yearArg, exp) {
-  const t = words(), year = yearArg || localDateStr(new Date()).slice(0, 4), g = gutState();
+  const t = words(), curY = localDateStr(new Date()).slice(0, 4), g = gutState();
+  // leta, za katera so poročila (+ tekoče leto), najnovejše zgoraj
+  const yrs = [...new Set([curY, ...Object.values(g.items).map(x => (x.d || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y))])].sort().reverse();
+  const year = yearArg || (yrs.includes(gutYearSel) ? gutYearSel : curY);
+  const yearSel = yrs.length > 1 ? `<select id="gutYearSel" class="gut-year" aria-label="${esc(t.gutTitle)}">${yrs.map(y => `<option value="${y}" ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>` : "";
   const all = gutYearItems(year), list = all.filter(x => x.k !== "z");   // poročila = Gutachten + Befund (Zeugnis posebej)
   const devs = gutDevicesOf(list);   // vsaka naprava enkrat
   const days = gutDaysSince(g), due = days !== null && days >= 7;
@@ -6191,7 +6292,7 @@ function gutHTML(yearArg, exp) {
   return `<details class="gut ${due && !exp ? "gut-due" : ""}" ${exp ? "open" : `id="gutDetails" ${open ? "open" : ""}`}>
     <summary><span class="gut-h">📄 ${esc(t.gutTitle)} ${year}</span><span class="gut-s">${due && !exp ? `🔔 ${esc(t.gutRemind)}` : `${all.length} ${esc(t.gutReports.toLowerCase())}`}${exp ? "" : " ▾"}</span></summary>
     <div class="gut-body">
-      ${exp ? "" : `<div class="gut-top"><span class="gut-last ${due ? "due" : ""}">${esc(lastTxt)}</span>
+      ${exp ? "" : `<div class="gut-top">${yearSel}<span class="gut-last ${due ? "due" : ""}">${esc(lastTxt)}</span>
         <button type="button" class="gut-btn ${due ? "due" : ""}" id="gutImport">⤴ ${esc(t.gutImport)}</button></div>
       ${gutRepHTML()}`}
       <div class="gut-tiles gut-tiles3"><div><small>${esc(t.gutReports)}</small><b>${n0(all.length)}</b></div><div><small>${esc(t.gutDevices)}</small><b>${n0(devs.length)}</b></div><div><small>${esc(t.gutAddr)}</small><b>${n0(addr)}</b></div></div>
@@ -6290,7 +6391,7 @@ function quotaExportHTML(table) {
     if ((!s || s.first == null) && !r.done && !r.open && !x) continue;
     const name = MONTHS[lang()][m - 1];
     qRows.push([name, s && s.first != null ? s.first : "–", s && s.first != null ? s.last : "–", r.done, x]);
-    monthDistricts(m).filter(([k, v]) => v.d).forEach(([k, v]) => dRows.push([name, k, v.d]));
+    monthDistricts(`${year}-${String(m).padStart(2, "0")}`).filter(([k, v]) => v.d).forEach(([k, v]) => dRows.push([name, k, v.d]));
   }
   return table(L[0], [L[1], L[2], L[3], L[4], L[6]], qRows) + table(L[7], [L[1], L[8], L[4]], dRows);   // brez »odprto«
 }
