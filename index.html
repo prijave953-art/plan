@@ -551,6 +551,15 @@
   .aw-st.y { background: #e7f5e9; border-color: #9fd3a6; color: #1f6b2a; }
   .aw-st.n { background: #fff3e0; border-color: #f0c27a; color: #8a5200; }
   .aw-arr { color: #9aabbd; font-size: .72rem; }
+  .aw-dev { cursor: pointer; border-radius: 8px; } .aw-dev:hover { background: #eef5fc; } .aw-dev.on { background: #e3eefa; }
+  .aw-st.man { border-style: dashed; } .aw-st.skip { background: #eef1f5; color: #7a8796; text-decoration: line-through; }
+  .aw-tag { display: block; font-weight: 500; color: #8a5200; font-size: .72rem; white-space: normal; }
+  .aw-fix { border: 1px solid #c9d6e4; border-radius: 12px; padding: 8px 10px; margin: 4px 0 8px; background: #fff; }
+  .aw-fix-h { font-size: .78rem; color: #5d6b7a; margin-bottom: 6px; font-weight: 700; }
+  .aw-fix-d { display: flex; align-items: center; gap: 8px; font-size: .8rem; margin-bottom: 4px; } .aw-fix-d input { width: auto; flex: 1; }
+  .aw-fix button { display: block; width: 100% !important; text-align: left; border: 1px solid #d5dfea; background: #f8fbfe; border-radius: 10px; padding: 8px 10px !important; margin: 5px 0; font: inherit; font-size: .84rem; color: #12345a; cursor: pointer; min-height: 0 !important; }
+  .aw-fix button:hover { background: #eaf2fb; } .aw-fix button small { display: block; color: #5d6b7a; font-size: .72rem; }
+  .aw-fix-n { display: flex; gap: 6px; align-items: center; } .aw-fix-n input { flex: 1; min-width: 0; } .aw-fix-n button { width: auto !important; flex: 0 0 auto; margin: 0; }
   .aw-leg { font-size: .74rem; color: #5d6b7a; margin: 10px 0 0; }
   .aw-card { display: flex !important; align-items: center; gap: 8px; width: 100% !important; margin-top: 8px; padding: 10px 12px !important; border: 1px solid #b9c9dc; border-radius: 12px; background: #f3f7fc; color: #12345a; text-align: left; cursor: pointer; }
   .aw-card span { font-weight: 700; white-space: nowrap; } .aw-card small { flex: 1; text-align: right; color: #5d6b7a; } .aw-card b { font-size: 1.25rem; }
@@ -572,7 +581,7 @@
   .tr-d small, .tr-a small { display: block; font-size: .64rem; color: #5d6b7a; }
   .tr-a { overflow-wrap: anywhere; }
   .tr-man { color: #5d6b7a; border-top: 1px dashed #c9d3de; padding-top: 4px; }
-  .tr-it.st-ok .tr-st, .tr-it.st-done .tr-st { color: #2e7d32; } .tr-it.st-miss .tr-st { color: #b26a00; }
+  .tr-it.st-ok .tr-st, .tr-it.st-done .tr-st, .tr-it.st-early .tr-st { color: #2e7d32; } .tr-it.st-miss .tr-st { color: #b26a00; }
   .tr-it > summary { cursor: pointer; list-style: none; }
   .tr-it > summary::-webkit-details-marker { display: none; }
   .tr-it[open] > summary { background: #e8f1fb; }
@@ -1307,7 +1316,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 20:17 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 20:36 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -6967,13 +6976,13 @@ function gutHTML(yearArg, exp, noTerm) {
 // termin s poročilom (PDF na istem naslovu, ±1 dan) = ✓, brez poročila = ⚠, prihodnji = 🕒
 let tMonOpen = "";
 function terminWords() {
-  return {sl: {title: "Termini", o: "Outlook – dejanski", x: "Excel – dodeljeno v mesecu", m: "ročni", list: "v listi", ok: "s poročilom", done: "odkljukano ✓ (PDF še ni)", miss: "brez poročila (prestavljen?)", fut: "prihodnji", open: "odprto", two: "vrata na 2 leti (poročilo lani)",
+  return {sl: {title: "Termini", o: "Outlook – dejanski", x: "Excel – dodeljeno v mesecu", m: "ročni", list: "v listi", ok: "s poročilom", done: "odkljukano ✓ (PDF še ni)", miss: "brez poročila (prestavljen?)", fut: "prihodnji", early: "opravljeno prej (PDF pred terminom)", cancel: "odpadel", open: "odprto", two: "vrata na 2 leti (poročilo lani)",
       none: "Še ni terminov v dnevniku – zbirajo se ob vsakem »📅 Osveži« in uvozu liste.", byMonth: "Po mesecih", pm: "Prüfmonat", missList: "Termini brez poročila"},
-    de: {title: "Termine", o: "Outlook – tatsächlich", x: "Excel – im Monat zugeteilt", m: "manuell", list: "in Liste", ok: "mit Bericht", done: "abgehakt ✓ (PDF fehlt noch)", miss: "ohne Bericht (verschoben?)", fut: "künftig", open: "offen", two: "Tor alle 2 Jahre (Bericht Vorjahr)",
+    de: {title: "Termine", o: "Outlook – tatsächlich", x: "Excel – im Monat zugeteilt", m: "manuell", list: "in Liste", ok: "mit Bericht", done: "abgehakt ✓ (PDF fehlt noch)", miss: "ohne Bericht (verschoben?)", fut: "künftig", early: "früher erledigt (PDF vor dem Termin)", cancel: "entfallen", open: "offen", two: "Tor alle 2 Jahre (Bericht Vorjahr)",
       none: "Noch keine Termine im Protokoll – sie werden bei jedem »📅 Aktualisieren« und Listenimport gesammelt.", byMonth: "Nach Monaten", pm: "Prüfmonat", missList: "Termine ohne Bericht"},
-    en: {title: "Appointments", o: "Outlook – actual", x: "Excel – assigned per month", m: "manual", list: "in list", ok: "with report", done: "ticked ✓ (PDF not yet)", miss: "without report (moved?)", fut: "upcoming", open: "open", two: "door every 2 years (report last year)",
+    en: {title: "Appointments", o: "Outlook – actual", x: "Excel – assigned per month", m: "manual", list: "in list", ok: "with report", done: "ticked ✓ (PDF not yet)", miss: "without report (moved?)", fut: "upcoming", early: "done earlier (PDF before appointment)", cancel: "cancelled", open: "open", two: "door every 2 years (report last year)",
       none: "No appointments logged yet – they are collected on every »📅 Refresh« and list import.", byMonth: "By month", pm: "Inspection month", missList: "Appointments without report"},
-    hr: {title: "Termini", o: "Outlook – stvarni", x: "Excel – dodijeljeno u mjesecu", m: "ručni", list: "u listi", ok: "s izvještajem", done: "označeno ✓ (PDF još nema)", miss: "bez izvještaja (premješten?)", fut: "budući", open: "otvoreno", two: "vrata svake 2 godine (izvještaj lani)",
+    hr: {title: "Termini", o: "Outlook – stvarni", x: "Excel – dodijeljeno u mjesecu", m: "ručni", list: "u listi", ok: "s izvještajem", done: "označeno ✓ (PDF još nema)", miss: "bez izvještaja (premješten?)", fut: "budući", early: "obavljeno ranije (PDF prije termina)", cancel: "otkazan", open: "otvoreno", two: "vrata svake 2 godine (izvještaj lani)",
       none: "Još nema termina u dnevniku – skupljaju se pri svakom »📅 Osvježi« i uvozu liste.", byMonth: "Po mjesecima", pm: "Mjesec pregleda", missList: "Termini bez izvještaja"}}[lang()];
 }
 function terminYearRows(year) {
@@ -6986,7 +6995,8 @@ function terminYearRows(year) {
   const near = (k, d) => (allRep.get(k) || []).some(x => inWin(x.dr || x.d, d));
   // 9.12.2026: termin je opravljen tudi, če je naprava na tem naslovu odkljukana (✓) isti dan do +3 dni – PDF lahko pride kasneje
   const ticks = new Map();
-  Object.values(yearLog).forEach(t => { if (t && t.t === "d" && t.d) { const k = devAddrKey(t.a); if (k) { if (!ticks.has(k)) ticks.set(k, []); ticks.get(k).push(t.d); } } });
+  // ročna kljukica iz Arhiva (arch:) velja samo za svoj termin, ne za cel naslov
+  Object.entries(yearLog).forEach(([lk, t]) => { if (t && t.t === "d" && t.d && !lk.includes("|arch:")) { const k = devAddrKey(t.a); if (k) { if (!ticks.has(k)) ticks.set(k, []); ticks.get(k).push(t.d); } } });
   const ticked = (k, d) => (ticks.get(k) || []).some(x => inWin(x, d));
   // 9.12.2026: termin spada v mesec iz Excel liste (Prüfmonat), ne v mesec datuma termina
   // (termin za januar je lahko šele marca). Leto: najbližje datumu termina (Prüfmonat 12, termin januarja → lani).
@@ -7002,20 +7012,37 @@ function terminYearRows(year) {
     gutUnique(Object.values(gutState().items)).uniq.forEach(x => gutRepKeys(x).forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); }));
     terminYearRows.c = {raw: gRaw, m};
   }
-  const allRep = terminYearRows.c.m;
-  return rows.map(e => {
+  const allRep = terminYearRows.c.m, fixes = awFix();
+  const out = rows.map(e => {
     const k = devAddrKey(e.a);
+    // 9.12.2026: ročni popravki iz Arhiva (odpadel / prestavljen / poročilo obstaja)
+    const fx = e.s === "o" || e.s === "m" ? fixes[awFixKey(e)] || null : null, dd = fx && fx.moved || e.d;
     const reps = (allRep.get(k) || []).slice().sort((a, b) => (b.dr || b.d || "").localeCompare(a.dr || a.d || ""));
     e = Object.assign({}, e, {reps});
     // Outlook (in ročni) = dejanski termini → ✓/⚠; Excel lista = koliko terminov je dodeljenih v mesecu (samo štetje)
-    let st = e.s === "x" ? "list" : e.d > today ? "fut" : near(k, e.d) ? "ok" : ticked(k, e.d) ? "done" : "miss";
+    let st = e.s === "x" ? "list" : fx && fx.cancel ? "cancel" : dd > today ? "fut" : (fx && fx.pdf) || near(k, dd) ? "ok" : (fx && fx.tick && yearLog[fx.tick]) || ticked(k, dd) ? "done" : "miss";
     // 9.12.2026: vrata na 2 leti – letos brez poročila, lani pa je bilo poročilo na tem naslovu → »🚪 2-letni« (ne ⚠)
     const isDoor = e.ty === "door" || /\btor(e)?\b|garagentor|\btür\b|schiebetor|rolltor/i.test(`${e.u || ""} ${e.ti || ""} ${e.a || ""}`);
     if ((st === "miss" || st === "open") && isDoor && !(rep.get(k) || []).length &&
       reps.some(x => (x.dr || x.d || "").startsWith(String(Number(year) - 1)))) st = "two";
     const mon = e.s === "x" ? (e.pm ? `${year}-${String(e.pm).padStart(2, "0")}` : (e.f || "").slice(0, 7)) : terminMon(e);
-    return Object.assign({}, e, {st, mon});
+    return Object.assign({}, e, {st, mon, fx, dd});
   });
+  // 9.12.2026: opravljeno PREJ, kot je bil termin v Outlooku – PDF na naslovu do 7 dni pred terminom,
+  // ki ga ne uporablja noben drug termin (termini s PDF-jem v oknu 0..+3 dni ga »porabijo« najprej)
+  const pool = new Map(), gap = (x, d) => (new Date(x + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5;
+  const poolOf = k => { if (!pool.has(k)) pool.set(k, (allRep.get(k) || []).map(x => x.dr || x.d).filter(Boolean)); return pool.get(k); };
+  out.filter(e => e.st === "ok" && !(e.fx && e.fx.pdf)).forEach(e => {
+    const p = poolOf(devAddrKey(e.a)), i = p.findIndex(x => { const g = gap(x, e.dd); return g >= 0 && g <= 3; });
+    if (i >= 0) p.splice(i, 1);
+  });
+  out.filter(e => e.st === "miss").sort((a, b) => String(a.dd).localeCompare(String(b.dd))).forEach(e => {
+    const p = poolOf(devAddrKey(e.a));
+    let best = -1, bg = -99;
+    p.forEach((x, i) => { const g = gap(x, e.dd); if (g >= -7 && g <= -1 && g > bg) { bg = g; best = i; } });
+    if (best >= 0) { e.st = "early"; e.early = Math.round(bg); e.earlyD = p[best]; p.splice(best, 1); }
+  });
+  return out;
 }
 // Poročilo ima lahko več naslovov (AW Zeugnis: »PLZ Ort, Straße 1/PLZ Ort, Gasse 2«) → ključ za vsakega
 function gutAddrKeys(a) {
@@ -7040,7 +7067,7 @@ function terminMon(e) {
 }
 function terminRepHTML(year, exp) {
   const T = terminWords(), rows = terminYearRows(year);
-  const ic = {ok: "✓", miss: "⚠", fut: "🕒", open: "⏳", two: "🚪", list: "📋", done: "☑"}, src = {o: "📅", x: "📋", m: "✍"};
+  const ic = {ok: "✓", early: "✓", miss: "⚠", fut: "🕒", open: "⏳", two: "🚪", list: "📋", done: "☑", cancel: "✕"}, src = {o: "📅", x: "📋", m: "✍"};
   const cnt = f => rows.filter(f).length, cntO = f => rows.filter(e => e.s === "o" && f(e)).length;
   // 9.12.2026: »📅 dejanski / 📋 predvideni« po mesecih – Excel = konec meseca iz »Mesečna kvota« (prva lista + kasneje dodane),
   // sicer število z liste v dnevniku terminov
@@ -7076,7 +7103,7 @@ function terminRepHTML(year, exp) {
   const miss = rows.filter(e => e.s === "o" && e.st === "miss").sort(sortR);
   return `<details class="gut-term" ${exp ? "open" : `id="gutTerm" ${open ? "open" : ""}`}><summary><span>📌 ${esc(T.title)} ${year}</span><b>${cnt(e => e.s === "o")}</b></summary>
     <div class="gut-tiles gut-tiles3"><div><small>📅 ${esc(T.o)}</small><b>${cnt(e => e.s === "o")}</b></div><div><small>📋 ${esc(T.x)}</small><b>${xYear || cnt(e => e.s === "x")}</b></div><div><small>✍ ${esc(T.m)}</small><b>${cnt(e => e.s === "m")}</b></div></div>
-    <div class="tr-stat"><span class="ok">✓ ${cntO(e => e.st === "ok")} ${esc(T.ok)}</span>${cntO(e => e.st === "done") ? `<span class="ok">☑ ${cntO(e => e.st === "done")} ${esc(T.done)}</span>` : ""}<span class="miss">⚠ ${miss.length} ${esc(T.miss)}</span>` +
+    <div class="tr-stat"><span class="ok">✓ ${cntO(e => e.st === "ok")} ${esc(T.ok)}</span>${cntO(e => e.st === "early") ? `<span class="ok">✓ ${cntO(e => e.st === "early")} ${esc(T.early)}</span>` : ""}${cntO(e => e.st === "done") ? `<span class="ok">☑ ${cntO(e => e.st === "done")} ${esc(T.done)}</span>` : ""}<span class="miss">⚠ ${miss.length} ${esc(T.miss)}</span>` +
     `${cntO(e => e.st === "fut") ? `<span>🕒 ${cntO(e => e.st === "fut")} ${esc(T.fut)}</span>` : ""}${cnt(e => e.st === "open") ? `<span>⏳ ${cnt(e => e.st === "open")} ${esc(T.open)}</span>` : ""}${cnt(e => e.st === "two") ? `<span>🚪 ${cnt(e => e.st === "two")} ${esc(T.two)}</span>` : ""}</div>
     ${cnt(e => e.s === "m") ? `<div class="tr-stat tr-man"><span>✍ ${esc(T.m)}: ${cnt(e => e.s === "m")}</span><span>✓ ${cnt(e => e.s === "m" && (e.st === "ok" || e.st === "done"))}</span>${cnt(e => e.s === "m" && e.st === "miss") ? `<span>⚠ ${cnt(e => e.s === "m" && e.st === "miss")}</span>` : ""}</div>` : ""}
     ${miss.length && !exp ? `<details class="tr-miss"><summary>⚠ ${esc(T.missList)} (${miss.length})</summary>${miss.map(row).join("")}</details>` : ""}
@@ -7092,24 +7119,75 @@ document.addEventListener("click", event => {
 // ===== 📚 Arhiv – lastno okno (9.12.2026): Pregled · Termini · Poročila · Opravljeno · Iskanje =====
 // Desni stolpec obdrži samo tekoči mesec (kvota); vse za nazaj je tu. Pregled = ena tabela po mesecih
 // (📋 Excel → 📅 Outlook → ✓ kljukica → 📄 PDF), klik na mesec = pot vsake naprave.
-let awOpen = false, awTab = "p", awYear = "", awMon = "", awMiss = false, awQ = "", awLastTab = "";
+let awOpen = false, awTab = "p", awYear = "", awMon = "", awMiss = false, awQ = "", awLastTab = "", awFixOpen = "", awCtx = {};
+// ✍ Ročni popravki v Arhivu (9.12.2026): {ključ: {tick: ključ v dnevniku, pdf, moved: datum, cancel, note, at}}
+// Shranjeni na napravi (localStorage) in v varnostni kopiji.
+const AWFIX_KEY = "inspectionPlanner_archFix";
+function awFix() { try { return JSON.parse(localStorage.getItem(AWFIX_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function awFixSave(f) { try { localStorage.setItem(AWFIX_KEY, JSON.stringify(f)); } catch (e) {} try { touchLocal(); } catch (e) {} }
+function awFixKey(e) { return `${e.s}|${e.d || ""}|${e.t || ""}|${devAddrKey(e.a) || e.a || ""}|${e.u || ""}`; }
+function awFixSheet(key) {
+  const W = awWords(), c = awCtx[key] || {}, fx = awFix()[key] || {};
+  const def = c.d || `${c.m}-15`;
+  const b = (act, txt, sub) => `<button type="button" data-awact="${act}">${esc(txt)}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+  return `<div class="aw-fix"><div class="aw-fix-h">✍ ${esc(W.fxTitle)}${c.od ? ` · ${esc(awFmt(c.od))}${c.t ? " " + esc(c.t) : ""}` : ""}</div>` +
+    `<label class="aw-fix-d">${esc(W.fxDate)} <input type="date" id="awFixDate" value="${esc(def)}"></label>` +
+    (fx.tick ? b("tick", `✓ ${W.fxTickOff}`) : b("tick", `✓ ${W.fxTick}`, W.fxTickS)) +
+    (fx.pdf ? b("pdf", `📄 ${W.fxPdfOff}`) : b("pdf", `📄 ${W.fxPdf}`, W.fxPdfS)) +
+    (c.hasO ? (fx.moved ? b("move", `↶ ${W.fxMoveOff}`) : b("move", `↷ ${W.fxMove}`, W.fxMoveS)) : "") +
+    (c.hasO ? (fx.cancel ? b("cancel", `↶ ${W.fxCancelOff}`) : b("cancel", `✕ ${W.fxCancel}`, W.fxCancelS)) : "") +
+    `<div class="aw-fix-n"><input type="text" id="awFixNote" maxlength="160" placeholder="${esc(W.fxNoteP)}" value="${esc(fx.note || "")}">${b("note", `📝 ${W.fxNote}`)}</div>` +
+    (Object.keys(fx).some(k => k !== "at") ? b("undo", `↺ ${W.fxUndo}`) : "") + `</div>`;
+}
+function awFixAct(act) {
+  const key = awFixOpen, c = awCtx[key]; if (!key || !c) return;
+  const f = awFix(), fx = Object.assign({}, f[key] || {}), date = (($("awFixDate") || {}).value || c.d || "").slice(0, 10);
+  const dropTick = () => { if (fx.tick) { delete yearLog[fx.tick]; delete fx.tick; saveYearLog(); } };
+  if (act === "undo") { dropTick(); delete f[key]; awFixSave(f); awFixOpen = ""; renderAll(); return; }
+  if (act === "tick") {
+    if (fx.tick) dropTick();
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      let h = 0; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
+      const lk = `d|arch:${(h >>> 0).toString(36)}|${date}`;
+      yearLog[lk] = {t: "d", d: date, a: c.a || "", u: c.u || "", f: c.fa || "", m: 60, pm: c.pm || Number(String(c.m || "").slice(5, 7)) || 0};
+      fx.tick = lk; saveYearLog();
+    }
+  } else if (act === "pdf") { if (fx.pdf) delete fx.pdf; else fx.pdf = true; }
+  else if (act === "move") { if (fx.moved) delete fx.moved; else if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date !== c.od) fx.moved = date; }
+  else if (act === "cancel") { if (fx.cancel) delete fx.cancel; else fx.cancel = true; }
+  else if (act === "note") { const n = (($("awFixNote") || {}).value || "").trim().slice(0, 160); if (n) fx.note = n; else delete fx.note; }
+  if (Object.keys(fx).some(k => k !== "at")) { fx.at = localDateStr(new Date()); f[key] = fx; } else delete f[key];
+  awFixSave(f); renderAll();
+}
 function awWords() {
   return {sl: {title: "Arhiv", tabs: ["Pregled", "Termini", "Poročila", "Opravljeno", "Iskanje"], xl: "📋 Excel dodeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ odprto",
       mon: "Mesec", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Oprav.", cp: "📄 PDF", path: "Pot naprave: Excel → termin → kljukica → PDF", onlyMiss: "samo ⚠", notList: "ni na listi", missing: "manjka", two: "2 leti",
       leg: "📋 Excel = fiksno ob prvi listi + kasneje dodane · 📅 Outlook = dejanski termini · ✓ = tvoja kljukica · 📄 = PDF isti dan do +3 dni · klik na mesec → pot vsake naprave",
-      none: "Za to leto še ni podatkov.", search: "Naslov, stranka, tov. št. – vsa leta", close: "Zapri", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Opravljeno", sR: "📄 Poročila", min: "Vpiši vsaj 3 znake.", noHit: "Ni zadetkov.", devs: "naprav"},
+      none: "Za to leto še ni podatkov.", search: "Naslov, stranka, tov. št. – vsa leta", close: "Zapri", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Opravljeno", sR: "📄 Poročila", min: "Vpiši vsaj 3 znake.", noHit: "Ni zadetkov.", devs: "naprav",
+      fxTitle: "Popravi", fxDate: "Datum", fxTick: "Opravljeno na ta datum", fxTickS: "doda kljukico (šteje v Opravljeno in kvoto)", fxTickOff: "Odstrani ročno kljukico",
+      fxPdf: "Poročilo obstaja", fxPdfS: "PDF je drugje ali ni uvožen – ni več ⚠", fxPdfOff: "Prekliči »poročilo obstaja«", fxMove: "Termin prestavljen na ta datum", fxMoveS: "PDF in kljukica se iščeta pri novem datumu",
+      fxMoveOff: "Prekliči prestavitev", fxCancel: "Termin odpadel", fxCancelS: "ne šteje med termine in ne v ⚠", fxCancelOff: "Prekliči »odpadel«", fxCancelT: "odpadel", fxNote: "Shrani opombo", fxNoteP: "Opomba, npr. stranka odpovedala", fxUndo: "Razveljavi vse popravke"},
     de: {title: "Archiv", tabs: ["Übersicht", "Termine", "Berichte", "Erledigt", "Suche"], xl: "📋 Excel zugeteilt", ol: "📅 Outlook-Termine", pdf: "📄 mit PDF", open: "⚠ offen",
       mon: "Monat", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Erled.", cp: "📄 PDF", path: "Weg des Geräts: Excel → Termin → Haken → PDF", onlyMiss: "nur ⚠", notList: "nicht in Liste", missing: "fehlt", two: "2 Jahre",
       leg: "📋 Excel = fix bei erster Liste + später hinzugefügt · 📅 Outlook = tatsächliche Termine · ✓ = dein Haken · 📄 = PDF am selben Tag bis +3 Tage · Klick auf Monat → Weg jedes Geräts",
-      none: "Für dieses Jahr noch keine Daten.", search: "Adresse, Kunde, Fabr.-Nr. – alle Jahre", close: "Schließen", save: "Export", sT: "📅 Termine", sX: "📋 Excel-Liste", sD: "✓ Erledigt", sR: "📄 Berichte", min: "Mindestens 3 Zeichen eingeben.", noHit: "Keine Treffer.", devs: "Geräte"},
+      none: "Für dieses Jahr noch keine Daten.", search: "Adresse, Kunde, Fabr.-Nr. – alle Jahre", close: "Schließen", save: "Export", sT: "📅 Termine", sX: "📋 Excel-Liste", sD: "✓ Erledigt", sR: "📄 Berichte", min: "Mindestens 3 Zeichen eingeben.", noHit: "Keine Treffer.", devs: "Geräte",
+      fxTitle: "Korrigieren", fxDate: "Datum", fxTick: "An diesem Datum erledigt", fxTickS: "setzt einen Haken (zählt zu Erledigt und Quote)", fxTickOff: "Manuellen Haken entfernen",
+      fxPdf: "Bericht vorhanden", fxPdfS: "PDF liegt woanders oder nicht importiert – kein ⚠ mehr", fxPdfOff: "»Bericht vorhanden« aufheben", fxMove: "Termin auf dieses Datum verschoben", fxMoveS: "PDF und Haken werden beim neuen Datum gesucht",
+      fxMoveOff: "Verschiebung aufheben", fxCancel: "Termin entfallen", fxCancelS: "zählt nicht als Termin und nicht als ⚠", fxCancelOff: "»Entfallen« aufheben", fxCancelT: "entfallen", fxNote: "Notiz speichern", fxNoteP: "Notiz, z. B. Kunde hat abgesagt", fxUndo: "Alle Korrekturen zurücknehmen"},
     en: {title: "Archive", tabs: ["Overview", "Appointments", "Reports", "Done", "Search"], xl: "📋 Excel assigned", ol: "📅 Outlook appointments", pdf: "📄 with PDF", open: "⚠ open",
       mon: "Month", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Done", cp: "📄 PDF", path: "Device path: Excel → appointment → tick → PDF", onlyMiss: "only ⚠", notList: "not on list", missing: "missing", two: "2 years",
       leg: "📋 Excel = fixed at first list + added later · 📅 Outlook = actual appointments · ✓ = your tick · 📄 = PDF same day up to +3 days · tap a month → path of each device",
-      none: "No data for this year yet.", search: "Address, customer, serial no. – all years", close: "Close", save: "Export", sT: "📅 Appointments", sX: "📋 Excel list", sD: "✓ Done", sR: "📄 Reports", min: "Type at least 3 characters.", noHit: "No matches.", devs: "devices"},
+      none: "No data for this year yet.", search: "Address, customer, serial no. – all years", close: "Close", save: "Export", sT: "📅 Appointments", sX: "📋 Excel list", sD: "✓ Done", sR: "📄 Reports", min: "Type at least 3 characters.", noHit: "No matches.", devs: "devices",
+      fxTitle: "Correct", fxDate: "Date", fxTick: "Done on this date", fxTickS: "adds a tick (counts in Done and quota)", fxTickOff: "Remove manual tick",
+      fxPdf: "Report exists", fxPdfS: "PDF is elsewhere or not imported – no more ⚠", fxPdfOff: "Undo »report exists«", fxMove: "Appointment moved to this date", fxMoveS: "PDF and tick are matched to the new date",
+      fxMoveOff: "Undo move", fxCancel: "Appointment cancelled", fxCancelS: "not counted as appointment or ⚠", fxCancelOff: "Undo »cancelled«", fxCancelT: "cancelled", fxNote: "Save note", fxNoteP: "Note, e.g. customer cancelled", fxUndo: "Undo all corrections"},
     hr: {title: "Arhiva", tabs: ["Pregled", "Termini", "Izvještaji", "Obavljeno", "Traži"], xl: "📋 Excel dodijeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ otvoreno",
       mon: "Mjesec", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Obav.", cp: "📄 PDF", path: "Put uređaja: Excel → termin → kvačica → PDF", onlyMiss: "samo ⚠", notList: "nije na listi", missing: "nedostaje", two: "2 godine",
       leg: "📋 Excel = fiksno kod prve liste + kasnije dodani · 📅 Outlook = stvarni termini · ✓ = tvoja kvačica · 📄 = PDF isti dan do +3 dana · klik na mjesec → put svakog uređaja",
-      none: "Za ovu godinu još nema podataka.", search: "Adresa, kupac, tvor. br. – sve godine", close: "Zatvori", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Obavljeno", sR: "📄 Izvještaji", min: "Upiši barem 3 znaka.", noHit: "Nema rezultata.", devs: "uređaja"}}[lang()];
+      none: "Za ovu godinu još nema podataka.", search: "Adresa, kupac, tvor. br. – sve godine", close: "Zatvori", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Obavljeno", sR: "📄 Izvještaji", min: "Upiši barem 3 znaka.", noHit: "Nema rezultata.", devs: "uređaja",
+      fxTitle: "Ispravi", fxDate: "Datum", fxTick: "Obavljeno na ovaj datum", fxTickS: "dodaje kvačicu (broji se u Obavljeno i kvotu)", fxTickOff: "Ukloni ručnu kvačicu",
+      fxPdf: "Izvještaj postoji", fxPdfS: "PDF je drugdje ili nije uvezen – više nije ⚠", fxPdfOff: "Poništi »izvještaj postoji«", fxMove: "Termin premješten na ovaj datum", fxMoveS: "PDF i kvačica traže se kod novog datuma",
+      fxMoveOff: "Poništi premještanje", fxCancel: "Termin otkazan", fxCancelS: "ne broji se kao termin ni kao ⚠", fxCancelOff: "Poništi »otkazan«", fxCancelT: "otkazan", fxNote: "Spremi napomenu", fxNoteP: "Napomena, npr. kupac otkazao", fxUndo: "Poništi sve ispravke"}}[lang()];
 }
 function awYears() {
   const cy = localDateStr(new Date()).slice(0, 4), ys = new Set([cy]);
@@ -7145,18 +7223,30 @@ function awPaths(m, rows, dlog) {
   const ticks = dlog.filter(t => quotaDoneIn(t, m) || O.some(o => devAddrKey(o.a) === devAddrKey(t.a) && awInWin(t.d, o.d))).sort(byD);
   const usedO = new Set(), usedT = new Set(), out = [];
   const take = (arr, used, f) => { const v = arr.find(e => !used.has(e) && f(e)); if (v) used.add(v); return v || null; };
+  const fixes = awFix();
+  // ročna kljukica (✍) najprej pripada svojemu terminu
+  const own = key => { const lk = (fixes[key] || {}).tick; return lk ? take(ticks, usedT, e => `d|${e.id}|${e.d}` === lk) : null; };
   X.forEach(x => {
     const k = devAddrKey(x.a);
     const o = take(O, usedO, e => devAddrKey(e.a) === k);
-    const t = take(ticks, usedT, e => devAddrKey(e.a) === k && ((x.fa && e.f === x.fa) || (x.u && e.u === x.u))) || (o && take(ticks, usedT, e => devAddrKey(e.a) === k && awInWin(e.d, o.d)));
-    out.push({a: x.a, u: x.u, x, added: !!(q.firstAt && x.f && x.f > q.firstAt), o, t, pdf: pdfFor(k, o && o.d, t && t.d)});
+    const t = own(o ? awFixKey(o) : awFixKey({s: "x", d: m, a: x.a, u: x.u})) || take(ticks, usedT, e => devAddrKey(e.a) === k && ((x.fa && e.f === x.fa) || (x.u && e.u === x.u))) || (o && take(ticks, usedT, e => devAddrKey(e.a) === k && awInWin(e.d, o.dd || o.d)));
+    out.push({a: x.a, u: x.u, x, added: !!(q.firstAt && x.f && x.f > q.firstAt), o, t, pdf: pdfFor(k, o && (o.dd || o.d), t && t.d),
+      key: o ? awFixKey(o) : awFixKey({s: "x", d: m, a: x.a, u: x.u}), pm: x.pm, fa: x.fa});
   });
   O.filter(o => !usedO.has(o)).forEach(o => {
-    const k = devAddrKey(o.a), t = take(ticks, usedT, e => devAddrKey(e.a) === k && awInWin(e.d, o.d));
-    out.push({a: o.a, u: o.u, x: null, o, t, pdf: pdfFor(k, o.d, t && t.d), two: o.st === "two"});
+    const k = devAddrKey(o.a), t = own(awFixKey(o)) || take(ticks, usedT, e => devAddrKey(e.a) === k && !String(e.id).startsWith("arch:") && awInWin(e.d, o.dd || o.d));
+    out.push({a: o.a, u: o.u, x: null, o, t, pdf: pdfFor(k, o.dd || o.d, t && t.d), two: o.st === "two", key: awFixKey(o), pm: o.pm});
   });
-  ticks.filter(t => !usedT.has(t)).forEach(t => out.push({a: t.a, u: t.u, x: null, o: null, t, pdf: pdfFor(devAddrKey(t.a), t.d)}));
-  out.forEach(p => { p.miss = !p.pdf && !p.two && ((p.o && p.o.d <= today) || !!p.t || (!p.o && !p.t && m < today.slice(0, 7))); p.sort = (p.o && p.o.d) || (p.t && p.t.d) || "~"; });
+  ticks.filter(t => !usedT.has(t)).forEach(t => out.push({a: t.a, u: t.u, x: null, o: null, t, pdf: pdfFor(devAddrKey(t.a), t.d), key: awFixKey({s: "t", d: t.d, a: t.a, u: t.u}), pm: t.pm, fa: t.f}));
+  out.forEach(p => {
+    p.fx = fixes[p.key] || null;
+    if (!p.pdf && p.fx && p.fx.pdf) p.pdf = "man";
+    if (!p.pdf && p.o && p.o.st === "early") { p.pdf = p.o.earlyD; p.early = p.o.early; }
+    p.cancel = !!(p.fx && p.fx.cancel);
+    const od = p.o && (p.o.dd || p.o.d);
+    p.miss = !p.pdf && !p.two && !p.cancel && ((p.o && od <= today) || !!p.t || (!p.o && !p.t && m < today.slice(0, 7)));
+    p.sort = od || (p.t && p.t.d) || "~";
+  });
   return {paths: out.sort((a, b) => a.sort.localeCompare(b.sort) || String(a.a).localeCompare(String(b.a))), hasX: X.length > 0};
 }
 function awOverviewHTML(year) {
@@ -7167,7 +7257,7 @@ function awOverviewHTML(year) {
   const data = [];
   for (let i = 1; i <= 12; i++) {
     const m = `${year}-${String(i).padStart(2, "0")}`, om = O.filter(e => e.mon === m);
-    const r = {m, x: xPlan(m), add: xAdd(m), o: om.length, d: dlog.filter(e => quotaDoneIn(e, m)).length, p: om.filter(e => e.st === "ok").length, w: om.filter(e => e.st === "miss").length};
+    const r = {m, x: xPlan(m), add: xAdd(m), o: om.filter(e => e.st !== "cancel").length, d: dlog.filter(e => quotaDoneIn(e, m)).length, p: om.filter(e => e.st === "ok" || e.st === "early").length, w: om.filter(e => e.st === "miss").length};
     if (r.x || r.o || r.d) data.push(r);
   }
   if (!data.length) return `<p class="muted">${esc(W.none)}</p>`;
@@ -7180,11 +7270,17 @@ function awOverviewHTML(year) {
       const {paths, hasX} = awPaths(r.m, rows, dlog), shown = awMiss ? paths.filter(p => p.miss) : paths;
       const st = (cls, txt) => `<span class="aw-st ${cls}">${esc(txt)}</span>`, ar = `<span class="aw-arr">→</span>`;
       devs = `<tr class="aw-devs"><td colspan="6"><div class="aw-devbar"><span>${esc(W.path)} · ${paths.length} ${esc(W.devs)}</span><button type="button" class="${awMiss ? "on" : ""}" data-awmiss="1">⚠ ${esc(W.onlyMiss)} ${paths.filter(p => p.miss).length}</button></div>` +
-        shown.map(p => `<div class="aw-dev"><b title="${esc(p.a)}">${esc(p.a || "–")}${p.u ? " · " + esc(p.u) : ""}</b>` +
+        shown.map(p => {
+          const fx = p.fx || {}, manT = p.t && String(p.t.id || "").startsWith("arch:");
+          awCtx[p.key] = {a: p.a, u: p.u, od: p.o ? p.o.d : "", d: (p.o && (p.o.dd || p.o.d)) || (p.t && p.t.d) || "", t: p.o ? p.o.t || "" : "", pm: p.pm || 0, fa: p.fa || "", hasO: !!p.o, m: r.m};
+          const tags = [fx.moved ? `↷ ${awFmt(p.o && p.o.d)} → ${awFmt(fx.moved)}` : "", fx.cancel ? `✕ ${W.fxCancelT}` : "", fx.note ? `»${fx.note}«` : ""].filter(Boolean).join(" · ");
+          return `<div class="aw-dev ${awFixOpen === p.key ? "on" : ""}" data-awfix="${esc(p.key)}" role="button" tabindex="0"><b title="${esc(p.a)}">${esc(p.a || "–")}${p.u ? " · " + esc(p.u) : ""}${tags ? `<small class="aw-tag">${esc(tags)}</small>` : ""}</b>` +
           (p.x ? st("y", `📋 ${awFmt(p.x.f) || "✓"}${p.added ? " +" : ""}`) : st("", hasX ? `📋 ${W.notList}` : "📋 –")) + ar +
-          (p.o ? st(p.o.st === "fut" ? "" : "y", `${p.o.st === "fut" ? "🕒" : "📅"} ${awFmt(p.o.d)}${p.o.t ? " " + p.o.t : ""}`) : st("", "📅 –")) + ar +
-          (p.t ? st("y", `✓ ${awFmt(p.t.d)}`) : st(p.o && p.o.st !== "fut" && !p.pdf ? "n" : "", "✓ –")) + ar +
-          (p.pdf ? st("y", `📄 ${awFmt(p.pdf)}`) : p.two ? st("", `🚪 ${W.two}`) : st(p.miss ? "n" : "", `📄 ${p.miss ? W.missing : "–"}`)) + `</div>`).join("") + `</td></tr>`;
+          (p.o ? st(p.cancel ? "skip" : fx.moved ? "y man" : p.o.st === "fut" ? "" : "y", `${p.o.st === "fut" ? "🕒" : "📅"} ${awFmt(fx.moved || p.o.d)}${p.o.t ? " " + p.o.t : ""}${fx.moved ? " ✍" : ""}`) : st("", "📅 –")) + ar +
+          (p.t ? st(manT ? "y man" : "y", `✓ ${awFmt(p.t.d)}${manT ? " ✍" : ""}`) : st(p.o && p.o.st !== "fut" && !p.pdf && !p.cancel ? "n" : "", "✓ –")) + ar +
+          (p.pdf === "man" ? st("y man", "📄 ✍") : p.early ? st("y", `📄 ${awFmt(p.pdf)} (${p.early})`) : p.pdf ? st("y", `📄 ${awFmt(p.pdf)}`) : p.two ? st("", `🚪 ${W.two}`) : st(p.miss ? "n" : "", `📄 ${p.miss ? W.missing : "–"}`)) + `</div>` +
+          (awFixOpen === p.key ? awFixSheet(p.key) : "");
+        }).join("") + `</td></tr>`;
     }
     return `<tr class="aw-m ${on ? "on" : ""}" data-awmon="${r.m}"><td>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][Number(r.m.slice(5, 7)) - 1])}</td><td>${n(r.x)}${r.add ? ` <span class="aw-plus">+${r.add}</span>` : ""}</td>` +
       `<td>${n(r.o)}</td><td>${n(r.d)}</td><td>${n(r.p)}</td><td class="${r.w ? "aw-w" : ""}">${n(r.w)}</td></tr>` + devs;
@@ -7240,6 +7336,9 @@ document.addEventListener("click", event => {
   const op = tg.closest("[data-awopen]"); if (op) { event.preventDefault(); openArchWin(op.dataset.awopen); return; }
   if (!awOpen) return;
   if (tg.id === "archWin" || tg.closest("#awClose")) { event.preventDefault(); closeArchWin(); return; }
+  const ac = tg.closest("[data-awact]"); if (ac) { event.preventDefault(); awFixAct(ac.dataset.awact); return; }
+  if (tg.closest(".aw-fix")) return;
+  const fxd = tg.closest("[data-awfix]"); if (fxd) { event.preventDefault(); awFixOpen = awFixOpen === fxd.dataset.awfix ? "" : fxd.dataset.awfix; renderArchWin(); return; }
   const tb = tg.closest("[data-awtab]"); if (tb) { event.preventDefault(); awTab = tb.dataset.awtab; renderArchWin(); return; }
   const mo = tg.closest("[data-awmon]"); if (mo) { event.preventDefault(); awMon = awMon === mo.dataset.awmon ? "" : mo.dataset.awmon; renderArchWin(); return; }
   if (tg.closest("[data-awmiss]")) { event.preventDefault(); awMiss = !awMiss; renderArchWin(); }
