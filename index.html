@@ -1158,7 +1158,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 15:07 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 15:31 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -4921,7 +4921,7 @@ function bkLastText() {
 function saveBackupNow() {
   const blob = new Blob([JSON.stringify(backupPayload())], {type: "application/json"});
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = `DnevniPlan_kopija_${nowStamp().replace(/[: ]/g, "-")}.json`;
+  a.href = URL.createObjectURL(blob); a.download = fileBase("backup");
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   try { localStorage.setItem("inspectionPlanner_backupAt", localDateStr(new Date())); } catch (e) {}
@@ -5431,7 +5431,18 @@ async function fillSyncText() {
   $("syncText").select();
 }
 let syncMode = "export";
-function syncFileName() { return `DnevniPlan_${syncMode === "backup" ? "kopija" : "stanje"}_${nowStamp().replace(/[: ]/g, "-")}.json`; }
+// 9.12.2026: ime datoteke v izbranem jeziku (obnova prepozna datoteko po vsebini, ime ni pomembno)
+function fileBase(kind) {
+  const N = {sl: ["DnevniPlan", "kopija", "stanje"], de: ["Tagesplan", "Sicherung", "Stand"], en: ["DailyPlan", "backup", "state"], hr: ["DnevniPlan", "kopija", "stanje"]}[lang()] || ["DnevniPlan", "kopija", "stanje"];
+  return `${N[0]}_${kind === "backup" ? N[1] : N[2]}_${nowStamp().replace(/[: ]/g, "-")}.json`;
+}
+// imena izvoženih datotek po jeziku
+function fnWord(k) {
+  const W = {sl: {stats: "statistika", maps: "naprave_google_maps", plan: "dnevni-plan"}, de: {stats: "Statistik", maps: "Anlagen_Google_Maps", plan: "Tagesplan"},
+    en: {stats: "statistics", maps: "devices_google_maps", plan: "daily-plan"}, hr: {stats: "statistika", maps: "uredjaji_google_maps", plan: "dnevni-plan"}}[lang()] || {};
+  return W[k] || k;
+}
+function syncFileName() { return fileBase(syncMode === "backup" ? "backup" : "state"); }
 // uspešno shranjeno/kopirano/deljeno → zapis za opomnik in petkov seznam
 function syncDone() {
   if (syncMode === "backup") { try { localStorage.setItem("inspectionPlanner_backupAt", localDateStr(new Date())); } catch (e) {} markWeek("backup"); }
@@ -5916,6 +5927,11 @@ async function pdfLines(file) {
       lines.push(s.replace(/[ \t]+$/, ""));
     });
   }
+  // čas nastanka PDF-ja (ModDate/CreationDate) – za izbiro novejše verzije pri dvojnikih (datum datoteke se ob kopiranju spremeni)
+  try {
+    const inf = (await pdf.getMetadata()).info || {}, dm = String(inf.ModDate || inf.CreationDate || "").match(/D:(\d{4})(\d\d)(\d\d)(\d\d)?(\d\d)?(\d\d)?/);
+    if (dm) lines.pdfTime = new Date(+dm[1], +dm[2] - 1, +dm[3], +(dm[4] || 0), +(dm[5] || 0), +(dm[6] || 0)).getTime();
+  } catch (e) {}
   return lines;
 }
 // Iz besedila Gutachtna: datum, naslov, številka naprave, letnik, postaje, tip
@@ -5943,7 +5959,11 @@ function parseGutachten(lines) {
     return z.d ? z : null;
   }
   // samo Gutachten in Befund (ostali PDF-ji v mapi – računi, Mängelbehebung … – se preskočijo)
-  if (!/\b(Gutachten|Befund|Prüfbericht|Prüfprotokoll|Prüfbescheinigung|Prüfbefund)\b/i.test(text) || !new RegExp(ADDR, "i").test(text)) return null;
+  // 9.12.2026: tudi brez besede »Gutachten« v besedilu (naslov je v sliki), če je vrstica »über die … Prüfung/Schulung …«
+  const isDoc = /\b(Gutachten|Befund|Prüfbericht|Prüfprotokoll|Prüfbescheinigung|Prüfbefund)\b/i.test(text) ||
+    /^\s*über\s+(?:die|den|das)\s+[^\n]*(prüfung|schulung|abnahme|untersuchung)/im.test(text);
+  if (!isDoc || !new RegExp(ADDR, "i").test(text)) return null;
+  if (/Fehler in Expression/i.test(text) && !m(new RegExp(ADDR + "\\s*:\\s*([^\\n,]+)", "i")).trim()) return null;   // pokvarjen PDF iz sistema (prazen Betriebsort)
   const g = {k: "g",
     pk: m(/^\s*über\s+(?:die|den|das)\s+([^\n]+)/im),   // vrsta pregleda: "regelmäßige Prüfung …", "Unfall …"
     d: dm ? `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}` : "",
@@ -5960,6 +5980,7 @@ function parseGutachten(lines) {
 function gutWhyDetail(lines) {
   const text = (lines || []).join("\n");
   if (!text.trim()) return "brez besedila (skeniran PDF?)";
+  if (/Fehler in Expression/i.test(text)) return "pokvarjen PDF iz sistema (»Fehler in Expression«, prazen Betriebsort)";
   const doc = (text.match(/\b(Gutachten|Befund|Prüfbericht|Prüfprotokoll|Zeugnis|Bescheinigung|Protokoll|Rechnung|Angebot)\b/i) || [])[1];
   const labels = [...new Set((text.match(/(?:^|\s{2,})([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß.\- ]{2,24}):/gm) || [])
     .map(s => s.replace(/:$/, "").trim()))].filter(s => !/geburt|name|vorname|unterschrift/i.test(s)).slice(0, 8);
@@ -5980,11 +6001,18 @@ const GUT_KINDS = [["regular", "Redni pregled"], ["ao", "Izredni (AO)"], ["unfal
 function gutKind(x) {
   if (x.k === "z") return "aw";
   const p = String(x.pk || "");
+  if (/schulung/i.test(p)) return "aw";   // »Befund über die Schulung der Anlage« = AW-šolanje
   if (/unfall/i.test(p)) return "unfall";
   if (/außerordentlich|ausserordentlich/i.test(p)) return "ao";
   // Abnahme = AUWAE (dogovor 3.12.): prevzem, (ne)bistvena sprememba in Umbau so ena vrstica "Prevzemi (AUWAE)"
   if (/wesentlich|umbau|abnahme|erstprüfung|inbetriebnahme/i.test(p)) return "auwae";
   if (/regelmäßig|regelmassig|wiederkehrend|periodisch/i.test(p)) return "regular";
+  // rezerva: oznaka v imenu datoteke (AW-Schulung, AUWAE, Unfall, AO)
+  const fn = String(x.f || "").normalize("NFC");
+  if (/AW[- ]?Schul|Zeugnis/i.test(fn)) return "aw";
+  if (/AUWAE|Zertifizierung/i.test(fn)) return "auwae";
+  if (/Unfall/i.test(fn)) return "unfall";
+  if (/\bAO\b/.test(fn)) return "ao";
   return "unknown";
 }
 function gutKindRows(all, plain) {   // osnovne vrstice vedno, ostale le, če obstajajo
@@ -6034,8 +6062,11 @@ const GUT_FORCE_KEY = "inspectionPlanner_gutForce";
 function gutForce() { try { return new Set(JSON.parse(localStorage.getItem(GUT_FORCE_KEY) || "[]")); } catch (e) { return new Set(); } }
 function gutUnique(list) {
   const byFp = new Map(), byDoc = new Map(), uniq = [], dups = [], force = gutForce();
-  [...list].sort((a, b) => (b.lm || 0) - (a.lm || 0) || String(a.f || "").localeCompare(String(b.f || ""))).forEach(x => {
-    const first = !force.has(x.f) && ((x.fp && byFp.get(x.fp)) || (x.doc && byDoc.get(x.doc)));
+  // 9.12.2026: novejša verzija ostane – po času nastanka v PDF-ju (pt), sicer po datumu datoteke
+  [...list].sort((a, b) => (b.pt || b.lm || 0) - (a.pt || a.lm || 0) || String(a.f || "").localeCompare(String(b.f || ""))).forEach(x => {
+    // AW-šolanje: ime osebe ni v besedilu → enaka vsebina pri različnih osebah; dvojnik samo z isto številko dokumenta
+    const fpHit = x.fp && byFp.get(x.fp), fpOk = fpHit && !(x.doc && fpHit.doc && x.doc !== fpHit.doc && gutKind(x) === "aw");
+    const first = !force.has(x.f) && ((fpOk && fpHit) || (x.doc && byDoc.get(x.doc)));
     // 3. element: drug dokument istega pregleda (npr. Abnahme-Gutachten + Prüfbericht Umbau) – ni dvojnik za brisanje
     if (first) { dups.push([x.f, first.f, x.fp !== first.fp && String(x.pk || "") !== String(first.pk || "")]); return; }
     if (x.fp) byFp.set(x.fp, x);
@@ -6209,11 +6240,15 @@ async function importGutachten(files) {
       catch (e) { if (e.message === "load") { notify("⚠ " + t.importOffline); stopped = true; break; } if (!had) st = "err"; }
       if (readOk) { try { devRecord(dev, r, lines, f); } catch (e) {} dev.f[fk] = 1; }
       if (!st) {
-        if (r && r.nodate) { r.d = localDateStr(new Date(f.lastModified || Date.now())); delete r.nodate; r.nd = 1; }
+        // brez datuma v PDF-ju: datum datoteke; če ime pove drugo leto (npr. »… 2024.pdf«, kopirano danes) → 31.12. tistega leta
+        if (r && r.nodate) {
+          const fd = localDateStr(new Date(f.lastModified || Date.now())), ny = (f.name.match(/\b(20\d\d)\b/) || [])[1];
+          r.d = ny && ny !== fd.slice(0, 4) ? `${ny}-12-31` : fd; delete r.nodate; r.nd = 1;
+        }
         if (!r) st = "bad2:" + gutWhyDetail(lines);
         else if (!years.includes(r.d.slice(0, 4))) st = "year:" + r.d.slice(0, 4);
         else {
-          st = "ok"; r.f = f.name; r.doc = gutDocNo(lines); r.fp = gutFingerprint(lines); r.lm = f.lastModified || 0;
+          st = "ok"; r.f = f.name; r.doc = gutDocNo(lines); r.fp = gutFingerprint(lines); r.lm = f.lastModified || 0; if (lines.pdfTime) r.pt = lines.pdfTime;
           // stari zapis (ključ naprava|datum) iste datoteke odstranimo, da se ne šteje dvakrat
           const old = `${r.k === "z" ? "Z:" : ""}${r.an || gutAddrKey(r.a)}|${r.d}`;
           if (g.items[old] && !g.items[old].f) delete g.items[old];
@@ -6649,7 +6684,7 @@ async function saveStatsPdf(year, gall, done, fmt) {
     const bin = atob(cv.toDataURL("image/jpeg", 0.9).split(",")[1]);
     return {w: cv.width, h: cv.height, data: Uint8Array.from(bin, ch => ch.charCodeAt(0))};
   });
-  return saveFileAsk(`statistika_${year}_${localDateStr(new Date())}.pdf`, jpegPdf(pages), "💾 " + t.statsSaved);
+  return saveFileAsk(`${fnWord("stats")}_${year}_${localDateStr(new Date())}.pdf`, jpegPdf(pages), "💾 " + t.statsSaved);
 }
 async function saveStatsXlsx(year, gall, done, fmt) {
   const t = words();
@@ -6690,7 +6725,7 @@ async function saveStatsXlsx(year, gall, done, fmt) {
     gall.map(x => [fmt(x.d), x.a || "", (x.ans && x.ans.length ? x.ans.join(", ") : x.an) || "", (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "",
       x.k === "z" ? "" : (GUT_TYPES.find(g => g[0] === gutType(x)) || [])[1] || "", x.typ || "", x.bj || "", x.hs || ""])), [11, 42, 16, 18, 16, 16, 9, 11], true);
   add(L[4], grp, [20, 30, 10], true);  const buf = XLSX.write(wb, {bookType: "xlsx", type: "array"});
-  return saveFileAsk(`statistika_${year}_${localDateStr(new Date())}.xlsx`,
+  return saveFileAsk(`${fnWord("stats")}_${year}_${localDateStr(new Date())}.xlsx`,
     new Blob([buf], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), "💾 " + t.statsSaved);
 }
 // 💾 opomnik: od 20.12. utripa, dokler letošnja statistika ni shranjena; januarja vrstica "Shrani statistiko <lani>"
@@ -6848,7 +6883,7 @@ $("mapsExport").addEventListener("click", () => {
   try {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
-    link.download = `naprave_google_maps_${date}.csv`;
+    link.download = `${fnWord("maps")}_${date}.csv`;
     document.body.appendChild(link);
     link.click();
     setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1500);
@@ -6897,7 +6932,7 @@ if ($("icsExport")) $("icsExport").addEventListener("click", () => {
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Dnevni plan pregledov//SL", "METHOD:PUBLISH", ...events, "END:VCALENDAR"].join("\r\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([ics], {type: "text/calendar;charset=utf-8"}));
-  link.download = `dnevni-plan-${date}.ics`;
+  link.download = `${fnWord("plan")}-${date}.ics`;
   document.body.appendChild(link);
   link.click();
   setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1000);
