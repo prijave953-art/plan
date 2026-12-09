@@ -259,6 +259,7 @@
   .gut-unk ul, .gut-rep ul { overflow-x: hidden; }
   .gut-unk li small { color: #5d6b7a; }
   .gut-rep { margin: 0 0 8px; font-size: .78rem; color: #5d6b7a; }
+  .gut-rep .gut-rescan { margin: 6px 0 2px; text-align: right; }
   .gut-rep summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
     padding: 6px 8px; background: #f1f2f4; border-radius: 6px; }
   .gut-rep summary span { display: flex; flex-direction: column; min-width: 0; }
@@ -1147,7 +1148,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 14:06 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 14:28 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -5874,27 +5875,47 @@ function parseGutachten(lines) {
   const text = lines.join("\n");
   const m = re => { const r = text.match(re); return r ? r[1].trim() : ""; };
   // datum: "Wien / dd.mm.yyyy"; Prüfbericht (Umbau) ima "Datum der Prüfung: dd.mm.yyyy"
+  // 9.12.2026: tudi starejši zapisi (2024 …): »Wien, am dd.mm.yyyy«, »Prüfdatum:«, »Datum:« (nikoli Geburtsdatum)
   const dm = text.match(/\/\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/) ||
-    text.match(/(?:datum|tag)\s+der\s+[^:\n]{0,20}:\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/i);
+    text.match(/(?:datum|tag)\s+der\s+[^:\n]{0,20}:\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/i) ||
+    text.match(/(?:^|[^a-zäöüß])(?:prüfdatum|prüfungsdatum|datum)\s*:\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/im) ||
+    text.match(/\b(?:Wien|Graz|Linz|Salzburg|Innsbruck|Klagenfurt|St\. Pölten|Eisenstadt|Bregenz),?\s+(?:am\s+)?(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  const ADDR = "(?:Betriebsort|Anlagenstandort|Aufstellungsort|Standort|Anlagenadresse)";
+  const NUM = "(?:Anlagennummer|Anlagen-?Nr\\.?|Fabriks?nummer|Fabr\\.?\\s*-?\\s*Nr\\.?)";
   // Zeugnis (AW-Schulung): shranimo samo datum, kraj in številke naprav – NE imena ali rojstnega datuma
-  if (/^\s*Zeugnis\b/im.test(text) && /Anlagennummer/i.test(text)) {
+  // 9.12.2026: dovolj beseda »Zeugnis« (kjerkoli; ne v Gutachtnu/Befundu), številka naprave ni obvezna
+  if (/^\s*Zeugnis\b/im.test(text) || (/\bZeugnis\b/i.test(text) && !/\b(Gutachten|Befund)\b/i.test(text))) {
+    // vse številke naprav (lahko jih je več: v eni vrstici z vejicami ali v več vrsticah »Anlagennummer:«)
+    const ans = [...new Set([...text.matchAll(new RegExp(NUM + "\\s*:?\\s*([^\\n]+)", "gi"))]
+      .flatMap(r => r[1].split(/\s*(?:[,;\/]|\bund\b|\s{2,})\s*/i))
+      .map(s => s.trim().replace(/\s+/g, "")).filter(s => /\d/.test(s) && s.length >= 3 && s.length <= 20))];
     const z = {k: "z", d: dm ? `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}` : "",
-      a: m(/Betriebsort\s*:\s*([^\n]+)/), an: m(/Anlagennummer\s*:\s*([^\n]+)/).replace(/\s+/g, ""), bj: 0, hs: 0, typ: "Zeugnis"};
+      a: m(new RegExp(ADDR + "\\s*:\\s*([^\\n]+?)(?: {2,}|\\n|$)", "im")).replace(/\s*-\s*/g, "-"),
+      an: ans[0] || "", ans, bj: 0, hs: 0, typ: "Zeugnis"};
     return z.d ? z : null;
   }
   // samo Gutachten in Befund (ostali PDF-ji v mapi – računi, Mängelbehebung … – se preskočijo)
-  if (!/\b(Gutachten|Befund|Prüfbericht)\b/i.test(text) || !/Betriebsort/i.test(text)) return null;
+  if (!/\b(Gutachten|Befund|Prüfbericht|Prüfprotokoll|Prüfbescheinigung|Prüfbefund)\b/i.test(text) || !new RegExp(ADDR, "i").test(text)) return null;
   const g = {k: "g",
     pk: m(/^\s*über\s+(?:die|den|das)\s+([^\n]+)/im),   // vrsta pregleda: "regelmäßige Prüfung …", "Unfall …"
     d: dm ? `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}` : "",
-    a: m(/Betriebsort\s*:\s*([^\n]+?)(?: {2,}|\n|$)/m).replace(/\s*-\s*/g, "-"),
-    an: m(/Anlagennummer\s*:\s*(\S+)/),
+    a: m(new RegExp(ADDR + "\\s*:\\s*([^\\n]+?)(?: {2,}|\\n|$)", "im")).replace(/\s*-\s*/g, "-"),
+    an: m(new RegExp(NUM + "\\s*:\\s*(\\S+)", "i")),
     bj: Number(m(/Baujahr[^:\n]*:\s*(\d{4})/)) || 0,
     hs: Number(m(/Anzahl\s+Haltestellen\s*:\s*(\d+)/)) || 0,
     typ: m(/Anlagentype\s*:\s*([^\n]+?)(?: {2,}|\s+Antriebsart|\n|$)/m)
   };
   if (!g.d && (g.an || g.a)) g.nodate = true;   // poročilo brez datuma v besedilu – šteje, datum = datum datoteke
   return g.an || g.a ? g : null;
+}
+// 9.12.2026: zakaj PDF ni prepoznan – samo NAZIVI polj (besedilo pred »:«), nikoli vrednosti (imena, datumi …)
+function gutWhyDetail(lines) {
+  const text = (lines || []).join("\n");
+  if (!text.trim()) return "brez besedila (skeniran PDF?)";
+  const doc = (text.match(/\b(Gutachten|Befund|Prüfbericht|Prüfprotokoll|Zeugnis|Bescheinigung|Protokoll|Rechnung|Angebot)\b/i) || [])[1];
+  const labels = [...new Set((text.match(/(?:^|\s{2,})([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß.\- ]{2,24}):/gm) || [])
+    .map(s => s.replace(/:$/, "").trim()))].filter(s => !/geburt|name|vorname|unterschrift/i.test(s)).slice(0, 8);
+  return `${doc ? "dokument: " + doc : "ni naslova dokumenta"}${labels.length ? " · polja: " + labels.join(", ") : ""}`;
 }
 // naslov brez stopnišča/enote: "PLZ Ort, Gasse 1-3 STG 01" → "plz ort, gasse 1-3" (konec pri hišni številki)
 function gutAddrKey(a) {
@@ -6129,6 +6150,8 @@ async function importGutachten(files) {
     let st = seen[fk];
     if (st === "ok" && !g.items[key]) st = undefined;   // zapis manjka → preberemo znova
     if (st && st.startsWith("year:") && years.includes(st.slice(5))) st = undefined;   // prej preskočeno leto → zdaj šteje
+    if (st === "bad") st = undefined;   // 9.12.2026: razširjeno prepoznavanje → prej neprepoznane preberemo znova
+    if (g.items[key] && g.items[key].man) { seen[fk] = "ok"; nHad++; counted.push(f.name); continue; }   // ročno šteto ostane
     // 🛗 postaje + Mängel po naslovu: iz vseh PDF-jev (tudi lanskih), vsako datoteko preberemo enkrat
     const had = typeof st === "string", needDev = !dev.f[fk] && st !== "bad" && st !== "err";
     if (!had || needDev) {
@@ -6139,7 +6162,7 @@ async function importGutachten(files) {
       if (readOk) { try { devRecord(dev, r, lines, f); } catch (e) {} dev.f[fk] = 1; }
       if (!st) {
         if (r && r.nodate) { r.d = localDateStr(new Date(f.lastModified || Date.now())); delete r.nodate; r.nd = 1; }
-        if (!r) st = "bad";
+        if (!r) st = "bad2:" + gutWhyDetail(lines);
         else if (!years.includes(r.d.slice(0, 4))) st = "year:" + r.d.slice(0, 4);
         else {
           st = "ok"; r.f = f.name; r.doc = gutDocNo(lines); r.fp = gutFingerprint(lines); r.lm = f.lastModified || 0;
@@ -6155,6 +6178,7 @@ async function importGutachten(files) {
     } else if (st === "ok") nHad++;    if (st === "ok") counted.push(f.name);
     else if (st.startsWith("year:")) skip.push([f.name, t.gutWhyYear.replace("{y}", st.slice(5))]);
     else if (st === "bad") skip.push([f.name, t.gutWhyBad]);
+    else if (st.startsWith("bad2:")) skip.push([f.name, `${t.gutWhyBad} (${st.slice(5)})`]);
     else if (st === "nodate") skip.push([f.name, t.gutWhyNoDate]);
     else skip.push([f.name, t.gutWhyErr]);
   }
@@ -6188,7 +6212,7 @@ async function gutCopyName(name) {
   notify(`${L}: ${name}`);
 }
 function gutRepHTML() {
-  const t = words(), r = gutLastRep();
+  const t = words(), r = gutLastRep(), R = GUT_RESCAN_W[lang()];
   if (!r) return "";
   const items = gutState().items;
   const A = {sl: ["✓ Štej", "Odstrani s seznama (datoteko sem izbrisal iz mape)", "Vseeno štej to poročilo"],
@@ -6200,15 +6224,29 @@ function gutRepHTML() {
     en: ["Open PDF", "Copy name (to search the folder)"], hr: ["Otvori PDF", "Kopiraj ime (za pretragu mape)"]}[lang()];
   const rows = r.skip.map(([n, why]) => `<li data-gf="${esc(n)}"><button type="button" class="gr-name" data-gact="open" title="${esc(gutFiles && gutFiles.has(n) ? O[0] : O[1])}">📄 ${esc(n)}</button><small>${esc(why)}</small><span class="gr-act">` +
     `<button type="button" class="small" data-gact="copy" title="${esc(O[1])}" aria-label="${esc(O[1])}">🔍</button>` +
-    (items["f:" + n] ? `<button type="button" class="small" data-gact="count" title="${esc(A[2])}">${esc(A[0])}</button>` : "") +
+    // 9.12.2026: ✓ Štej tudi pri neprepoznanih (vpraša za datum poročila)
+    `<button type="button" class="small" data-gact="${items["f:" + n] ? "count" : "man"}" title="${esc(A[2])}">${esc(A[0])}</button>` +
     `<button type="button" class="small" data-gact="drop" title="${esc(A[1])}" aria-label="${esc(A[1])}">✕</button></span></li>`).join("") +
     (r.dups || []).map(a => `<li><span>${esc(a.join(" = "))}</span><small>${esc(t.gutWhyDup)}</small></li>`).join("");
   // ena urejena vrstica: PDF v mapi | šteto | preskočeno ▾ (vsak del ostane v svoji vrsti)
   return `<details class="gut-rep" id="gutRep" ${detailsOpen("gutRep") ? "open" : ""}><summary><span><small>📁 ${esc(t.gutInFolder)}</small><b>${r.total}</b></span>` +
     `<span><small>✓ ${esc(t.gutCounted)}</small><b>${r.counted}</b></span>` +
     `<span class="gut-rep-sk"><small>${esc(t.gutSkippedN)}${rows ? " ▾" : ""}</small><b>${r.skip.length}</b></span></summary>` +
-    (rows ? `<ul>${rows}</ul>` : `<p class="muted">${esc(t.gutAllCounted)}</p>`) + `</details>`;
+    (rows ? `<ul>${rows}</ul>` : `<p class="muted">${esc(t.gutAllCounted)}</p>`) +
+    `<p class="gut-rescan"><button type="button" class="small" id="gutRescan" title="${esc(R[1])}">🔄 ${esc(R[0])}</button></p></details>`;
 }
+const GUT_RESCAN_W = {sl: ["Preberi vse znova", "Vse PDF-je pregleda znova (tudi skrite s ✕); ročno štete ostanejo", "Datum poročila (dd.mm.llll):", "Izberi mapo s PDF-ji – vse se prebere znova"],
+  de: ["Alle neu einlesen", "Alle PDFs neu prüfen (auch mit ✕ ausgeblendete); manuell gezählte bleiben", "Datum des Gutachtens (TT.MM.JJJJ):", "Ordner mit PDFs wählen – alles wird neu eingelesen"],
+  en: ["Re-read all", "Check all PDFs again (also ones hidden with ✕); manually counted stay", "Report date (dd.mm.yyyy):", "Choose the PDF folder – everything is read again"],
+  hr: ["Pročitaj sve ponovo", "Ponovo provjeri sve PDF-ove (i skrivene sa ✕); ručno brojani ostaju", "Datum izvještaja (dd.mm.gggg):", "Odaberite mapu s PDF-ovima – sve se čita ponovo"]};
+document.addEventListener("click", async event => {
+  if (!event.target.closest("#gutRescan")) return;
+  event.preventDefault();
+  const R = GUT_RESCAN_W[lang()];
+  try { localStorage.setItem(GUT_SEEN_KEY, "{}"); } catch (e) {}
+  if (gutFiles.size) await importGutachten([...gutFiles.values()]);
+  else { notify("📁 " + R[3]); $("gutFile").click(); }
+});
 $("gutFile").addEventListener("change", async () => {
   const files = [...$("gutFile").files].filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
   $("gutFile").value = "";
@@ -6233,6 +6271,21 @@ document.addEventListener("click", event => {
   }
   const i = r.skip.findIndex(s => s[0] === name);
   if (i < 0) return;
+  if (ga.dataset.gact === "man") {   // neprepoznan PDF: štejemo ročno z datumom (vrsta in naprava ostaneta »Neznano«)
+    const f0 = gutFiles.get(name), ym = name.match(/(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)/);
+    const fd = localDateStr(new Date(f0 && f0.lastModified || Date.now())).split("-");
+    const def = ym ? `${ym[3]}.${ym[2]}.${ym[1]}` : `${fd[2]}.${fd[1]}.${fd[0]}`;
+    const ans = prompt(GUT_RESCAN_W[lang()][2], def);
+    const dm = String(ans || "").match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    if (!dm) return;
+    const g = gutState();
+    g.items["f:" + name] = {k: "g", d: `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}`, a: "", an: "", bj: 0, hs: 0, typ: "", pk: "", f: name, man: 1};
+    saveGut(g);
+    r.skip.splice(i, 1); r.counted++;
+    try { localStorage.setItem(GUT_REP_KEY, JSON.stringify(r)); } catch (e) {}
+    renderAll();
+    return;
+  }
   r.skip.splice(i, 1);
   if (ga.dataset.gact === "count") {
     const f = gutForce(); f.add(name);
@@ -6536,7 +6589,7 @@ async function saveStatsPdf(year, gall, done, fmt) {
   if (gall.length) {
     heading(`📄 ${t.gutTitle} ${year} (${gall.length})`);
     table(["Datum", "Betriebsort", "Anlagennr.", t.gutByKind, t.gutByType, "Bj.", "Hst."],
-      gall.map(x => [fmt(x.d), x.a || "", x.an || "", (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "",
+      gall.map(x => [fmt(x.d), x.a || "", (x.ans && x.ans.length ? x.ans.join(", ") : x.an) || "", (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "",
         x.k === "z" ? "" : (GUT_TYPES.find(g => g[0] === gutType(x)) || [])[1] || "", x.bj || "", x.hs || ""]), [2, 6, 2.4, 2.6, 2.4, 1, 1]);
   }
   // noga: številka strani, nato JPEG
@@ -6586,7 +6639,7 @@ async function saveStatsXlsx(year, gall, done, fmt) {
   add(L[0], ov, [34, 26, 14, 12, 10]);
   if (curYear) { add(L[1], q.quota, [14, 12, 14, 12, 10], true); add(L[2], q.dist, [14, 26, 12], true); }
   add(L[3], [["Datum", "Betriebsort", "Anlagennummer", t.gutByKind, t.gutByType, "Anlagentype", "Baujahr", "Haltestellen"]].concat(
-    gall.map(x => [fmt(x.d), x.a || "", x.an || "", (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "",
+    gall.map(x => [fmt(x.d), x.a || "", (x.ans && x.ans.length ? x.ans.join(", ") : x.an) || "", (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "",
       x.k === "z" ? "" : (GUT_TYPES.find(g => g[0] === gutType(x)) || [])[1] || "", x.typ || "", x.bj || "", x.hs || ""])), [11, 42, 16, 18, 16, 16, 9, 11], true);
   add(L[4], grp, [20, 30, 10], true);  const buf = XLSX.write(wb, {bookType: "xlsx", type: "array"});
   return saveFileAsk(`statistika_${year}_${localDateStr(new Date())}.xlsx`,
@@ -6661,7 +6714,7 @@ body.stat-export { max-width: 720px; margin: 0 auto; padding: 16px; background: 
 ${gutHTML(year, true)}
 ${String(year) === localDateStr(new Date()).slice(0, 4) ? quotaExportHTML(table) : ""}
 ${table(`📄 ${t.gutTitle} ${year}`, ["Datum", "Betriebsort", "Anlagennummer", t.gutByKind, t.gutByType, "Anlagentype", "Baujahr", "Haltestellen"],
-    gall.map(x => [fmt(x.d), x.a, x.an, (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1],
+    gall.map(x => [fmt(x.d), x.a, (x.ans && x.ans.length ? x.ans.join(", ") : x.an), (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1],
       x.k === "z" ? "" : (GUT_TYPES.find(g => g[0] === gutType(x)) || [])[1], x.typ, x.bj || "", x.hs || ""]))}
 </body></html>`;
   // 📄 PDF (5.12.2026): stran za tisk se odpre ČEZ planer – Safari na iPadu pri tisku skrite podstrani natisne
