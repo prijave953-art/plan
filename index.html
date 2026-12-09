@@ -1158,7 +1158,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 15:31 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 16:03 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -5612,6 +5612,7 @@ function backupPayload() {
     const k = localStorage.key(i);
     if (k && k.startsWith("inspectionPlanner") && k !== "inspectionPlanner_icsUrl") keys[k] = localStorage.getItem(k);
   }
+  BIG_KEYS.forEach(k => { const v = bigGet(k); if (v != null) keys[k] = v; });   // poročila iz IndexedDB
   return {app: "DnevniPlan", kind: "backup", v: 1, at: nowStamp(), keys};
 }
 async function restoreBackup(d) {
@@ -5620,7 +5621,9 @@ async function restoreBackup(d) {
   try {
     const keep = new Set(Object.keys(d.keys));
     // najprej zapišemo kopijo, šele nato odstranimo ključe, ki jih v kopiji ni (povezava do koledarja ostane)
-    Object.entries(d.keys).forEach(([k, v]) => { if (k.startsWith("inspectionPlanner") && typeof v === "string") localStorage.setItem(k, v); });
+    await bigReady;
+    for (const k of BIG_KEYS) { const v = d.keys[k]; if (!(await bigSet(k, typeof v === "string" ? v : null)) && bigDb) throw new Error(bigFullWord()); if (typeof v !== "string") delete bigMem[k]; }
+    Object.entries(d.keys).forEach(([k, v]) => { if (k.startsWith("inspectionPlanner") && typeof v === "string" && !BIG_KEYS.includes(k)) localStorage.setItem(k, v); });
     Object.keys(localStorage).filter(k => k.startsWith("inspectionPlanner") && !keep.has(k) && k !== "inspectionPlanner_icsUrl" && k !== "inspectionPlanner_backupAt").forEach(k => localStorage.removeItem(k));
   } catch (e) { $("syncMsg").textContent = "⚠ " + (e.message || e); return; }
   location.reload();
@@ -5895,12 +5898,71 @@ $("xlsFile").addEventListener("change", async () => {
 });
 // ===== Gutachten (PDF poročila) → statistika tekočega leta =====
 // Shranjeno samo v tem brskalniku: {items: {"<Anlagennummer>|<datum>": {d, a, an, bj, hs, typ}}, last: "YYYY-MM-DD"}
+// ===== Velika shramba (9.12.2026): poročila, prebrane datoteke, podatki naprav → IndexedDB =====
+// localStorage na iPadu (Safari) dovoli le ~5 MB; več let poročil to preseže in shranjevanje tiho odpove.
+// IndexedDB je prav tako samo na tej napravi, a z bistveno več prostora. Ob prvem zagonu se podatki prenesejo,
+// iz localStorage pa se izbrišejo šele, ko so v IndexedDB varno zapisani.
+const BIG_KEYS = ["inspectionPlanner_gutachten", "inspectionPlanner_gutSeen6", "inspectionPlanner_devinfo"];
+try { ["inspectionPlanner_gutSeen5", "inspectionPlanner_gutSeen4", "inspectionPlanner_gutSeen3"].forEach(k => localStorage.removeItem(k)); } catch (e) {}   // stari seznami prebranih (prostor)
+const bigMem = {};
+let bigDb = null, bigFail = false;
+function bigGet(k) { if (k in bigMem) return bigMem[k]; try { return localStorage.getItem(k); } catch (e) { return null; } }
+function bigPut(k, v) {
+  return new Promise(res => {
+    if (!bigDb) return res(false);
+    try {
+      const tx = bigDb.transaction("kv", "readwrite");
+      v === null ? tx.objectStore("kv").delete(k) : tx.objectStore("kv").put(v, k);
+      tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false);
+    } catch (e) { res(false); }
+  });
+}
+function bigSet(k, v) {
+  bigMem[k] = v;
+  if (bigDb) return bigPut(k, v).then(ok => {
+    if (ok) { try { localStorage.removeItem(k); } catch (e) {} }
+    else if (!bigFail) { bigFail = true; notify("⚠ " + bigFullWord()); }
+    return ok;
+  });
+  // brez IndexedDB: kot prej v localStorage, a z opozorilom, če ni prostora
+  try { localStorage.setItem(k, v); } catch (e) { if (!bigFail) { bigFail = true; notify("⚠ " + bigFullWord()); } return Promise.resolve(false); }
+  return Promise.resolve(true);
+}
+function bigFullWord() {
+  return {sl: "Pomnilnik naprave je poln – poročila niso shranjena.", de: "Gerätespeicher voll – Berichte nicht gespeichert.",
+    en: "Device storage full – reports not saved.", hr: "Memorija uređaja je puna – izvještaji nisu spremljeni."}[lang()] || "Storage full";
+}
+const bigReady = new Promise(resolve => {
+  try {
+    const rq = indexedDB.open("DnevniPlanBig", 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore("kv");
+    rq.onerror = rq.onblocked = () => resolve(false);
+    rq.onsuccess = () => {
+      bigDb = rq.result;
+      const tx = bigDb.transaction("kv", "readonly"), st = tx.objectStore("kv");
+      BIG_KEYS.forEach(k => { const g = st.get(k); g.onsuccess = () => { if (g.result != null && !(k in bigMem)) bigMem[k] = g.result; }; });
+      tx.oncomplete = async () => {
+        // prenos iz localStorage (prvi zagon nove verzije)
+        for (const k of BIG_KEYS) {
+          let v = null; try { v = localStorage.getItem(k); } catch (e) {}
+          if (v == null) continue;
+          if (!(k in bigMem)) bigMem[k] = v;
+          if (await bigPut(k, bigMem[k])) { try { localStorage.removeItem(k); } catch (e) {} }
+        }
+        resolve(true);
+      };
+      tx.onerror = () => resolve(false);
+    };
+  } catch (e) { resolve(false); }
+});
+bigReady.then(ok => { if (ok && BIG_KEYS.some(k => k in bigMem)) { devInfoCache = null; try { renderAll(); } catch (e) {} } });
+
 const GUT_KEY = "inspectionPlanner_gutachten";
 function gutState() {
-  try { const g = JSON.parse(localStorage.getItem(GUT_KEY) || "null"); if (g && g.items) return g; } catch (e) {}
+  try { const g = JSON.parse(bigGet(GUT_KEY) || "null"); if (g && g.items) return g; } catch (e) {}
   return {items: {}, last: ""};
 }
-function saveGut(g) { try { localStorage.setItem(GUT_KEY, JSON.stringify(g)); } catch (e) {} }
+function saveGut(g) { return bigSet(GUT_KEY, JSON.stringify(g)); }
 async function loadPdfLib() {
   if (typeof pdfjsLib === "undefined") {
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
@@ -6039,9 +6101,9 @@ function gutDaysSince(g) {
 // Že prebrane datoteke (ime + velikost + datum spremembe) se ne berejo znova → tedenski uvoz cele mape traja le sekunde
 // (v2: od dodane "vrste pregleda" – ob naslednjem uvozu se vse datoteke preberejo še enkrat in dopolnijo)
 // (v3: vsako poročilo = ena datoteka; seen hrani tudi izid: ok / bad / year:2025 / err)
-const GUT_SEEN_KEY = "inspectionPlanner_gutSeen5";   // v5: poročila brez datuma štejejo   // v4: + prstni odtis vsebine (dvojniki)
+const GUT_SEEN_KEY = "inspectionPlanner_gutSeen6";   // v6 (9.12.2026): čas nastanka PDF, »gilt für das Vorjahr« → vse se prebere znova   // v5: poročila brez datuma štejejo   // v4: + prstni odtis vsebine (dvojniki)
 const GUT_REP_KEY = "inspectionPlanner_gutLastRep";   // zadnji uvoz: koliko v mapi, koliko šteto, kaj preskočeno in zakaj
-function gutSeen() { try { return JSON.parse(localStorage.getItem(GUT_SEEN_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function gutSeen() { try { return JSON.parse(bigGet(GUT_SEEN_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function gutLastRep() { try { return JSON.parse(localStorage.getItem(GUT_REP_KEY) || "null"); } catch (e) { return null; } }
 // Številka dokumenta v poročilu ("#OCR-KGUTA# 91177", "#OCR-ZEUNA# …") – samo za opozorilo na dvojnike
 // Prstni odtis vsebine: besedilo brez podpisa / žiga / OCR-številke / številk strani.
@@ -6096,14 +6158,14 @@ var devInfoCache = null;
 function devInfo() {
   if (devInfoCache) return devInfoCache;
   let d = null;
-  try { d = JSON.parse(localStorage.getItem(DEV_KEY) || "null"); } catch (e) {}
+  try { d = JSON.parse(bigGet(DEV_KEY) || "null"); } catch (e) {}
   d = d && d.a ? Object.assign({f: {}}, d) : {a: {}, f: {}};
   // postaje takoj iz že uvoženih poročil (statistika); Mängel pridejo ob ponovnem uvozu PDF (mg: null = še ni prebrano)
   try { Object.values(gutState().items).forEach(r => { if (r && r.k !== "z" && r.a) devPut(d, r, r.d, null); }); } catch (e) {}
   delete d.old;
   return (devInfoCache = d);
 }
-function saveDevInfo(d) { delete d.old; devInfoCache = d; try { localStorage.setItem(DEV_KEY, JSON.stringify(d)); } catch (e) {} }
+function saveDevInfo(d) { delete d.old; devInfoCache = d; return bigSet(DEV_KEY, JSON.stringify(d)); }
 // en zapis na napravo (Anlagennummer / STG): novejši pregled prepiše starejšega; enak datum – ostane zapis z Mängel
 function devPut(d, r, date, mg) {
   const key = devAddrKey(r.a); if (!key || !date) return;
@@ -6221,6 +6283,7 @@ document.addEventListener("change", event => {
 // Vsako poročilo šteje: ključ = ime datoteke (dve poročili iste naprave na isti dan = 2).
 // Število se tako ujema s številom PDF-jev v mapi; razlika je razvidna v "Zadnji uvoz" (kaj je preskočeno in zakaj).
 async function importGutachten(files) {
+  await bigReady;
   const t = words(), years = gutAcceptYears(), g = gutState(), seen = gutSeen(), dev = devInfo();
   let nNew = 0, nHad = 0, stopped = false;
   const skip = [], counted = [];
@@ -6244,6 +6307,10 @@ async function importGutachten(files) {
         if (r && r.nodate) {
           const fd = localDateStr(new Date(f.lastModified || Date.now())), ny = (f.name.match(/\b(20\d\d)\b/) || [])[1];
           r.d = ny && ny !== fd.slice(0, 4) ? `${ny}-12-31` : fd; delete r.nodate; r.nd = 1;
+        }
+        // »Die heutige Prüfung gilt für das Vorjahr« → šteje v statistiko prejšnjega leta (december); pravi datum v r.dr
+        if (r && r.d && /gilt\s+f(ü|ue)r\s+das\s+Vorjahr/i.test(lines.join(" "))) {
+          r.dr = r.d; r.d = `${Number(r.d.slice(0, 4)) - 1}-12-31`; r.vj = 1;
         }
         if (!r) st = "bad2:" + gutWhyDetail(lines);
         else if (!years.includes(r.d.slice(0, 4))) st = "year:" + r.d.slice(0, 4);
@@ -6276,11 +6343,12 @@ async function importGutachten(files) {
     if (!x.f && years.includes((x.d || "").slice(0, 4))) delete g.items[k];
   });
   const dups = [];
-  try { localStorage.setItem(GUT_SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+  // najprej poročila, šele nato seznam prebranih – če poročila ne gredo v shrambo, se datoteke ob naslednjem uvozu preberejo znova
+  const gutOk = await saveGut(Object.assign(g, {last: localDateStr(new Date())}));
+  if (gutOk) await bigSet(GUT_SEEN_KEY, JSON.stringify(seen));
   try { localStorage.setItem(GUT_REP_KEY, JSON.stringify({at: nowStamp(), total: files.length, counted: counted.length, skip, dups})); } catch (e) {}
-  g.last = localDateStr(new Date());   // uvoz opravljen → opomnik se ponastavi
-  saveGut(g);
   renderAll();
+  if (!gutOk) return;   // opozorilo »pomnilnik poln« je že prikazano
   notify([`✓ ${files.length} PDF`, `${counted.length} ${t.gutCounted}`, nNew ? `${nNew} ${t.gutNew}` : "",
     skip.length ? `${skip.length} ${t.gutSkippedN}` : ""].filter(Boolean).join(" · "));
 }
@@ -6326,7 +6394,7 @@ document.addEventListener("click", async event => {
   if (!event.target.closest("#gutRescan")) return;
   event.preventDefault();
   const R = GUT_RESCAN_W[lang()];
-  try { localStorage.setItem(GUT_SEEN_KEY, "{}"); } catch (e) {}
+  await bigSet(GUT_SEEN_KEY, "{}");
   if (gutFiles.size) await importGutachten([...gutFiles.values()]);
   else { notify("📁 " + R[3]); $("gutFile").click(); }
 });
