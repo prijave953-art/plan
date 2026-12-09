@@ -514,12 +514,65 @@
   .tr-stat .ok { color: #2e7d32; font-weight: 600; } .tr-stat .miss { color: #b26a00; font-weight: 600; }
   .tr-miss { margin: 4px 0 6px; border: 1px solid #f3c98b; border-radius: 6px; padding: 4px 6px; background: #fff8ec; font-size: .74rem; }
   .tr-miss > summary { cursor: pointer; font-weight: 600; color: #8a5300; }
+  .tr-vs { color: #0b4f8a; font-weight: 800; }
+  /* 📚 Arhiv – lastno okno (9.12.2026) */
+  .aw-ov { position: fixed; inset: 0; z-index: 9000; background: rgba(10, 30, 60, .38); display: flex; align-items: flex-start; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 12px; }
+  .aw-ov[hidden] { display: none; }
+  body.aw-on { overflow: hidden; }
+  .aw-win { background: #fff; border-radius: 14px; width: min(820px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); overflow: hidden; color: #12345a; }
+  .aw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid #e3ebf3; }
+  .aw-head h2 { margin: 0; font-size: 1.15rem; flex: 1; color: #12345a; }
+  .aw-ico { font-size: 1.3rem; }
+  .aw-head select, .aw-head button { width: auto !important; min-height: 34px !important; padding: 4px 10px !important; border: 1px solid #c9d6e4; border-radius: 9px; background: #fff; color: #12345a; font: inherit; font-size: .88rem; }
+  .aw-tabs { flex-basis: 100%; display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; }
+  .aw-tabs button { border-radius: 999px !important; white-space: nowrap; flex: 0 0 auto; }
+  .aw-tabs button.on { background: #0b4f8a; color: #fff; border-color: #0b4f8a; font-weight: 700; }
+  .aw-body { overflow-y: auto; padding: 12px 14px 18px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .aw-body #gutYearSel, .aw-body #archYearSel { display: none; }
+  .aw-body details.gut > summary, .aw-body details.gut-term > summary, .aw-body details.arch-box > summary { pointer-events: none; }
+  .aw-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .aw-tiles div { background: #f2f6fa; border-radius: 10px; padding: 8px 10px; }
+  .aw-tiles small { display: block; color: #5d6b7a; font-size: .72rem; }
+  .aw-tiles b { font-size: 1.35rem; color: #12345a; }
+  .aw-tiles .ok b { color: #2e7d32; } .aw-tiles .warn b { color: #b26a00; }
+  .aw-tab { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .86rem; }
+  .aw-tab th, .aw-tab td { padding: 7px 5px; text-align: right; border-bottom: 1px solid #e3ebf3; }
+  .aw-tab th { font-weight: 500; color: #5d6b7a; font-size: .72rem; }
+  .aw-tab th:first-child, .aw-tab td:first-child { text-align: left; width: 27%; }
+  .aw-tab tr.aw-m { cursor: pointer; } .aw-tab tr.aw-m:hover { background: #f5f9fd; } .aw-tab tr.aw-m.on { background: #e8f1fb; font-weight: 700; }
+  .aw-plus { color: #2e7d32; font-size: .7rem; font-weight: 700; } .aw-w { color: #b26a00; font-weight: 700; }
+  .aw-tab tr.aw-devs td { background: #f8fbfe; text-align: left; padding: 6px 8px 10px; }
+  .aw-devbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .74rem; color: #5d6b7a; margin-bottom: 4px; }
+  .aw-devbar button { width: auto !important; min-height: 0 !important; padding: 3px 10px !important; border-radius: 999px; border: 1px solid #c9d6e4; background: #fff; font-size: .74rem; color: #5d6b7a; }
+  .aw-devbar button.on { background: #fff3e0; border-color: #f0c27a; color: #8a5200; }
+  .aw-dev { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #dde7f1; }
+  .aw-dev b { flex: 1 1 100%; font-size: .8rem; color: #12345a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aw-st { border-radius: 999px; padding: 2px 8px; font-size: .72rem; border: 1px solid #c9d6e4; background: #fff; white-space: nowrap; color: #5d6b7a; }
+  .aw-st.y { background: #e7f5e9; border-color: #9fd3a6; color: #1f6b2a; }
+  .aw-st.n { background: #fff3e0; border-color: #f0c27a; color: #8a5200; }
+  .aw-arr { color: #9aabbd; font-size: .72rem; }
+  .aw-leg { font-size: .74rem; color: #5d6b7a; margin: 10px 0 0; }
+  .aw-card { display: flex !important; align-items: center; gap: 8px; width: 100% !important; margin-top: 8px; padding: 10px 12px !important; border: 1px solid #b9c9dc; border-radius: 12px; background: #f3f7fc; color: #12345a; text-align: left; cursor: pointer; }
+  .aw-card span { font-weight: 700; white-space: nowrap; } .aw-card small { flex: 1; text-align: right; color: #5d6b7a; } .aw-card b { font-size: 1.25rem; }
+  .aw-card.due { border-color: #e0a040; background: #fff4e0; }
+  .aw-sr input { width: 100%; margin-bottom: 8px; }
+  .aw-sr-h { font-weight: 700; font-size: .85rem; margin: 12px 0 4px; border-bottom: 1px solid #dbe6f1; padding-bottom: 3px; } .aw-sr-h small { color: #5d6b7a; font-weight: 500; }
+  .aw-sr-r { display: grid; grid-template-columns: 92px 1fr; gap: 8px; font-size: .82rem; padding: 4px 0; border-bottom: 1px solid #f0f4f8; }
+  .aw-sr-r span:first-child { color: #5d6b7a; } .aw-sr-r small { display: block; color: #5d6b7a; font-size: .72rem; }
+  @media (max-width: 560px) {
+    .aw-ov { padding: 0; }
+    .aw-win { border-radius: 0; width: 100%; height: 100vh; height: 100dvh; max-height: none; padding-top: env(safe-area-inset-top, 0px); }
+    .aw-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .aw-tab th:nth-child(4), .aw-tab td:nth-child(4) { display: none; }
+    .aw-tab th:first-child, .aw-tab td:first-child { width: 34%; }
+  }
   .tr-mh { display: flex; justify-content: space-between; width: 100% !important; background: transparent; border: 0; border-bottom: 1px solid #dbe6f1; padding: 4px 2px !important; min-height: 0 !important; font-size: .74rem; color: #12345a; font-weight: 600; }
   .tr-row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto auto; gap: 6px; padding: 3px 2px; border-bottom: 1px solid #eef1f4; font-size: .72rem; line-height: 1.25; }
   .tr-d { color: #5d6b7a; font-variant-numeric: tabular-nums; }
   .tr-d small, .tr-a small { display: block; font-size: .64rem; color: #5d6b7a; }
   .tr-a { overflow-wrap: anywhere; }
-  .tr-it.st-ok .tr-st { color: #2e7d32; } .tr-it.st-miss .tr-st { color: #b26a00; }
+  .tr-man { color: #5d6b7a; border-top: 1px dashed #c9d3de; padding-top: 4px; }
+  .tr-it.st-ok .tr-st, .tr-it.st-done .tr-st { color: #2e7d32; } .tr-it.st-miss .tr-st { color: #b26a00; }
   .tr-it > summary { cursor: pointer; list-style: none; }
   .tr-it > summary::-webkit-details-marker { display: none; }
   .tr-it[open] > summary { background: #e8f1fb; }
@@ -786,10 +839,10 @@
   .map-sheet .sh-near { margin-top: 8px; color: #5d6b7a; font-size: .82rem; }
   /* gumb zgoraj s trakom stanja (opcija 2) */
   /* oblika 2 (3.12.): beli zaobljeni gumbi z ikono; zemljevid nežno rdeč z obrisom Avstrije in trakom stanja */
-  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop { background: #fff; color: #212528; border: 1px solid #d5dbe1; border-radius: 12px; font-weight: 500; }
+  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop { background: #fff; color: #212528; border: 1px solid #d5dbe1; border-radius: 12px; font-weight: 500; }
   /* bolj vidni gumbi (4.12.): temnejša pisava in rob; ob prehodu z miško vklopljen gumb ostane obarvan (prej bela pisava na svetlem) */
-  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop { color: #12345a; border-color: #b9c3ce; }
-  .topbar #undo:hover:not(:disabled), .topbar #resetFilters:hover:not(:disabled), .route-row #gpsTop:hover { background: #eaf1f9; color: #0c2a4a; border-color: #7f93a8; }
+  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop { color: #12345a; border-color: #b9c3ce; }
+  .topbar #undo:hover:not(:disabled), .topbar #resetFilters:hover:not(:disabled), .route-row #gpsTop:hover, .route-row #archTop:hover { background: #eaf1f9; color: #0c2a4a; border-color: #7f93a8; }
   .topbar #undo:disabled, .topbar #resetFilters:disabled { opacity: .7; }
   .topbar #resetFilters.filters-on { color: #fff; background: var(--ca-navy); border-color: var(--ca-navy); }
   .topbar #resetFilters.filters-on:hover { color: #fff; background: #0b2340; border-color: #0b2340; }
@@ -907,7 +960,7 @@
     body:not(.mob-open) .mob-hide { display: none; }
     body.tb-slim .topbar { padding-top: 4px; padding-bottom: 4px; gap: 6px; flex-wrap: nowrap; align-items: center; }
     body.tb-slim .topbar .badge-row, body.tb-slim .topbar-lang label, body.tb-slim #language, body.tb-slim .mb-txt { display: none; }
-    body.tb-slim .topbar > button > span, body.tb-slim #gpsTop > span { display: none; }
+    body.tb-slim .topbar > button > span, body.tb-slim #gpsTop > span, body.tb-slim #archTop > span { display: none; }
     body.tb-slim .topbar button { min-height: 36px; padding: 4px 10px; }
     body.tb-slim .topbar .route-row { flex: 0 0 auto; }
     body.tb-slim .topbar-lang { margin-left: auto; }
@@ -970,7 +1023,7 @@
   @keyframes calAlert { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { .ticket.from-cal, .tf-alert.cal-alert { animation: none; } }
   /* črtne ikone v zgornjih gumbih (3.12.) */
-  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .tb-ico { width: 18px; height: 18px; flex: none; }
   .route-row #gpsTop { flex-direction: column; gap: 3px; }
   .route-row #gpsTop .tb-ico { width: 20px; height: 20px; }
@@ -1184,6 +1237,8 @@
     <button type="button" class="maps-go map-btn" id="mapOpen"><svg class="mb-at" viewBox="-3 -3 130 70" aria-hidden="true"><defs><path id="atShape" d="M90 55L89 57L90 57L89 57L89 58L88 58L88 57L87 57L87 56L86 56L85 56L85 55L84 53L83 53L83 52L83 51L84 50L83 49L83 48L84 48L85 48L86 48L87 48L88 49L89 51L89 52L89 54L89 55L90 55ZM58 31L59 29L58 29L58 28L57 28L56 29L57 30L58 31ZM100 53L100 54L101 54L101 55L101 56L100 56L99 56L98 56L98 57L98 58L97 58L96 57L95 57L94 57L94 56L94 55L94 54L95 54L96 53L96 52L96 51L97 51L98 49L98 48L99 48L99 49L99 50L99 51L100 51L100 52L100 53ZM91 42L90 43L89 42L88 41L88 42L87 42L87 40L85 40L84 40L83 40L83 38L83 37L84 37L85 35L86 35L88 34L89 36L90 36L90 37L91 38L92 38L92 39L92 40L93 41L92 42L91 42ZM77 59L78 59L79 58L79 57L78 57L78 56L77 56L76 57L77 58L77 59ZM72 58L72 57L71 57L70 57L69 57L68 59L69 59L71 59L72 59L72 58ZM95 48L96 48L97 48L97 47L97 46L96 46L95 46L95 47L95 48ZM64 57L66 57L66 58L66 59L65 59L63 59L62 59L61 59L59 59L58 58L57 58L56 58L55 58L54 58L53 57L52 57L52 55L53 55L54 55L55 55L56 55L57 56L58 56L59 56L60 56L62 57L64 57ZM80 60L81 61L80 62L78 62L77 62L76 62L75 62L75 61L75 60L74 60L74 59L74 58L74 57L75 57L75 56L76 56L77 56L76 57L77 58L77 59L78 59L79 58L79 57L78 57L78 56L79 55L80 55L80 56L81 56L81 57L81 58L80 59L80 60ZM90 57L89 57L90 55L89 55L89 54L89 52L89 51L90 51L91 50L92 50L93 50L93 49L94 50L94 49L95 50L95 51L96 52L96 53L95 54L94 54L94 55L94 56L94 57L93 57L92 57L90 57ZM98 49L97 51L96 51L96 52L95 51L95 50L94 49L93 48L93 47L92 46L92 45L92 44L91 44L90 44L90 43L91 42L92 42L93 41L93 40L94 40L94 41L95 41L96 42L97 42L96 43L96 44L97 44L98 44L99 44L98 45L99 45L100 46L99 47L100 47L100 48L101 48L100 49L99 49L99 48L98 48L98 49ZM67 18L67 19L66 19L67 18L66 18L66 17L65 17L64 17L63 16L63 15L64 14L64 13L64 12L64 11L65 11L66 11L67 11L68 12L69 13L69 14L71 14L70 15L69 14L68 14L68 15L68 16L68 17L67 17L67 18ZM84 28L84 30L85 31L84 30L83 31L81 32L80 32L81 31L80 30L79 30L79 29L79 28L79 27L78 27L78 26L78 25L77 25L76 25L75 24L76 24L76 23L77 23L77 22L78 22L79 22L80 22L81 22L80 23L79 23L79 24L80 24L81 24L82 25L83 26L84 26L85 26L85 28L84 28ZM80 17L79 19L78 18L79 17L78 17L78 16L77 16L77 17L76 17L75 17L74 17L73 17L73 16L74 15L75 14L76 14L76 13L76 12L75 11L77 11L78 11L79 11L80 12L79 12L79 13L79 14L80 15L80 16L81 17L80 18L80 17ZM67 28L67 29L66 30L65 30L64 29L63 30L62 29L61 28L61 27L61 26L62 26L63 25L62 25L62 23L63 23L64 22L65 22L66 22L67 22L68 22L69 22L70 23L70 24L69 25L69 26L68 26L67 27L67 28ZM73 23L73 24L73 25L72 24L71 24L70 23L70 24L70 23L69 22L69 21L70 21L71 21L70 20L71 19L72 20L73 19L74 19L75 19L75 20L76 20L75 21L75 22L74 23L73 23ZM32 44L31 43L32 42L31 42L31 41L31 40L30 40L30 41L29 42L30 43L31 43L31 44L32 44ZM26 49L27 50L26 50L25 52L26 53L25 54L23 54L22 54L21 54L20 53L21 52L21 51L21 48L21 47L20 46L19 45L19 44L18 43L17 43L17 42L18 42L19 42L18 41L19 41L19 40L20 40L21 40L21 39L22 41L23 40L24 40L24 39L24 40L24 41L25 41L25 42L25 43L26 43L25 44L25 46L26 47L26 48L26 49ZM31 49L31 50L30 49L29 49L28 49L27 50L26 49L26 48L26 47L25 46L25 44L26 43L25 43L25 42L25 41L24 41L24 40L24 39L25 39L26 39L28 38L28 39L29 39L29 38L30 38L31 38L31 39L32 40L33 40L34 40L34 41L35 42L36 44L35 44L35 45L34 45L35 47L35 48L34 48L34 49L33 49L32 48L31 49ZM48 40L48 41L46 41L45 41L44 41L43 41L42 41L42 42L40 42L41 41L42 40L42 39L42 38L43 37L44 37L44 38L44 37L45 37L46 37L46 35L45 35L46 34L46 32L48 32L48 33L48 34L49 34L50 34L51 35L51 36L51 37L52 37L51 38L51 39L50 39L49 39L48 40ZM72 22L73 21L74 21L74 20L73 20L72 20L72 22ZM41 41L39 41L39 40L38 39L37 39L37 38L38 37L38 36L36 35L37 35L38 35L39 34L41 34L42 34L43 34L44 33L43 33L43 32L44 32L45 32L46 32L46 34L45 35L46 35L46 37L45 37L44 37L44 38L44 37L43 37L42 38L42 39L42 40L41 41ZM62 22L62 23L62 25L60 25L59 25L58 25L58 24L57 24L56 24L55 25L54 25L54 24L53 23L53 22L54 21L55 20L56 20L57 19L58 18L59 18L60 18L61 18L61 19L62 19L62 20L62 22ZM18 52L17 52L16 52L16 51L16 50L15 50L14 49L13 51L12 50L12 52L10 52L10 50L11 49L10 48L10 47L11 45L13 45L14 44L14 45L15 44L15 43L16 43L17 43L18 43L19 44L19 45L20 46L21 47L21 48L21 51L21 52L20 53L19 52L18 52ZM74 17L75 17L75 18L74 19L73 19L72 19L71 19L71 18L70 18L71 17L71 16L71 15L71 14L70 14L71 14L72 15L73 16L73 17L74 17ZM76 23L75 22L75 21L76 20L75 20L75 19L74 19L75 18L75 17L76 17L77 17L77 19L78 20L79 19L80 19L81 19L81 20L81 21L80 21L81 22L80 22L79 22L78 22L77 22L77 23L76 23ZM52 55L52 57L51 57L49 57L47 56L47 55L46 54L45 54L45 52L45 51L44 52L43 50L42 49L43 48L44 48L44 47L45 46L46 46L46 45L47 45L48 45L50 45L50 46L51 46L52 48L53 48L52 49L53 50L53 51L54 51L54 52L55 53L56 54L55 54L54 54L54 55L53 55L52 55ZM82 17L81 17L80 16L80 15L79 14L79 13L79 12L80 12L79 11L80 10L80 9L81 10L82 10L83 10L84 11L85 11L86 11L87 12L88 13L87 14L88 14L88 15L86 16L86 17L85 16L85 17L84 17L83 17L82 17ZM88 19L89 20L88 20L88 19L87 19L87 20L86 20L85 20L84 20L84 21L83 20L82 19L81 19L80 19L79 19L80 17L80 18L81 17L82 17L83 17L84 17L85 17L85 16L86 17L86 16L88 15L88 16L88 17L89 18L89 19L88 19ZM17 42L17 43L16 43L15 43L15 44L14 45L14 44L13 45L11 45L11 43L11 42L12 42L14 41L14 40L15 40L15 39L16 38L16 37L15 37L15 35L16 36L17 36L18 35L19 35L20 36L22 36L22 37L23 37L24 38L24 39L24 40L23 40L22 41L21 39L21 40L20 40L19 40L19 41L18 41L19 42L18 42L17 42ZM15 35L16 35L15 35ZM68 35L69 36L69 37L68 38L66 37L65 37L64 36L64 35L65 34L65 32L66 32L64 31L64 30L65 30L66 30L67 29L67 28L67 27L68 26L69 26L69 25L70 24L70 23L71 24L72 24L73 25L73 26L72 27L73 28L74 28L73 30L74 31L73 32L71 31L69 31L68 33L68 34L68 35ZM64 22L63 23L62 23L62 22L62 20L62 19L61 19L61 18L60 18L61 18L62 17L63 16L64 17L65 17L66 17L66 18L67 18L66 19L66 20L66 21L66 22L65 22L64 22ZM38 48L37 49L36 49L35 49L34 48L35 48L35 47L34 45L35 45L35 44L36 44L35 42L34 41L34 40L33 40L32 40L31 39L31 38L31 37L32 37L33 36L34 35L35 35L37 35L36 35L38 36L38 37L37 38L37 39L38 39L39 40L39 41L41 41L40 42L42 42L42 43L42 44L42 45L43 47L41 48L40 48L38 48ZM71 19L72 19L73 19L72 20L71 19L70 20L71 21L70 21L69 21L69 22L68 22L67 22L66 22L66 21L66 20L66 19L67 19L67 18L67 17L68 17L68 16L68 15L68 14L69 14L70 15L71 14L71 15L71 16L71 17L70 18L71 18L71 19ZM74 15L73 16L72 15L71 14L70 14L71 14L69 14L69 13L68 12L69 11L70 11L70 10L70 9L70 8L70 7L71 6L72 7L72 8L73 8L74 9L73 9L73 10L74 10L75 11L76 12L76 13L76 14L75 14L74 15ZM80 33L79 33L78 34L77 34L77 33L76 33L74 34L74 33L73 32L74 31L73 30L74 28L73 28L72 27L73 26L73 25L73 24L73 23L74 23L75 22L76 23L76 24L75 24L76 25L77 25L78 25L78 26L78 27L79 27L79 28L79 29L79 30L80 30L81 31L80 32L81 32L80 33ZM112 33L111 33L111 32L110 32L110 31L110 30L109 30L110 29L110 30L111 29L112 30L112 29L113 30L114 31L113 32L112 32L112 33ZM121 32L119 32L119 31L119 32L117 32L117 31L117 30L117 29L118 28L118 27L117 26L116 25L117 24L119 24L119 23L120 23L121 24L122 23L121 23L121 22L121 23L122 23L122 22L122 23L123 24L124 25L123 25L123 26L123 27L123 28L122 28L122 29L122 31L122 32L121 32ZM113 39L113 40L112 40L111 40L111 39L110 39L110 38L110 37L111 36L110 36L110 35L111 35L111 34L111 33L112 33L113 33L114 33L115 34L116 34L116 35L117 36L116 37L116 38L115 38L115 39L114 39L113 39ZM112 44L112 45L112 46L112 45L110 45L110 44L109 44L108 44L107 43L106 42L106 41L106 40L106 39L107 39L108 39L109 38L110 38L110 39L111 39L111 40L112 40L113 41L113 42L112 43L112 44ZM105 55L105 56L104 56L103 55L102 55L101 56L101 55L101 54L100 54L100 53L100 52L100 51L99 51L99 50L99 49L100 49L101 48L102 48L103 48L104 47L105 47L105 48L105 49L105 48L106 49L107 50L106 51L105 52L105 53L105 55ZM78 20L79 19L78 18L79 17L78 17L78 16L77 16L77 17L77 19L78 20ZM80 24L80 23L79 23L79 24L80 24ZM114 30L115 29L114 27L114 28L113 28L113 29L114 30ZM117 29L116 29L116 30L117 30L117 29ZM64 36L65 37L64 38L63 38L63 36L61 36L60 36L59 35L58 36L57 36L58 35L58 33L58 32L57 32L57 31L58 31L59 30L59 31L60 30L60 31L61 32L61 33L62 32L64 33L65 34L64 35L64 36ZM115 31L114 31L113 30L112 29L112 30L111 29L111 28L112 27L112 26L114 26L114 27L115 27L115 26L116 26L116 25L117 26L118 27L118 28L117 29L116 29L116 30L117 30L117 31L116 31L115 30L115 31ZM64 31L66 32L65 32L65 34L64 33L62 32L61 33L61 32L60 31L60 30L59 31L59 30L58 31L57 31L57 32L56 32L56 30L56 29L57 30L58 31L59 29L58 29L58 28L57 28L56 28L56 27L56 26L55 26L54 25L55 25L56 24L57 24L58 24L58 25L59 25L60 25L62 25L63 25L62 26L61 26L61 27L61 28L62 29L63 30L64 29L65 30L64 30L64 31ZM110 49L110 48L109 48L108 48L107 47L108 46L107 46L107 45L107 44L107 43L108 44L109 44L110 44L110 45L112 45L112 46L112 45L113 46L113 47L112 48L113 48L112 49L111 49L110 49ZM61 46L61 47L58 48L57 48L57 47L57 45L57 44L57 43L58 42L57 41L58 40L57 40L57 39L57 37L57 36L58 36L59 35L60 36L61 36L63 36L63 38L64 38L65 37L66 37L66 39L66 41L66 42L66 43L64 43L63 44L62 45L62 46L61 46ZM106 52L105 53L105 52L106 51L107 50L108 49L107 48L107 47L107 46L108 46L107 47L108 48L109 48L110 48L109 50L108 50L108 51L107 52L106 52ZM70 50L69 50L69 49L68 49L68 48L67 47L66 47L64 47L63 47L62 46L62 45L63 44L64 43L66 43L66 42L68 42L69 42L70 42L71 43L72 45L73 45L73 46L72 45L71 46L71 47L70 50ZM57 43L57 44L57 45L57 47L57 48L56 48L56 47L54 46L52 46L51 46L50 46L50 45L48 45L47 45L46 45L46 46L45 46L44 47L43 46L43 47L42 45L42 44L42 43L42 42L42 41L43 41L44 41L45 41L46 41L48 41L48 40L49 39L50 39L51 39L51 38L52 37L51 37L51 36L51 35L50 34L50 33L51 32L52 32L53 34L53 35L55 36L55 37L57 38L57 37L57 39L57 40L58 40L57 41L58 42L57 43ZM73 57L72 57L71 56L72 56L72 55L71 54L70 54L70 52L69 52L70 51L71 51L72 50L73 51L73 52L75 53L75 52L75 53L76 54L75 54L76 54L76 55L77 55L77 56L76 56L75 56L75 57L74 57L73 57ZM87 47L86 48L85 48L84 48L83 48L83 49L82 48L82 47L82 46L81 45L80 45L79 44L79 43L79 42L78 42L77 41L76 41L77 40L79 39L79 38L80 37L81 38L83 38L83 40L84 40L85 40L87 40L87 42L88 42L88 41L89 42L90 43L90 44L89 45L88 45L88 47L87 47ZM96 40L95 41L94 41L94 40L93 40L93 41L92 40L92 39L92 38L91 38L90 37L90 36L89 36L88 34L90 34L90 33L90 31L91 31L92 31L92 30L94 30L94 29L95 29L96 30L97 30L97 31L99 31L99 32L100 32L101 32L101 33L102 33L103 34L103 35L101 35L101 36L100 36L99 37L98 39L98 40L97 40L96 40ZM107 48L108 49L107 50L106 49L105 48L105 49L105 48L105 47L104 47L103 48L103 47L103 46L103 45L102 44L101 43L101 42L101 41L101 40L102 40L101 39L101 38L101 36L102 37L103 36L104 36L105 36L106 37L107 37L107 36L107 38L108 39L107 39L106 39L106 40L106 41L106 42L107 43L107 44L107 45L107 46L107 47L107 48ZM70 42L69 42L68 42L66 42L66 41L66 39L66 37L68 38L69 37L69 36L68 35L68 34L68 33L69 31L71 31L73 32L74 33L74 34L76 33L77 33L77 34L78 34L79 33L80 33L81 32L83 31L84 30L85 31L86 31L87 31L87 32L89 31L90 31L90 33L90 34L88 34L86 35L85 35L84 37L83 37L83 38L81 38L80 37L79 38L79 39L77 40L76 41L75 42L74 42L73 42L72 42L72 43L71 43L70 42ZM72 50L71 51L70 51L69 50L70 50L71 47L71 46L72 45L73 46L73 45L72 45L71 43L72 43L72 42L73 42L74 42L75 42L76 41L77 41L78 42L79 42L79 43L79 44L80 45L81 45L82 46L82 47L82 48L80 49L78 48L77 48L76 47L75 47L74 48L73 49L72 50ZM94 49L94 50L93 49L93 50L92 50L91 50L90 51L89 51L88 49L87 48L86 48L87 47L88 47L88 45L89 45L90 44L91 44L92 44L92 45L92 46L93 47L93 48L94 49ZM102 48L101 48L100 48L100 47L99 47L100 46L99 45L98 45L99 44L98 44L97 44L96 44L96 43L97 42L96 42L95 41L96 40L97 40L98 40L98 39L99 37L100 36L101 36L101 35L103 35L104 35L104 36L103 36L102 37L101 36L101 38L101 39L102 40L101 40L101 41L101 42L101 43L102 44L103 45L103 46L103 47L103 48L102 48ZM10 48L11 49L10 50L10 52L9 52L8 51L7 51L6 50L6 49L5 48L3 47L2 47L2 46L2 45L2 44L3 44L4 44L4 43L5 43L6 42L7 42L8 42L9 43L10 43L11 43L11 45L10 47L10 48ZM10 43L9 43L8 42L7 42L6 42L5 42L6 41L6 40L5 40L5 39L5 38L4 38L3 38L2 37L1 38L1 37L2 36L3 36L4 36L4 35L4 34L5 35L5 36L6 36L7 36L8 37L9 37L10 38L9 39L10 40L11 40L11 39L12 40L11 42L11 43L10 43ZM82 54L82 55L81 55L81 56L80 56L80 55L79 55L78 56L77 56L77 55L76 55L76 54L75 54L76 54L75 53L75 52L75 53L73 52L73 51L72 50L73 49L74 48L75 47L76 47L77 48L78 48L80 49L82 48L83 49L84 50L83 51L83 52L83 53L83 55L82 54ZM4 40L3 41L3 40L2 40L3 39L2 39L3 38L4 38L5 38L5 39L5 40L6 40L6 41L5 42L4 41L4 40ZM63 55L64 56L64 57L62 57L60 56L59 56L58 56L57 56L56 55L55 55L54 55L54 54L55 54L56 54L55 53L54 52L54 51L53 51L53 50L52 49L53 48L52 48L51 46L52 46L54 46L56 47L56 48L57 48L58 48L61 47L61 46L62 46L63 47L64 47L66 47L67 47L68 48L68 49L69 49L69 50L70 51L69 52L70 52L70 54L69 54L68 54L67 54L66 55L65 55L64 54L63 55ZM2 45L1 44L0 42L1 41L2 41L2 40L3 40L3 41L4 40L4 41L5 42L6 42L5 43L4 43L4 44L3 44L2 44L2 45ZM74 60L75 60L75 61L74 61L73 61L72 61L71 60L70 61L68 60L67 60L65 60L65 59L66 59L66 58L66 57L64 57L64 56L63 55L64 54L65 55L66 55L67 54L68 54L69 54L70 54L71 54L72 55L72 56L71 56L72 57L71 57L70 57L69 57L68 59L69 59L71 59L72 59L72 58L72 57L73 57L74 57L74 58L74 59L74 60ZM85 61L84 61L84 62L82 63L80 63L80 62L81 61L80 60L80 59L81 58L81 57L81 56L81 55L82 55L82 54L83 55L83 53L84 53L85 55L85 56L86 56L87 56L87 57L88 57L88 58L87 58L86 60L85 61ZM93 7L92 8L91 8L91 7L91 6L91 5L91 6L92 5L92 4L92 3L92 2L93 2L94 1L95 1L96 2L97 2L97 3L98 3L98 5L97 6L97 7L96 7L96 6L95 6L94 6L94 7L93 7ZM109 38L108 39L107 38L108 37L108 36L109 36L108 35L108 34L108 32L108 31L109 30L110 30L110 31L110 32L111 32L111 33L111 34L111 35L110 35L110 36L111 36L110 37L110 38L109 38ZM108 29L108 30L107 29L107 30L106 29L105 29L104 29L103 29L102 30L102 29L101 28L99 28L100 27L101 26L102 26L103 26L105 26L105 27L105 26L105 27L107 27L107 28L108 27L109 27L110 27L111 28L111 29L110 30L110 29L110 28L109 28L108 28L108 29ZM112 22L112 21L112 20L111 20L111 21L111 22L112 22ZM112 21L113 21L112 20L112 21ZM91 16L91 17L90 16L89 16L88 16L88 15L88 14L87 14L88 13L87 12L86 11L86 10L87 10L89 10L89 9L89 8L90 8L91 8L92 8L93 7L94 7L94 6L95 6L96 6L96 7L96 8L96 9L97 9L98 10L97 10L96 10L96 11L95 11L94 10L94 11L94 12L94 13L94 14L95 15L93 16L92 16L91 16ZM111 21L111 20L110 20L110 21L111 21ZM95 24L93 25L93 24L94 23L93 23L93 22L92 22L91 21L90 21L90 22L89 22L88 21L89 20L88 19L89 19L89 18L88 17L88 16L89 16L90 16L91 17L91 16L92 16L93 16L94 16L94 17L94 18L95 18L96 17L97 17L97 18L96 19L96 20L96 21L97 21L97 22L96 22L96 23L95 24ZM110 21L110 20L109 20L108 21L109 21L110 21ZM115 16L116 17L115 17L114 17L113 17L113 16L112 16L112 15L112 14L112 13L112 12L112 11L110 10L110 11L110 10L109 10L109 9L108 9L109 8L109 7L110 7L111 7L112 6L114 5L115 6L116 6L116 7L117 7L117 8L120 8L120 9L119 9L119 10L118 10L118 9L117 10L116 10L117 11L116 11L116 12L116 13L115 14L114 14L115 15L115 16ZM109 20L110 20L109 19L109 18L108 19L109 20ZM112 23L112 25L111 24L110 24L109 24L108 23L107 23L106 23L106 22L108 21L109 21L109 22L110 22L111 22L112 22L112 23ZM110 20L111 20L110 20ZM108 36L108 37L107 38L107 36L107 37L106 37L105 36L104 36L104 35L103 35L103 34L102 33L101 33L101 32L100 32L99 32L99 31L99 29L99 28L101 28L102 29L102 30L103 29L104 29L105 29L106 29L107 30L107 29L108 30L108 31L108 32L108 34L108 35L109 36L108 36ZM109 19L110 20L111 20L109 19ZM96 26L95 27L94 27L94 26L93 25L95 24L96 23L96 22L97 22L97 21L96 21L96 20L96 19L97 18L97 17L98 17L99 17L100 17L100 16L101 16L101 15L101 16L102 16L102 17L101 17L102 18L103 18L103 19L103 18L104 18L105 20L106 19L107 19L108 18L109 18L108 19L109 20L108 21L106 22L106 21L105 21L104 22L104 23L103 23L102 23L101 23L100 23L99 23L98 23L97 23L98 24L98 25L97 25L96 26ZM111 20L111 19L110 19L109 19L111 20ZM111 19L110 19L111 19ZM110 19L111 19L111 18L110 19ZM106 13L105 13L104 13L103 13L102 13L101 12L101 11L102 11L103 10L104 10L104 9L104 8L102 8L102 7L103 7L103 6L102 5L101 5L101 4L102 4L105 6L106 7L107 7L108 7L109 7L109 8L108 9L109 9L109 10L110 10L110 11L109 11L108 12L108 13L107 14L106 13ZM101 11L100 11L99 11L98 10L97 9L96 9L96 8L96 7L97 7L97 6L98 5L98 3L99 3L100 4L101 4L101 5L102 5L103 6L103 7L102 7L102 8L104 8L104 9L104 10L103 10L102 11L101 11ZM112 17L111 18L111 17L110 16L109 16L108 16L107 16L106 16L105 16L105 15L105 14L106 13L107 14L108 13L108 12L109 11L110 11L110 10L112 11L112 12L112 13L112 14L112 15L112 16L113 16L113 17L114 17L113 18L112 17ZM96 17L95 18L94 18L94 17L94 16L93 16L95 15L94 14L94 13L94 12L94 11L94 10L95 11L96 11L96 10L97 10L98 10L99 11L100 11L101 11L101 12L102 13L101 15L101 16L100 15L99 14L98 15L99 15L99 16L100 16L100 17L99 17L98 17L97 17L96 17ZM103 25L103 26L102 26L101 26L100 27L99 28L99 29L99 31L97 31L97 30L96 30L95 29L94 29L94 30L92 30L92 28L93 28L94 27L95 27L96 26L97 25L98 25L98 24L97 23L98 23L99 23L100 23L101 23L102 23L103 23L104 23L104 25L103 25ZM111 20L111 19L111 20ZM108 29L108 30L108 31L109 30L110 29L110 28L109 28L108 28L108 29ZM111 20L112 20L113 21L112 19L111 19L111 20ZM83 25L83 26L82 25L81 24L80 24L80 23L81 22L80 21L81 21L81 20L81 19L82 19L83 20L84 21L84 20L85 20L86 20L87 20L87 19L88 19L88 20L89 20L88 21L89 22L89 23L89 24L88 24L87 24L86 24L86 25L85 25L84 25L83 25ZM87 29L86 30L87 31L86 31L85 31L84 30L84 28L85 28L86 27L86 25L88 25L88 26L89 27L88 27L88 28L87 29ZM112 20L111 20L112 20ZM114 26L112 26L112 27L111 28L110 27L109 27L108 27L107 28L107 27L105 27L105 26L105 27L105 26L103 26L103 25L104 25L104 23L103 23L104 23L104 22L105 21L106 21L106 22L106 23L107 23L108 23L109 24L110 24L111 24L112 25L113 25L113 24L114 25L114 26ZM115 27L114 27L114 26L114 25L113 24L113 25L112 25L112 23L112 22L111 22L112 22L112 21L113 21L114 21L115 22L116 22L117 22L118 22L119 21L120 21L120 20L121 21L122 22L122 23L121 23L121 22L121 23L122 23L121 24L120 23L119 23L119 24L117 24L116 25L116 26L115 26L115 27ZM116 22L115 22L114 21L114 20L114 19L114 18L113 18L114 17L115 17L116 17L115 16L115 15L114 14L115 14L116 13L116 12L116 11L117 11L116 10L117 10L118 9L118 10L119 10L119 9L120 9L120 10L120 11L120 12L119 13L119 14L119 15L119 16L120 17L120 18L121 19L121 21L120 20L120 21L119 21L118 22L117 22L116 22ZM87 10L86 10L86 11L85 11L84 11L84 10L84 9L84 8L85 8L86 7L86 6L87 6L88 6L88 5L89 3L89 2L89 1L89 0L91 1L92 1L92 2L92 3L92 4L92 5L91 6L91 5L91 6L91 7L91 8L90 8L89 8L89 9L89 10L87 10ZM111 20L111 19L111 20ZM99 15L99 16L100 16L101 16L100 15L99 14L98 15L99 15ZM99 22L99 20L100 20L101 20L101 19L101 18L100 18L99 19L98 20L98 21L98 22L99 22ZM86 27L86 25L88 25L87 24L86 24L86 25L85 25L84 25L83 25L83 26L84 26L85 26L85 28L86 27ZM111 19L112 19L111 18L111 19ZM112 19L113 18L112 17L111 18L112 19ZM114 21L114 20L114 19L114 18L113 18L112 19L113 21L114 21ZM109 22L110 22L111 22L111 21L110 21L109 21L109 22ZM90 31L89 31L87 32L87 31L86 30L87 29L88 28L88 27L89 27L88 26L88 25L87 24L88 24L89 24L89 23L89 22L90 22L90 21L91 21L92 22L93 22L93 23L94 23L93 24L93 25L94 26L94 27L93 28L92 28L92 30L92 31L91 31L90 31ZM107 19L106 19L105 20L104 18L103 18L103 19L103 18L102 18L101 17L102 17L102 16L101 16L101 15L102 13L103 13L104 13L105 13L106 13L105 14L105 15L105 16L106 16L107 16L108 16L109 16L110 16L111 17L111 18L110 19L109 19L109 18L108 18L107 19Z"/></defs><use href="#atShape" class="at-o"/><use href="#atShape" class="at-i"/><circle cx="108" cy="24" r="3" class="at-dot"/></svg><span class="mb-txt"><span class="mb-title" id="mapOpenLabel">Zemljevid naprav</span><span class="mb-bar" id="mapBar"><i class="g"></i><i class="a"></i><i class="r"></i></span></span></button>
     <!-- Trenutna lokacija (GPS) kot izhodišče: oddaljenost, radij in začetek poti -->
     <button id="gpsTop" type="button" title="Uporabi trenutno GPS-lokacijo"><svg class="tb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M20 12h2M2 12h2"/></svg><span>GPS</span></button>
+    <!-- 📚 Arhiv v svojem oknu (9.12.2026) -->
+    <button id="archTop" type="button" title="Arhiv"><svg class="tb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>Arhiv</span></button>
   </div>
   <!-- Značke: delovni dnevi do konca leta · preostali dopust · nadure (dotik na 🏖️/⏱ = vpis stanja) -->
   <div class="badge-row">
@@ -1252,7 +1307,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 19:39 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 20:17 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -2963,9 +3018,14 @@ function recordTermini() {
       if (old && Object.keys(v).every(f => old[f] === v[f])) return;
       log[k] = Object.assign({}, old || {}, v); changed = true;
     };
+    // isti termin (datum + ura + besedilo) z drugačnim ključem (popravljeno branje naslova) → stari zapis odstranimo
+    const byEv = new Map();
+    Object.entries(log).forEach(([k, v]) => { if (v.s === "o" && v.ti) byEv.set(`${v.d}|${v.t}|${v.ti}`, k); });
     calendar.forEach(e => {
       if (!e.date || !(e.matched || isWorkEvent(e))) return;
       const ad = calEventAddr(e);
+      const evK = `${e.date}|${e.time || ""}|${String(e.title || "").slice(0, 160)}`, newK = `o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`;
+      if (byEv.has(evK) && byEv.get(evK) !== newK) { delete log[byEv.get(evK)]; changed = true; }
       const m = (EVENT_MATCH && [...EVENT_MATCH.entries()].find(([, l]) => l.includes(e))) || null;
       const tk = m ? logInfo(m[0]) : null;
       put(`o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`,
@@ -3000,7 +3060,9 @@ function calTitleAddr(title) {
   const parts = String(title || "").split(",").map(s => s.trim()).filter(Boolean);
   const i = parts.findIndex(p => /^\d{4}\s+\S/.test(p));
   if (i < 0) return null;
-  const st = /\d/.test(parts[i + 1] || "") ? parts[i + 1] : i > 0 && /\d/.test(parts[i - 1]) ? parts[i - 1] : "";
+  // ulica s hišno številko: prvi del za PLZ (tudi če je vmes ime območja brez številke, npr. »Gewerbepark, Straße 1«), sicer del pred PLZ
+  const st = /\d/.test(parts[i + 1] || "") ? parts[i + 1] : i > 0 && /\d/.test(parts[i - 1]) ? parts[i - 1]
+    : parts.slice(i + 2).find(p => /\d/.test(p)) || "";
   const m = st.match(/^(\D+?\d+[a-z]?(?:\s*[-\/]\s*\d+[a-z]?)*)\s*(.*)$/i);
   if (!m) return null;
   const kind = parts.filter((p, k) => k !== i && p !== st && !/\d/.test(p)).join(", ");
@@ -4476,9 +4538,7 @@ document.addEventListener("click", event => {
   if (m) { event.preventDefault(); archMonth = archMonth === m.dataset.archm ? "-" : m.dataset.archm; renderStats(); return; }
   if (o) {
     event.preventDefault();
-    try { localStorage.setItem("inspectionPlanner_open_archBox", "1"); } catch (e) {}
-    renderStats();
-    const b = $("archBox"); if (b) { b.open = true; b.scrollIntoView({behavior: "smooth", block: "start"}); }
+    openArchWin("o");   // 9.12.2026: Arhiv je v svojem oknu
   }
 });
 document.addEventListener("change", event => { if (event.target && event.target.id === "archYearSel") { archYear = event.target.value; archMonth = ""; renderStats(); } });
@@ -4904,9 +4964,11 @@ function renderStats() {
       ${statsSavePrevDue() ? `<button type="button" class="stats-save-prev save-due" id="statsSavePrev" data-year="${new Date().getFullYear() - 1}">💾 ${esc(t.statsSavePrev.replace("{y}", new Date().getFullYear() - 1))}</button>` : ""}
       <div class="stats-row yr-row" title="${esc(t.statsDone)}"><span><i class="yr-check">✓</i></span><b>${yDone.length} ${esc(t.devices)} · ${new Set(yDone.map(e => e.a)).size} ${esc(t.statsAddr)}</b></div>
       ${quotaHTML()}
-      ${gutHTML()}
-      ${archHTML()}
+      ${awCardHTML()}
     </div>`;
+  // 📚 Arhiv (9.12.2026): Poročila, Termini in Arhiv so v svojem oknu; gumb v zgornji vrstici
+  { const ab = $("archTop"); if (ab) { const W = awWords(); ab.title = W.title; const s = ab.querySelector("span"); if (s) s.textContent = W.title; } }
+  renderArchWin();
   renderFailMenu();
   renderDoneMenu();
   renderOverdueMenu();
@@ -6864,7 +6926,7 @@ function gutDistrictHTML(list, exp) {
     `<summary class="gut-lbl">📍 ${esc(L)} (${m.size})${exp ? "" : " ▾"}</summary>${gutBars(rows)}</details>`;
 }
 // exp = za izvoz (💾): vedno odprto, brez gumba Uvozi in brez seznama preskočenih
-function gutHTML(yearArg, exp) {
+function gutHTML(yearArg, exp, noTerm) {
   const t = words(), curY = localDateStr(new Date()).slice(0, 4), g = gutState();
   // leta, za katera so poročila (+ tekoče leto), najnovejše zgoraj
   const yrs = [...new Set([curY, ...Object.values(g.items).map(x => (x.d || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y))])].sort().reverse();
@@ -6898,29 +6960,34 @@ function gutHTML(yearArg, exp) {
       <div class="gut-lbl">${esc(t.gutStops)}${hs.length ? ` · Ø ${fmtNum(Math.round(avg(hs, "hs") * 10) / 10)}` : ""}</div>
       ${gutBars(gutGroups(lifts, "hs", GUT_STOPS))}
       <div class="gut-sum"><span>${esc(t.gutStopsSum)}</span><b>${n0(sumHs)}</b></div>
-      ${terminRepHTML(year, exp)}
+      ${noTerm ? "" : terminRepHTML(year, exp)}
     </div></details>`;
 }
 // 📌 Termini v Poročilih (9.12.2026): iz trajnega dnevnika (Outlook + Excel lista + ročni), po mesecih z naslovi;
 // termin s poročilom (PDF na istem naslovu, ±1 dan) = ✓, brez poročila = ⚠, prihodnji = 🕒
 let tMonOpen = "";
 function terminWords() {
-  return {sl: {title: "Termini", o: "Outlook – dejanski", x: "Excel – dodeljeno v mesecu", m: "ročni", list: "v listi", ok: "s poročilom", miss: "brez poročila", fut: "prihodnji", open: "odprto", two: "vrata na 2 leti (poročilo lani)",
+  return {sl: {title: "Termini", o: "Outlook – dejanski", x: "Excel – dodeljeno v mesecu", m: "ročni", list: "v listi", ok: "s poročilom", done: "odkljukano ✓ (PDF še ni)", miss: "brez poročila (prestavljen?)", fut: "prihodnji", open: "odprto", two: "vrata na 2 leti (poročilo lani)",
       none: "Še ni terminov v dnevniku – zbirajo se ob vsakem »📅 Osveži« in uvozu liste.", byMonth: "Po mesecih", pm: "Prüfmonat", missList: "Termini brez poročila"},
-    de: {title: "Termine", o: "Outlook – tatsächlich", x: "Excel – im Monat zugeteilt", m: "manuell", list: "in Liste", ok: "mit Bericht", miss: "ohne Bericht", fut: "künftig", open: "offen", two: "Tor alle 2 Jahre (Bericht Vorjahr)",
+    de: {title: "Termine", o: "Outlook – tatsächlich", x: "Excel – im Monat zugeteilt", m: "manuell", list: "in Liste", ok: "mit Bericht", done: "abgehakt ✓ (PDF fehlt noch)", miss: "ohne Bericht (verschoben?)", fut: "künftig", open: "offen", two: "Tor alle 2 Jahre (Bericht Vorjahr)",
       none: "Noch keine Termine im Protokoll – sie werden bei jedem »📅 Aktualisieren« und Listenimport gesammelt.", byMonth: "Nach Monaten", pm: "Prüfmonat", missList: "Termine ohne Bericht"},
-    en: {title: "Appointments", o: "Outlook – actual", x: "Excel – assigned per month", m: "manual", list: "in list", ok: "with report", miss: "without report", fut: "upcoming", open: "open", two: "door every 2 years (report last year)",
+    en: {title: "Appointments", o: "Outlook – actual", x: "Excel – assigned per month", m: "manual", list: "in list", ok: "with report", done: "ticked ✓ (PDF not yet)", miss: "without report (moved?)", fut: "upcoming", open: "open", two: "door every 2 years (report last year)",
       none: "No appointments logged yet – they are collected on every »📅 Refresh« and list import.", byMonth: "By month", pm: "Inspection month", missList: "Appointments without report"},
-    hr: {title: "Termini", o: "Outlook – stvarni", x: "Excel – dodijeljeno u mjesecu", m: "ručni", list: "u listi", ok: "s izvještajem", miss: "bez izvještaja", fut: "budući", open: "otvoreno", two: "vrata svake 2 godine (izvještaj lani)",
+    hr: {title: "Termini", o: "Outlook – stvarni", x: "Excel – dodijeljeno u mjesecu", m: "ručni", list: "u listi", ok: "s izvještajem", done: "označeno ✓ (PDF još nema)", miss: "bez izvještaja (premješten?)", fut: "budući", open: "otvoreno", two: "vrata svake 2 godine (izvještaj lani)",
       none: "Još nema termina u dnevniku – skupljaju se pri svakom »📅 Osvježi« i uvozu liste.", byMonth: "Po mjesecima", pm: "Mjesec pregleda", missList: "Termini bez izvještaja"}}[lang()];
 }
 function terminYearRows(year) {
   const log = terminLog(), today = localDateStr(new Date());
   const rep = new Map();
-  gutYearItems(year).forEach(x => gutAddrKeys(x.a).forEach(k => { if (!rep.has(k)) rep.set(k, []); rep.get(k).push(x.dr || x.d); }));
+  gutYearItems(year).forEach(x => gutRepKeys(x).forEach(k => { if (!rep.has(k)) rep.set(k, []); rep.get(k).push(x.dr || x.d); }));
   // vsa leta (termin januarja za decembrsko napravo ima poročilo v naslednjem letu)
-  // ±7 dni: poročilo je lahko datirano dan-dva pred/po terminu (termin prestavljen, poročilo kasneje)
-  const near = (k, d) => (allRep.get(k) || []).some(x => Math.abs((new Date((x.dr || x.d) + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5) <= 7);
+  // 9.12.2026: PDF je isti dan kot termin, največ 3 dni kasneje; brez PDF-ja v tem oknu = termin verjetno prestavljen
+  const inWin = (x, d) => { const g = (new Date(x + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5; return g >= 0 && g <= 3; };
+  const near = (k, d) => (allRep.get(k) || []).some(x => inWin(x.dr || x.d, d));
+  // 9.12.2026: termin je opravljen tudi, če je naprava na tem naslovu odkljukana (✓) isti dan do +3 dni – PDF lahko pride kasneje
+  const ticks = new Map();
+  Object.values(yearLog).forEach(t => { if (t && t.t === "d" && t.d) { const k = devAddrKey(t.a); if (k) { if (!ticks.has(k)) ticks.set(k, []); ticks.get(k).push(t.d); } } });
+  const ticked = (k, d) => (ticks.get(k) || []).some(x => inWin(x, d));
   // 9.12.2026: termin spada v mesec iz Excel liste (Prüfmonat), ne v mesec datuma termina
   // (termin za januar je lahko šele marca). Leto: najbližje datumu termina (Prüfmonat 12, termin januarja → lani).
   const rows = [], seen = new Set();
@@ -6932,7 +6999,7 @@ function terminYearRows(year) {
   const gRaw = bigGet(GUT_KEY) || "";
   if (!terminYearRows.c || terminYearRows.c.raw !== gRaw) {
     const m = new Map();
-    gutUnique(Object.values(gutState().items)).uniq.forEach(x => gutAddrKeys(x.a).forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); }));
+    gutUnique(Object.values(gutState().items)).uniq.forEach(x => gutRepKeys(x).forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); }));
     terminYearRows.c = {raw: gRaw, m};
   }
   const allRep = terminYearRows.c.m;
@@ -6941,7 +7008,7 @@ function terminYearRows(year) {
     const reps = (allRep.get(k) || []).slice().sort((a, b) => (b.dr || b.d || "").localeCompare(a.dr || a.d || ""));
     e = Object.assign({}, e, {reps});
     // Outlook (in ročni) = dejanski termini → ✓/⚠; Excel lista = koliko terminov je dodeljenih v mesecu (samo štetje)
-    let st = e.s === "x" ? "list" : e.d > today ? "fut" : near(k, e.d) ? "ok" : "miss";
+    let st = e.s === "x" ? "list" : e.d > today ? "fut" : near(k, e.d) ? "ok" : ticked(k, e.d) ? "done" : "miss";
     // 9.12.2026: vrata na 2 leti – letos brez poročila, lani pa je bilo poročilo na tem naslovu → »🚪 2-letni« (ne ⚠)
     const isDoor = e.ty === "door" || /\btor(e)?\b|garagentor|\btür\b|schiebetor|rolltor/i.test(`${e.u || ""} ${e.ti || ""} ${e.a || ""}`);
     if ((st === "miss" || st === "open") && isDoor && !(rep.get(k) || []).length &&
@@ -6955,6 +7022,14 @@ function gutAddrKeys(a) {
   const parts = String(a || "").split(/\s*\/\s*(?=\d{4}\s)/);
   return [...new Set(parts.map(p => devAddrKey(p)).filter(Boolean))];
 }
+// Ključi naslova poročila: iz Betriebsort + iz imena datoteke (AW Zeugnis ima pogosto »Div. … Anlagen« brez naslova,
+// ime datoteke pa se začne z naslovom: »PLZ Ort, Straße 1 …«)
+function gutRepKeys(x) {
+  // ime datoteke je lahko pokvarjeno pri razpakiranju ZIP (UTF-8 brano kot CP437: »u╠ê« = ü, »├ƒ« = ß)
+  const ks = gutAddrKeys(x.a), f = String(x.f || "").replace(/╠ê/g, "̈").replace(/├ƒ/g, "ß").replace(/├ñ/g, "ä").replace(/├Â/g, "ö").replace(/├╝/g, "ü").normalize("NFC");
+  if (/^\d{4}\s/.test(f)) { const k = devAddrKey(f.replace(/\.pdf$/i, "")); if (k && !ks.includes(k)) ks.push(k); }
+  return ks;
+}
 function terminMon(e) {
   if (!e.d) return "";
   if (!e.pm) return e.d.slice(0, 7);
@@ -6965,8 +7040,13 @@ function terminMon(e) {
 }
 function terminRepHTML(year, exp) {
   const T = terminWords(), rows = terminYearRows(year);
-  const ic = {ok: "✓", miss: "⚠", fut: "🕒", open: "⏳", two: "🚪", list: "📋"}, src = {o: "📅", x: "📋", m: "✍"};
-  const cnt = f => rows.filter(f).length;
+  const ic = {ok: "✓", miss: "⚠", fut: "🕒", open: "⏳", two: "🚪", list: "📋", done: "☑"}, src = {o: "📅", x: "📋", m: "✍"};
+  const cnt = f => rows.filter(f).length, cntO = f => rows.filter(e => e.s === "o" && f(e)).length;
+  // 9.12.2026: »📅 dejanski / 📋 predvideni« po mesecih – Excel = konec meseca iz »Mesečna kvota« (prva lista + kasneje dodane),
+  // sicer število z liste v dnevniku terminov
+  const qm = quotaState().months || {};
+  const xPlan = m => Math.max(qm[m] && qm[m].first != null ? qm[m].last || 0 : 0, rows.filter(e => e.s === "x" && e.mon === m).length);
+  const xYear = [...new Set([...Object.keys(qm), ...rows.map(e => e.mon)])].filter(m => m && m.startsWith(String(year))).reduce((s, m) => s + xPlan(m), 0);
   let open = exp; try { open = open || localStorage.getItem("inspectionPlanner_open_gutTerm") === "1"; } catch (e) {}
   if (!rows.length) return exp ? "" : `<details class="gut-term" id="gutTerm" ${open ? "open" : ""}><summary><span>📌 ${esc(T.title)} ${year}</span><b>0</b></summary><p class="muted">${esc(T.none)}</p></details>`;
   const fmtD = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "";
@@ -6990,14 +7070,15 @@ function terminRepHTML(year, exp) {
     const list = rows.filter(e => e.mon === m).sort(sortR), on = exp || tMonOpen === m;
     const nd = new Set(list.map(e => devAddrKey(e.a) || e.a)).size;
     return `<div class="tr-m"><button type="button" class="tr-mh" data-tmon="${m}"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][Number(m.slice(5, 7)) - 1])}</span>` +
-      `<span>📅 ${list.filter(e => e.s !== "x").length}${list.some(e => e.s === "x") ? ` · 📋 ${list.filter(e => e.s === "x").length}` : ""} · ${nd} ${esc(words().statsAddr)}${list.some(e => e.st === "miss") ? ` · ⚠ ${list.filter(e => e.st === "miss").length}` : ""}</span></button>` +
+      `<span><b class="tr-vs">📅 ${list.filter(e => e.s === "o").length}${xPlan(m) ? ` / 📋 ${xPlan(m)}` : ""}</b>${list.some(e => e.s === "m") ? ` · ✍ ${list.filter(e => e.s === "m").length}` : ""} · ${nd} ${esc(words().statsAddr)}${list.some(e => e.s === "o" && e.st === "miss") ? ` · ⚠ ${list.filter(e => e.s === "o" && e.st === "miss").length}` : ""}</span></button>` +
       (on ? list.map(row).join("") : "") + `</div>`;
   }).join("");
-  const miss = rows.filter(e => e.st === "miss").sort(sortR);
-  return `<details class="gut-term" ${exp ? "open" : `id="gutTerm" ${open ? "open" : ""}`}><summary><span>📌 ${esc(T.title)} ${year}</span><b>${cnt(e => e.s !== "x")}</b></summary>
-    <div class="gut-tiles gut-tiles3"><div><small>📅 ${esc(T.o)}</small><b>${cnt(e => e.s === "o")}</b></div><div><small>📋 ${esc(T.x)}</small><b>${cnt(e => e.s === "x")}</b></div><div><small>✍ ${esc(T.m)}</small><b>${cnt(e => e.s === "m")}</b></div></div>
-    <div class="tr-stat"><span class="ok">✓ ${cnt(e => e.st === "ok")} ${esc(T.ok)}</span><span class="miss">⚠ ${miss.length} ${esc(T.miss)}</span>` +
-    `${cnt(e => e.st === "fut") ? `<span>🕒 ${cnt(e => e.st === "fut")} ${esc(T.fut)}</span>` : ""}${cnt(e => e.st === "open") ? `<span>⏳ ${cnt(e => e.st === "open")} ${esc(T.open)}</span>` : ""}${cnt(e => e.st === "two") ? `<span>🚪 ${cnt(e => e.st === "two")} ${esc(T.two)}</span>` : ""}</div>
+  const miss = rows.filter(e => e.s === "o" && e.st === "miss").sort(sortR);
+  return `<details class="gut-term" ${exp ? "open" : `id="gutTerm" ${open ? "open" : ""}`}><summary><span>📌 ${esc(T.title)} ${year}</span><b>${cnt(e => e.s === "o")}</b></summary>
+    <div class="gut-tiles gut-tiles3"><div><small>📅 ${esc(T.o)}</small><b>${cnt(e => e.s === "o")}</b></div><div><small>📋 ${esc(T.x)}</small><b>${xYear || cnt(e => e.s === "x")}</b></div><div><small>✍ ${esc(T.m)}</small><b>${cnt(e => e.s === "m")}</b></div></div>
+    <div class="tr-stat"><span class="ok">✓ ${cntO(e => e.st === "ok")} ${esc(T.ok)}</span>${cntO(e => e.st === "done") ? `<span class="ok">☑ ${cntO(e => e.st === "done")} ${esc(T.done)}</span>` : ""}<span class="miss">⚠ ${miss.length} ${esc(T.miss)}</span>` +
+    `${cntO(e => e.st === "fut") ? `<span>🕒 ${cntO(e => e.st === "fut")} ${esc(T.fut)}</span>` : ""}${cnt(e => e.st === "open") ? `<span>⏳ ${cnt(e => e.st === "open")} ${esc(T.open)}</span>` : ""}${cnt(e => e.st === "two") ? `<span>🚪 ${cnt(e => e.st === "two")} ${esc(T.two)}</span>` : ""}</div>
+    ${cnt(e => e.s === "m") ? `<div class="tr-stat tr-man"><span>✍ ${esc(T.m)}: ${cnt(e => e.s === "m")}</span><span>✓ ${cnt(e => e.s === "m" && (e.st === "ok" || e.st === "done"))}</span>${cnt(e => e.s === "m" && e.st === "miss") ? `<span>⚠ ${cnt(e => e.s === "m" && e.st === "miss")}</span>` : ""}</div>` : ""}
     ${miss.length && !exp ? `<details class="tr-miss"><summary>⚠ ${esc(T.missList)} (${miss.length})</summary>${miss.map(row).join("")}</details>` : ""}
     <div class="gut-lbl">${esc(T.byMonth)}</div>${monHTML}</details>`;
 }
@@ -7008,6 +7089,169 @@ document.addEventListener("click", event => {
   tMonOpen = tMonOpen === b.dataset.tmon ? "" : b.dataset.tmon;
   renderStats();
 });
+// ===== 📚 Arhiv – lastno okno (9.12.2026): Pregled · Termini · Poročila · Opravljeno · Iskanje =====
+// Desni stolpec obdrži samo tekoči mesec (kvota); vse za nazaj je tu. Pregled = ena tabela po mesecih
+// (📋 Excel → 📅 Outlook → ✓ kljukica → 📄 PDF), klik na mesec = pot vsake naprave.
+let awOpen = false, awTab = "p", awYear = "", awMon = "", awMiss = false, awQ = "", awLastTab = "";
+function awWords() {
+  return {sl: {title: "Arhiv", tabs: ["Pregled", "Termini", "Poročila", "Opravljeno", "Iskanje"], xl: "📋 Excel dodeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ odprto",
+      mon: "Mesec", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Oprav.", cp: "📄 PDF", path: "Pot naprave: Excel → termin → kljukica → PDF", onlyMiss: "samo ⚠", notList: "ni na listi", missing: "manjka", two: "2 leti",
+      leg: "📋 Excel = fiksno ob prvi listi + kasneje dodane · 📅 Outlook = dejanski termini · ✓ = tvoja kljukica · 📄 = PDF isti dan do +3 dni · klik na mesec → pot vsake naprave",
+      none: "Za to leto še ni podatkov.", search: "Naslov, stranka, tov. št. – vsa leta", close: "Zapri", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Opravljeno", sR: "📄 Poročila", min: "Vpiši vsaj 3 znake.", noHit: "Ni zadetkov.", devs: "naprav"},
+    de: {title: "Archiv", tabs: ["Übersicht", "Termine", "Berichte", "Erledigt", "Suche"], xl: "📋 Excel zugeteilt", ol: "📅 Outlook-Termine", pdf: "📄 mit PDF", open: "⚠ offen",
+      mon: "Monat", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Erled.", cp: "📄 PDF", path: "Weg des Geräts: Excel → Termin → Haken → PDF", onlyMiss: "nur ⚠", notList: "nicht in Liste", missing: "fehlt", two: "2 Jahre",
+      leg: "📋 Excel = fix bei erster Liste + später hinzugefügt · 📅 Outlook = tatsächliche Termine · ✓ = dein Haken · 📄 = PDF am selben Tag bis +3 Tage · Klick auf Monat → Weg jedes Geräts",
+      none: "Für dieses Jahr noch keine Daten.", search: "Adresse, Kunde, Fabr.-Nr. – alle Jahre", close: "Schließen", save: "Export", sT: "📅 Termine", sX: "📋 Excel-Liste", sD: "✓ Erledigt", sR: "📄 Berichte", min: "Mindestens 3 Zeichen eingeben.", noHit: "Keine Treffer.", devs: "Geräte"},
+    en: {title: "Archive", tabs: ["Overview", "Appointments", "Reports", "Done", "Search"], xl: "📋 Excel assigned", ol: "📅 Outlook appointments", pdf: "📄 with PDF", open: "⚠ open",
+      mon: "Month", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Done", cp: "📄 PDF", path: "Device path: Excel → appointment → tick → PDF", onlyMiss: "only ⚠", notList: "not on list", missing: "missing", two: "2 years",
+      leg: "📋 Excel = fixed at first list + added later · 📅 Outlook = actual appointments · ✓ = your tick · 📄 = PDF same day up to +3 days · tap a month → path of each device",
+      none: "No data for this year yet.", search: "Address, customer, serial no. – all years", close: "Close", save: "Export", sT: "📅 Appointments", sX: "📋 Excel list", sD: "✓ Done", sR: "📄 Reports", min: "Type at least 3 characters.", noHit: "No matches.", devs: "devices"},
+    hr: {title: "Arhiva", tabs: ["Pregled", "Termini", "Izvještaji", "Obavljeno", "Traži"], xl: "📋 Excel dodijeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ otvoreno",
+      mon: "Mjesec", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Obav.", cp: "📄 PDF", path: "Put uređaja: Excel → termin → kvačica → PDF", onlyMiss: "samo ⚠", notList: "nije na listi", missing: "nedostaje", two: "2 godine",
+      leg: "📋 Excel = fiksno kod prve liste + kasnije dodani · 📅 Outlook = stvarni termini · ✓ = tvoja kvačica · 📄 = PDF isti dan do +3 dana · klik na mjesec → put svakog uređaja",
+      none: "Za ovu godinu još nema podataka.", search: "Adresa, kupac, tvor. br. – sve godine", close: "Zatvori", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Obavljeno", sR: "📄 Izvještaji", min: "Upiši barem 3 znaka.", noHit: "Nema rezultata.", devs: "uređaja"}}[lang()];
+}
+function awYears() {
+  const cy = localDateStr(new Date()).slice(0, 4), ys = new Set([cy]);
+  const add = d => { const y = String(d || "").slice(0, 4); if (/^\d{4}$/.test(y) && y >= "2000" && y <= String(Number(cy) + 1)) ys.add(y); };
+  Object.values(gutState().items).forEach(x => add(x.d));
+  Object.values(yearLog).forEach(e => add(e && e.d));
+  Object.values(terminLog()).forEach(e => add(e.d || e.f));
+  return [...ys].sort().reverse();
+}
+function awYearNow() { const ys = awYears(); return ys.includes(awYear) ? awYear : ys[0] === String(new Date().getFullYear() + 1) ? ys[1] : ys[0]; }
+function awEl() {
+  let ov = $("archWin");
+  if (!ov) {
+    ov = document.createElement("div"); ov.id = "archWin"; ov.className = "aw-ov"; ov.hidden = true;
+    ov.innerHTML = `<div class="aw-win" role="dialog" aria-modal="true" aria-labelledby="awTitle"><div class="aw-head" id="awHead"></div><div class="aw-body" id="awBody"></div></div>`;
+    document.body.appendChild(ov);
+  }
+  return ov;
+}
+function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
+function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
+const awFmt = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "";
+const awInWin = (x, d) => { if (!x || !d) return false; const g = (new Date(x + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5; return g >= 0 && g <= 3; };
+function awDoneLog() { return Object.entries(yearLog).filter(([, e]) => e && e.t === "d" && e.d).map(([k, e]) => Object.assign({id: k.split("|")[1]}, e)); }
+// pot naprav v mesecu: Excel naprave (dnevnik liste) → termin na istem naslovu → kljukica → PDF; nato termini brez liste in kljukice brez termina
+function awPaths(m, rows, dlog) {
+  const today = localDateStr(new Date()), q = (quotaState().months || {})[m] || {};
+  const allRep = (terminYearRows.c && terminYearRows.c.m) || new Map();
+  const repsOf = k => allRep.get(k) || [];
+  const pdfFor = (k, ...ds) => { for (const d of ds) { if (!d) continue; const r = repsOf(k).find(x => awInWin(x.dr || x.d, d)); if (r) return r.dr || r.d; } return ""; };
+  const list = rows.filter(e => e.mon === m), byD = (a, b) => (a.d || "").localeCompare(b.d || "") || String(a.t || "").localeCompare(String(b.t || ""));
+  const X = list.filter(e => e.s === "x"), O = list.filter(e => e.s === "o" || e.s === "m").sort(byD);
+  const ticks = dlog.filter(t => quotaDoneIn(t, m) || O.some(o => devAddrKey(o.a) === devAddrKey(t.a) && awInWin(t.d, o.d))).sort(byD);
+  const usedO = new Set(), usedT = new Set(), out = [];
+  const take = (arr, used, f) => { const v = arr.find(e => !used.has(e) && f(e)); if (v) used.add(v); return v || null; };
+  X.forEach(x => {
+    const k = devAddrKey(x.a);
+    const o = take(O, usedO, e => devAddrKey(e.a) === k);
+    const t = take(ticks, usedT, e => devAddrKey(e.a) === k && ((x.fa && e.f === x.fa) || (x.u && e.u === x.u))) || (o && take(ticks, usedT, e => devAddrKey(e.a) === k && awInWin(e.d, o.d)));
+    out.push({a: x.a, u: x.u, x, added: !!(q.firstAt && x.f && x.f > q.firstAt), o, t, pdf: pdfFor(k, o && o.d, t && t.d)});
+  });
+  O.filter(o => !usedO.has(o)).forEach(o => {
+    const k = devAddrKey(o.a), t = take(ticks, usedT, e => devAddrKey(e.a) === k && awInWin(e.d, o.d));
+    out.push({a: o.a, u: o.u, x: null, o, t, pdf: pdfFor(k, o.d, t && t.d), two: o.st === "two"});
+  });
+  ticks.filter(t => !usedT.has(t)).forEach(t => out.push({a: t.a, u: t.u, x: null, o: null, t, pdf: pdfFor(devAddrKey(t.a), t.d)}));
+  out.forEach(p => { p.miss = !p.pdf && !p.two && ((p.o && p.o.d <= today) || !!p.t || (!p.o && !p.t && m < today.slice(0, 7))); p.sort = (p.o && p.o.d) || (p.t && p.t.d) || "~"; });
+  return {paths: out.sort((a, b) => a.sort.localeCompare(b.sort) || String(a.a).localeCompare(String(b.a))), hasX: X.length > 0};
+}
+function awOverviewHTML(year) {
+  const W = awWords(), rows = terminYearRows(year), qm = quotaState().months || {}, dlog = awDoneLog();
+  const xPlan = m => Math.max(qm[m] && qm[m].first != null ? qm[m].last || 0 : 0, rows.filter(e => e.s === "x" && e.mon === m).length);
+  const xAdd = m => qm[m] && qm[m].first != null && qm[m].last > qm[m].first ? qm[m].last - qm[m].first : 0;
+  const O = rows.filter(e => e.s === "o");
+  const data = [];
+  for (let i = 1; i <= 12; i++) {
+    const m = `${year}-${String(i).padStart(2, "0")}`, om = O.filter(e => e.mon === m);
+    const r = {m, x: xPlan(m), add: xAdd(m), o: om.length, d: dlog.filter(e => quotaDoneIn(e, m)).length, p: om.filter(e => e.st === "ok").length, w: om.filter(e => e.st === "miss").length};
+    if (r.x || r.o || r.d) data.push(r);
+  }
+  if (!data.length) return `<p class="muted">${esc(W.none)}</p>`;
+  const sum = k => data.reduce((s, r) => s + r[k], 0);
+  const n = v => v || "–";
+  const body = data.map(r => {
+    const on = awMon === r.m;
+    let devs = "";
+    if (on) {
+      const {paths, hasX} = awPaths(r.m, rows, dlog), shown = awMiss ? paths.filter(p => p.miss) : paths;
+      const st = (cls, txt) => `<span class="aw-st ${cls}">${esc(txt)}</span>`, ar = `<span class="aw-arr">→</span>`;
+      devs = `<tr class="aw-devs"><td colspan="6"><div class="aw-devbar"><span>${esc(W.path)} · ${paths.length} ${esc(W.devs)}</span><button type="button" class="${awMiss ? "on" : ""}" data-awmiss="1">⚠ ${esc(W.onlyMiss)} ${paths.filter(p => p.miss).length}</button></div>` +
+        shown.map(p => `<div class="aw-dev"><b title="${esc(p.a)}">${esc(p.a || "–")}${p.u ? " · " + esc(p.u) : ""}</b>` +
+          (p.x ? st("y", `📋 ${awFmt(p.x.f) || "✓"}${p.added ? " +" : ""}`) : st("", hasX ? `📋 ${W.notList}` : "📋 –")) + ar +
+          (p.o ? st(p.o.st === "fut" ? "" : "y", `${p.o.st === "fut" ? "🕒" : "📅"} ${awFmt(p.o.d)}${p.o.t ? " " + p.o.t : ""}`) : st("", "📅 –")) + ar +
+          (p.t ? st("y", `✓ ${awFmt(p.t.d)}`) : st(p.o && p.o.st !== "fut" && !p.pdf ? "n" : "", "✓ –")) + ar +
+          (p.pdf ? st("y", `📄 ${awFmt(p.pdf)}`) : p.two ? st("", `🚪 ${W.two}`) : st(p.miss ? "n" : "", `📄 ${p.miss ? W.missing : "–"}`)) + `</div>`).join("") + `</td></tr>`;
+    }
+    return `<tr class="aw-m ${on ? "on" : ""}" data-awmon="${r.m}"><td>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][Number(r.m.slice(5, 7)) - 1])}</td><td>${n(r.x)}${r.add ? ` <span class="aw-plus">+${r.add}</span>` : ""}</td>` +
+      `<td>${n(r.o)}</td><td>${n(r.d)}</td><td>${n(r.p)}</td><td class="${r.w ? "aw-w" : ""}">${n(r.w)}</td></tr>` + devs;
+  }).join("");
+  return `<div class="aw-tiles"><div><small>${esc(W.xl)}</small><b>${sum("x")}</b></div><div><small>${esc(W.ol)}</small><b>${sum("o")}</b></div>` +
+    `<div class="ok"><small>${esc(W.pdf)}</small><b>${sum("p")}</b></div><div class="warn"><small>${esc(W.open)}</small><b>${sum("w")}</b></div></div>` +
+    `<table class="aw-tab"><tr><th>${esc(W.mon)}</th><th>${esc(W.cx)}</th><th>${esc(W.co)}</th><th>${esc(W.cd)}</th><th>${esc(W.cp)}</th><th>⚠</th></tr>${body}</table><p class="aw-leg">${esc(W.leg)}</p>`;
+}
+function awSearchHTML() {
+  const W = awWords(), q = devNorm(awQ.trim());
+  let res = `<p class="muted">${esc(W.min)}</p>`;
+  if (q.length >= 3) {
+    const hit = s => devNorm(s).includes(q), L = Object.values(terminLog()), desc = (a, b) => String(b.d || b.f || "").localeCompare(String(a.d || a.f || ""));
+    const kindL = x => (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "";
+    const sec = (title, arr, line) => arr.length ? `<div class="aw-sr-h">${esc(title)} <small>${arr.length}</small></div>` + arr.slice(0, 40).map(line).join("") + (arr.length > 40 ? `<p class="muted">… +${arr.length - 40}</p>` : "") : "";
+    const row = (d, a, sub) => `<div class="aw-sr-r"><span>${esc(d)}</span><span>${esc(a)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></div>`;
+    const fy = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : "";
+    const T = L.filter(e => e.s !== "x" && hit(`${e.a} ${e.u || ""} ${e.ti || ""} ${e.lo || ""}`)).sort(desc);
+    const X = L.filter(e => e.s === "x" && hit(`${e.a} ${e.u || ""} ${e.c || ""} ${e.fa || ""}`)).sort(desc);
+    const D = Object.values(yearLog).filter(e => e && e.t === "d" && e.d && hit(`${e.a} ${e.u || ""} ${e.f || ""}`)).sort(desc);
+    const R = gutUnique(Object.values(gutState().items)).uniq.filter(x => hit(`${x.a || ""} ${x.f || ""} ${x.an || ""}`)).sort((a, b) => String(b.dr || b.d || "").localeCompare(String(a.dr || a.d || "")));
+    res = (sec(W.sT, T, e => row(`${fy(e.d)}${e.t ? " " + e.t : ""}`, `${e.a || "–"}${e.u ? " · " + e.u : ""}`, e.s === "m" ? "✍" : "")) +
+      sec(W.sX, X, e => row(e.pm ? MONTHS[lang()][e.pm - 1] : fy(e.f), `${e.a || "–"}${e.u ? " · " + e.u : ""}`, [e.c, e.fa].filter(Boolean).join(" · "))) +
+      sec(W.sD, D, e => row(fy(e.d), `${e.a || "–"}${e.u ? " · " + e.u : ""}`, e.f || "")) +
+      sec(W.sR, R, x => row(fy(x.dr || x.d), x.a || "–", [kindL(x), x.an].filter(Boolean).join(" · ")))) || `<p class="muted">${esc(W.noHit)}</p>`;
+  }
+  return `<div class="aw-sr"><input type="search" id="awSearch" placeholder="${esc(W.search)}" value="${esc(awQ)}" autocomplete="off"><div id="awSearchRes">${res}</div></div>`;
+}
+function renderArchWin() {
+  if (!awOpen) return;
+  const ov = awEl(), W = awWords(), year = awYearNow(), yrs = awYears();
+  gutYearSel = year; archYear = year;   // Poročila in Opravljeno sledita letu okna
+  const keys = "ptros";
+  $("awHead").innerHTML = `<span class="aw-ico" aria-hidden="true">📚</span><h2 id="awTitle">${esc(W.title)}</h2>` +
+    `<select id="awYear" aria-label="${esc(W.title)}">${yrs.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>` +
+    `<button type="button" id="awSave" data-year="${year}">⬇ ${esc(W.save)}</button><button type="button" id="awClose" aria-label="${esc(W.close)}">✕</button>` +
+    `<div class="aw-tabs">${W.tabs.map((t, i) => `<button type="button" class="${awTab === keys[i] ? "on" : ""}" data-awtab="${keys[i]}">${esc(t)}</button>`).join("")}</div>`;
+  const b = $("awBody"), keep = awLastTab === awTab ? b.scrollTop : 0;
+  b.innerHTML = awTab === "p" ? awOverviewHTML(year) : awTab === "t" ? terminRepHTML(year, false) : awTab === "r" ? gutHTML(year, false, true) : awTab === "o" ? archHTML() : awSearchHTML();
+  b.querySelectorAll("details.gut, details.gut-term, details.arch-box").forEach(d => { d.open = true; });
+  ov.hidden = false; b.scrollTop = keep; awLastTab = awTab;
+}
+// kartica v desnem stolpcu (namesto Poročil in Arhiva): odpre okno; opomnik za uvoz PDF ostane viden
+function awCardHTML() {
+  const W = awWords(), t = words(), y = localDateStr(new Date()).slice(0, 4), days = gutDaysSince(gutState()), due = days !== null && days >= 7;
+  let miss = 0; try { miss = terminYearRows(y).filter(e => e.s === "o" && e.st === "miss").length; } catch (e) {}
+  return `<button type="button" class="aw-card ${due ? "due" : ""}" data-awopen="p"><span>📚 ${esc(W.title)} ${y}</span>` +
+    `<small>📄 ${gutYearItems(y).length}${miss ? ` · ⚠ ${miss}` : ""}${due ? ` · 🔔 ${esc(t.gutRemind)}` : ""}</small><b aria-hidden="true">›</b></button>`;
+}
+document.addEventListener("click", event => {
+  const tg = event.target;
+  if (tg.closest("#archTop")) { event.preventDefault(); openArchWin(); return; }
+  const op = tg.closest("[data-awopen]"); if (op) { event.preventDefault(); openArchWin(op.dataset.awopen); return; }
+  if (!awOpen) return;
+  if (tg.id === "archWin" || tg.closest("#awClose")) { event.preventDefault(); closeArchWin(); return; }
+  const tb = tg.closest("[data-awtab]"); if (tb) { event.preventDefault(); awTab = tb.dataset.awtab; renderArchWin(); return; }
+  const mo = tg.closest("[data-awmon]"); if (mo) { event.preventDefault(); awMon = awMon === mo.dataset.awmon ? "" : mo.dataset.awmon; renderArchWin(); return; }
+  if (tg.closest("[data-awmiss]")) { event.preventDefault(); awMiss = !awMiss; renderArchWin(); }
+});
+document.addEventListener("change", event => { if (event.target && event.target.id === "awYear") { awYear = event.target.value; awMon = ""; archMonth = ""; tMonOpen = ""; renderAll(); } });
+document.addEventListener("input", event => {
+  if (!event.target || event.target.id !== "awSearch") return;
+  awQ = event.target.value;
+  const r = document.createElement("div"); r.innerHTML = awSearchHTML();
+  const res = r.querySelector("#awSearchRes"); if (res && $("awSearchRes")) $("awSearchRes").innerHTML = res.innerHTML;
+});
+document.addEventListener("keydown", event => { if (event.key === "Escape" && awOpen) closeArchWin(); });
 document.addEventListener("toggle", event => {
   if (event.target && event.target.id === "gutDetails")
     try { localStorage.setItem("inspectionPlanner_gutOpen", event.target.open ? "1" : "0"); } catch (e) {}
@@ -7297,7 +7541,7 @@ function statsSaveDue() { const n = new Date(); return n.getMonth() === 11 && n.
 function statsSavePrevDue() { const n = new Date(); return n.getMonth() === 0 && !statsSavedMap()[n.getFullYear() - 1]; }
 // 💾 v Statistiki: shrani statistiko kot CSV za Excel (ločilo ";"): povzetek + opravljene + potrebna razjasnitev + poročila za leto
 document.addEventListener("click", async event => {
-  const btn = event.target.closest("#statsSave, #statsSavePrev");
+  const btn = event.target.closest("#statsSave, #statsSavePrev, #awSave");
   if (!btn) return;
   const kind = await pickStatsExport();
   if (!kind) return;
