@@ -507,6 +507,19 @@
   .sug-bat.gold .sb-tip { background: #f9a825; }
   @keyframes sbShine { to { background-position: -200% 0; } }
   .sb-spark { position: fixed; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; z-index: 2000; }
+  /* 9.12.2026: 📌 Termini v Poročilih */
+  .gut-term { margin-top: 10px; border: 1px solid #b9d3ee; border-radius: 8px; padding: 6px 8px; background: #f5f9fd; }
+  .gut-term > summary { display: flex; justify-content: space-between; cursor: pointer; font-weight: 600; font-size: .82rem; color: #0f4c81; }
+  .tr-stat { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .74rem; margin: 6px 0; }
+  .tr-stat .ok { color: #2e7d32; font-weight: 600; } .tr-stat .miss { color: #b26a00; font-weight: 600; }
+  .tr-miss { margin: 4px 0 6px; border: 1px solid #f3c98b; border-radius: 6px; padding: 4px 6px; background: #fff8ec; font-size: .74rem; }
+  .tr-miss > summary { cursor: pointer; font-weight: 600; color: #8a5300; }
+  .tr-mh { display: flex; justify-content: space-between; width: 100% !important; background: transparent; border: 0; border-bottom: 1px solid #dbe6f1; padding: 4px 2px !important; min-height: 0 !important; font-size: .74rem; color: #12345a; font-weight: 600; }
+  .tr-row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto auto; gap: 6px; padding: 3px 2px; border-bottom: 1px solid #eef1f4; font-size: .72rem; line-height: 1.25; }
+  .tr-d { color: #5d6b7a; font-variant-numeric: tabular-nums; }
+  .tr-d small, .tr-a small { display: block; font-size: .64rem; color: #5d6b7a; }
+  .tr-a { overflow-wrap: anywhere; }
+  .tr-row.st-ok .tr-st { color: #2e7d32; } .tr-row.st-miss .tr-st { color: #b26a00; }
   /* 9.12.2026: 🗄 Arhiv */
   .arch-box { margin-top: 8px; border: 1px solid #c9d3de; border-radius: 8px; padding: 6px 8px; background: #fbfcfd; }
   .arch-box > summary { display: flex; justify-content: space-between; cursor: pointer; font-weight: 600; font-size: .82rem; }
@@ -514,7 +527,7 @@
   .arch-top { display: flex; gap: 5px; margin: 6px 0 5px; }
   .arch-top input { flex: 1; min-width: 0; font-size: .78rem; padding: 4px 7px; }
   .arch-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
-  .arch-chip { min-height: 0 !important; padding: 2px 8px !important; font-size: .7rem !important; border-radius: 12px; background: #fff; border: 1px solid #c9d3de; color: #1d2733; font-weight: 400; }
+  .arch-chip { width: auto !important; flex: 0 0 auto; min-height: 0 !important; padding: 2px 8px !important; font-size: .7rem !important; border-radius: 12px; background: #fff; border: 1px solid #c9d3de; color: #1d2733; font-weight: 400; }
   .arch-chip.on { background: #12345a; border-color: #12345a; color: #fff; }
   .arch-list { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
   .arch-mh { display: flex; justify-content: space-between; width: 100%; background: transparent; border: 0; border-bottom: 1px solid #e3e8ee; padding: 4px 2px !important; min-height: 0 !important; font-size: .74rem; color: #5d6b7a; font-weight: 600; }
@@ -1230,7 +1243,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 17:37 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 18:56 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -2912,6 +2925,56 @@ function buildMatches() {
     });
   });
   addCalendarTickets();
+  recordTermini();
+}
+// ===== 📌 Trajen dnevnik terminov (9.12.2026) =====
+// Ob vsakem uvozu koledarja / liste se službeni termini dodajo v dnevnik in se ne brišejo več
+// (Outlook pošilja samo določeno obdobje, lista pa termin izbriše, ko je naprava opravljena).
+// Vir: o = Outlook (datum, ura, naslov), x = Excel lista (opomba »Termin …«, Prüfmonat), m = ročni termin.
+const TLOG_KEY = "inspectionPlanner_terminLog";
+let tlogCache = null, tlogRaw = null, tlogTimer = 0;
+function terminLog() {
+  const raw = bigGet(TLOG_KEY) || "{}";
+  if (!tlogCache || raw !== tlogRaw) { try { tlogCache = JSON.parse(raw) || {}; } catch (e) { tlogCache = {}; } tlogRaw = raw; }
+  return tlogCache;
+}
+function calEventAddr(e) {
+  const loc = (e.location || "").trim().replace(/,\s*(?:österreich|austria)\s*$/i, ""), title = (e.title || "").trim();
+  const ta = calTitleAddr(title);
+  return {a: ta ? ta.address : /\b\d{4}\s+\S/.test(loc) ? loc : title, u: ta ? ta.unit : ""};
+}
+function recordTermini() {
+  clearTimeout(tlogTimer);
+  tlogTimer = setTimeout(async () => {
+    await bigReady;
+    const log = JSON.parse(JSON.stringify(terminLog())), today = localDateStr(new Date());
+    let changed = false;
+    const put = (k, v) => {
+      const old = log[k];
+      if (old && Object.keys(v).every(f => old[f] === v[f])) return;
+      log[k] = Object.assign({}, old || {}, v); changed = true;
+    };
+    calendar.forEach(e => {
+      if (!e.date || !(e.matched || isWorkEvent(e))) return;
+      const ad = calEventAddr(e);
+      const m = (EVENT_MATCH && [...EVENT_MATCH.entries()].find(([, l]) => l.includes(e))) || null;
+      const tk = m ? logInfo(m[0]) : null;
+      put(`o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`,
+        {s: "o", d: e.date, t: e.time || "", a: tk && !tk.fromCal ? tk.address : ad.a, u: tk && !tk.fromCal ? tk.unit || "" : ad.u, n: e.matched || 0});
+    });
+    TICKETS.forEach(x => {
+      if (x.fromCal) return;
+      const k = terminKind(x.note);
+      if (k) put(`x|${x.id}`, {s: "x", a: x.address, u: x.unit || "", c: x.customer || "", pm: Number(x.month) || 0, k: k.label,
+        f: (log[`x|${x.id}`] || {}).f || today, y: (log[`x|${x.id}`] || {}).y || today.slice(0, 4)});
+    });
+    Object.entries(manualTermini).forEach(([id, mt]) => {
+      if (!mt || !mt.date) return;
+      const x = logInfo(id);
+      put(`m|${id}|${mt.date}`, {s: "m", d: mt.date, t: mt.time || "", a: x ? x.address : "", u: x ? x.unit || "" : ""});
+    });
+    if (changed) { await bigSet(TLOG_KEY, JSON.stringify(log)); try { renderStats(); } catch (e) {} }
+  }, 400);
 }
 // Termin v koledarju, ki ga ni na listi (4.12.2026): postane kartica kot naprava z liste
 // (+ Dodaj, ✓ Opravljeno, ⛔ Potrebna razjasnitev, 🤝 Termin) – utripa, z opozorilom »manjka Stammblatt«.
@@ -4364,14 +4427,10 @@ function archItems(year) {
   const today = localDateStr(new Date()), out = doneEntries(`${year}-01-01`, `${year}-12-31`);
   // ⛔ rešeno: naprava je bila kasneje opravljena
   out.forEach(e => { if (e.kind === "f") { const d = out.find(x => x.kind === "d" && x.id === e.id && x.d >= e.d); if (d) e.solved = d.d; } });
-  Object.entries(manualTermini).forEach(([id, m]) => {
-    if (!m || !m.date || !m.date.startsWith(year) || m.date >= today) return;
-    const x = logInfo(id);
-    out.push({kind: "t", id, d: m.date, a: x ? x.address : id, u: x ? x.unit || "" : "", time: m.time || ""});
-  });
-  (typeof calendar !== "undefined" ? calendar : []).forEach(e => {
-    if (!e.date || !e.date.startsWith(year) || e.date >= today || !(e.matched || isWorkEvent(e))) return;
-    out.push({kind: "t", id: "", d: e.date, a: eventText(e), u: "", time: e.time || ""});
+  // 📌 pretekli termini iz trajnega dnevnika (Outlook + ročni; Excel nima datuma)
+  terminYearRows(year).forEach(e => {
+    if (e.s === "x" || !e.d || e.d >= today) return;
+    out.push({kind: "t", id: "", d: e.d, a: e.a || "–", u: e.u || "", time: e.t || "", st: e.st});
   });
   return out;
 }
@@ -4658,7 +4717,7 @@ function monthAlert() { try { for (let m = 1; m <= 12; m++) if (monthQuota(m).al
 function detailsOpen(id) { try { return localStorage.getItem("inspectionPlanner_open_" + id) === "1"; } catch (e) { return false; } }
 document.addEventListener("toggle", event => {
   const id = event.target && event.target.id;
-  if (["quotaStat", "gutDist", "gutRep", "archBox"].includes(id))
+  if (["quotaStat", "gutDist", "gutRep", "archBox", "gutTerm"].includes(id))
     try { localStorage.setItem("inspectionPlanner_open_" + id, event.target.open ? "1" : "0"); } catch (e) {}
 }, true);
 // Stolpci: Prva lista · Konec meseca · Opravljeno (naprave z liste po Prüfmonatu) ·
@@ -6170,7 +6229,7 @@ $("xlsFile").addEventListener("change", async () => {
 // localStorage na iPadu (Safari) dovoli le ~5 MB; več let poročil to preseže in shranjevanje tiho odpove.
 // IndexedDB je prav tako samo na tej napravi, a z bistveno več prostora. Ob prvem zagonu se podatki prenesejo,
 // iz localStorage pa se izbrišejo šele, ko so v IndexedDB varno zapisani.
-const BIG_KEYS = ["inspectionPlanner_gutachten", "inspectionPlanner_gutSeen6", "inspectionPlanner_devinfo"];
+const BIG_KEYS = ["inspectionPlanner_gutachten", "inspectionPlanner_gutSeen6", "inspectionPlanner_devinfo", "inspectionPlanner_terminLog"];
 try { ["inspectionPlanner_gutSeen5", "inspectionPlanner_gutSeen4", "inspectionPlanner_gutSeen3"].forEach(k => localStorage.removeItem(k)); } catch (e) {}   // stari seznami prebranih (prostor)
 const bigMem = {};
 let bigDb = null, bigFail = false;
@@ -6827,8 +6886,72 @@ function gutHTML(yearArg, exp) {
       <div class="gut-lbl">${esc(t.gutStops)}${hs.length ? ` · Ø ${fmtNum(Math.round(avg(hs, "hs") * 10) / 10)}` : ""}</div>
       ${gutBars(gutGroups(lifts, "hs", GUT_STOPS))}
       <div class="gut-sum"><span>${esc(t.gutStopsSum)}</span><b>${n0(sumHs)}</b></div>
+      ${terminRepHTML(year, exp)}
     </div></details>`;
 }
+// 📌 Termini v Poročilih (9.12.2026): iz trajnega dnevnika (Outlook + Excel lista + ročni), po mesecih z naslovi;
+// termin s poročilom (PDF na istem naslovu, ±1 dan) = ✓, brez poročila = ⚠, prihodnji = 🕒
+let tMonOpen = "";
+function terminWords() {
+  return {sl: {title: "Termini", o: "Outlook", x: "Excel lista", m: "ročni", ok: "s poročilom", miss: "brez poročila", fut: "prihodnji", open: "odprto",
+      none: "Še ni terminov v dnevniku – zbirajo se ob vsakem »📅 Osveži« in uvozu liste.", byMonth: "Po mesecih", pm: "Prüfmonat", missList: "Termini brez poročila"},
+    de: {title: "Termine", o: "Outlook", x: "Excel-Liste", m: "manuell", ok: "mit Bericht", miss: "ohne Bericht", fut: "künftig", open: "offen",
+      none: "Noch keine Termine im Protokoll – sie werden bei jedem »📅 Aktualisieren« und Listenimport gesammelt.", byMonth: "Nach Monaten", pm: "Prüfmonat", missList: "Termine ohne Bericht"},
+    en: {title: "Appointments", o: "Outlook", x: "Excel list", m: "manual", ok: "with report", miss: "without report", fut: "upcoming", open: "open",
+      none: "No appointments logged yet – they are collected on every »📅 Refresh« and list import.", byMonth: "By month", pm: "Inspection month", missList: "Appointments without report"},
+    hr: {title: "Termini", o: "Outlook", x: "Excel lista", m: "ručni", ok: "s izvještajem", miss: "bez izvještaja", fut: "budući", open: "otvoreno",
+      none: "Još nema termina u dnevniku – skupljaju se pri svakom »📅 Osvježi« i uvozu liste.", byMonth: "Po mjesecima", pm: "Mjesec pregleda", missList: "Termini bez izvještaja"}}[lang()];
+}
+function terminYearRows(year) {
+  const log = terminLog(), today = localDateStr(new Date());
+  const rep = new Map();
+  gutYearItems(year).forEach(x => { const k = devAddrKey(x.a); if (k) { if (!rep.has(k)) rep.set(k, []); rep.get(k).push(x.dr || x.d); } });
+  const near = (k, d) => (rep.get(k) || []).some(r => Math.abs((new Date(r + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5) <= 1);
+  const rows = [], seen = new Set();
+  Object.values(log).filter(e => e.s === "o" && (e.d || "").startsWith(year)).forEach(e => { seen.add(`${e.d}|${devAddrKey(e.a)}`); rows.push(e); });
+  Object.values(log).filter(e => e.s === "m" && (e.d || "").startsWith(year) && !seen.has(`${e.d}|${devAddrKey(e.a)}`)).forEach(e => rows.push(e));
+  Object.values(log).filter(e => e.s === "x" && e.y === year).forEach(e => rows.push(e));
+  return rows.map(e => {
+    const k = devAddrKey(e.a);
+    const st = e.s === "x" ? ((rep.get(k) || []).some(d => d >= (e.f || "")) ? "ok" : "open")
+      : e.d > today ? "fut" : near(k, e.d) ? "ok" : "miss";
+    const mon = e.s === "x" ? (e.pm ? `${year}-${String(e.pm).padStart(2, "0")}` : (e.f || "").slice(0, 7)) : e.d.slice(0, 7);
+    return Object.assign({}, e, {st, mon});
+  });
+}
+function terminRepHTML(year, exp) {
+  const T = terminWords(), rows = terminYearRows(year);
+  const ic = {ok: "✓", miss: "⚠", fut: "🕒", open: "⏳"}, src = {o: "📅", x: "📋", m: "✍"};
+  const cnt = f => rows.filter(f).length;
+  let open = exp; try { open = open || localStorage.getItem("inspectionPlanner_open_gutTerm") === "1"; } catch (e) {}
+  if (!rows.length) return exp ? "" : `<details class="gut-term" id="gutTerm" ${open ? "open" : ""}><summary><span>📌 ${esc(T.title)} ${year}</span><b>0</b></summary><p class="muted">${esc(T.none)}</p></details>`;
+  const fmtD = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "";
+  const row = e => `<div class="tr-row st-${e.st}"><span class="tr-d">${e.s === "x" ? esc(e.k || "📌") : esc(fmtD(e.d))}${e.t ? `<small>${esc(e.t)}</small>` : ""}</span>` +
+    `<span class="tr-a">${esc(e.a || "–")}${e.u ? " · " + esc(e.u) : ""}${e.c ? `<small>${esc(e.c)}</small>` : ""}</span><span class="tr-s" title="${esc(T[e.s])}">${src[e.s]}</span><span class="tr-st" title="${esc(T[e.st])}">${ic[e.st]}</span></div>`;
+  const sortR = (a, b) => (a.d || "~").localeCompare(b.d || "~") || String(a.t || "").localeCompare(String(b.t || "")) || String(a.a).localeCompare(String(b.a));
+  const months = [...new Set(rows.map(e => e.mon).filter(Boolean))].sort();
+  const monHTML = months.map(m => {
+    const list = rows.filter(e => e.mon === m).sort(sortR), on = exp || tMonOpen === m;
+    const nd = new Set(list.map(e => devAddrKey(e.a) || e.a)).size;
+    return `<div class="tr-m"><button type="button" class="tr-mh" data-tmon="${m}"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][Number(m.slice(5, 7)) - 1])}</span>` +
+      `<span>${list.length} · ${nd} ${esc(words().statsAddr)}${list.some(e => e.st === "miss") ? ` · ⚠ ${list.filter(e => e.st === "miss").length}` : ""}</span></button>` +
+      (on ? list.map(row).join("") : "") + `</div>`;
+  }).join("");
+  const miss = rows.filter(e => e.st === "miss").sort(sortR);
+  return `<details class="gut-term" ${exp ? "open" : `id="gutTerm" ${open ? "open" : ""}`}><summary><span>📌 ${esc(T.title)} ${year}</span><b>${rows.length}</b></summary>
+    <div class="gut-tiles gut-tiles3"><div><small>📅 ${esc(T.o)}</small><b>${cnt(e => e.s === "o")}</b></div><div><small>📋 ${esc(T.x)}</small><b>${cnt(e => e.s === "x")}</b></div><div><small>✍ ${esc(T.m)}</small><b>${cnt(e => e.s === "m")}</b></div></div>
+    <div class="tr-stat"><span class="ok">✓ ${cnt(e => e.st === "ok")} ${esc(T.ok)}</span><span class="miss">⚠ ${miss.length} ${esc(T.miss)}</span>` +
+    `${cnt(e => e.st === "fut") ? `<span>🕒 ${cnt(e => e.st === "fut")} ${esc(T.fut)}</span>` : ""}${cnt(e => e.st === "open") ? `<span>⏳ ${cnt(e => e.st === "open")} ${esc(T.open)}</span>` : ""}</div>
+    ${miss.length && !exp ? `<details class="tr-miss"><summary>⚠ ${esc(T.missList)} (${miss.length})</summary>${miss.map(row).join("")}</details>` : ""}
+    <div class="gut-lbl">${esc(T.byMonth)}</div>${monHTML}</details>`;
+}
+document.addEventListener("click", event => {
+  const b = event.target.closest("[data-tmon]");
+  if (!b) return;
+  event.preventDefault();
+  tMonOpen = tMonOpen === b.dataset.tmon ? "" : b.dataset.tmon;
+  renderStats();
+});
 document.addEventListener("toggle", event => {
   if (event.target && event.target.id === "gutDetails")
     try { localStorage.setItem("inspectionPlanner_gutOpen", event.target.open ? "1" : "0"); } catch (e) {}
@@ -7101,7 +7224,13 @@ async function saveStatsXlsx(year, gall, done, fmt) {
   add(L[3], [["Datum", "Betriebsort", "Anlagennummer", t.gutByKind, t.gutByType, "Anlagentype", "Baujahr", "Haltestellen"]].concat(
     gall.map(x => [fmt(x.d), x.a || "", (x.ans && x.ans.length ? x.ans.join(", ") : x.an) || "", (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "",
       x.k === "z" ? "" : (GUT_TYPES.find(g => g[0] === gutType(x)) || [])[1] || "", x.typ || "", x.bj || "", x.hs || ""])), [11, 42, 16, 18, 16, 16, 9, 11], true);
-  add(L[4], grp, [20, 30, 10], true);  const buf = XLSX.write(wb, {bookType: "xlsx", type: "array"});
+  add(L[4], grp, [20, 30, 10], true);
+  // 📌 Termini (trajen dnevnik): datum, ura, naslov, enota, vir, stanje, mesec
+  { const T = terminWords(), tr = terminYearRows(String(year));
+    if (tr.length) add("📌 " + T.title, [["Datum", "Uhrzeit", "Adresse", "Einheit", "Quelle", "Status", T.pm + " / Monat"]].concat(
+      tr.sort((a, b) => (a.d || a.mon || "").localeCompare(b.d || b.mon || "")).map(e => [e.d ? fmt(e.d) : (e.k || ""), e.t || "", e.a || "", e.u || "", T[e.s], T[e.st], e.mon || ""])),
+      [11, 8, 42, 14, 12, 14, 12], true); }
+  const buf = XLSX.write(wb, {bookType: "xlsx", type: "array"});
   return saveFileAsk(`${fnWord("stats")}_${year}_${localDateStr(new Date())}.xlsx`,
     new Blob([buf], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), "💾 " + t.statsSaved);
 }
