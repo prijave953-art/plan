@@ -519,7 +519,16 @@
   .tr-d { color: #5d6b7a; font-variant-numeric: tabular-nums; }
   .tr-d small, .tr-a small { display: block; font-size: .64rem; color: #5d6b7a; }
   .tr-a { overflow-wrap: anywhere; }
-  .tr-row.st-ok .tr-st { color: #2e7d32; } .tr-row.st-miss .tr-st { color: #b26a00; }
+  .tr-it.st-ok .tr-st { color: #2e7d32; } .tr-it.st-miss .tr-st { color: #b26a00; }
+  .tr-it > summary { cursor: pointer; list-style: none; }
+  .tr-it > summary::-webkit-details-marker { display: none; }
+  .tr-it[open] > summary { background: #e8f1fb; }
+  .tr-info { margin: 2px 0 6px 3.4em; padding: 5px 7px; border-left: 3px solid #1565c0; background: #fff; font-size: .7rem; }
+  .tr-info > div:not(.tr-reps) { display: flex; gap: 6px; padding: 1px 0; }
+  .tr-info > div > span { color: #5d6b7a; min-width: 8.5em; flex: none; }
+  .tr-info b { font-weight: 500; overflow-wrap: anywhere; }
+  .tr-reps { margin-top: 4px; } .tr-reps > span { color: #5d6b7a; }
+  .tr-reps ul { margin: 2px 0 0; padding-left: 14px; } .tr-reps li.near { font-weight: 600; color: #0f4c81; }
   /* 9.12.2026: 🗄 Arhiv */
   .arch-box { margin-top: 8px; border: 1px solid #c9d3de; border-radius: 8px; padding: 6px 8px; background: #fbfcfd; }
   .arch-box > summary { display: flex; justify-content: space-between; cursor: pointer; font-weight: 600; font-size: .82rem; }
@@ -1243,7 +1252,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 18:56 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 19:15 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -2960,12 +2969,13 @@ function recordTermini() {
       const m = (EVENT_MATCH && [...EVENT_MATCH.entries()].find(([, l]) => l.includes(e))) || null;
       const tk = m ? logInfo(m[0]) : null;
       put(`o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`,
-        {s: "o", d: e.date, t: e.time || "", a: tk && !tk.fromCal ? tk.address : ad.a, u: tk && !tk.fromCal ? tk.unit || "" : ad.u, n: e.matched || 0});
+        {s: "o", d: e.date, t: e.time || "", a: tk && !tk.fromCal ? tk.address : ad.a, u: tk && !tk.fromCal ? tk.unit || "" : ad.u, n: e.matched || 0,
+          ti: String(e.title || "").slice(0, 160), lo: String(e.location || "").slice(0, 160), ty: tk ? tk.type || "" : ""});
     });
     TICKETS.forEach(x => {
       if (x.fromCal) return;
       const k = terminKind(x.note);
-      if (k) put(`x|${x.id}`, {s: "x", a: x.address, u: x.unit || "", c: x.customer || "", pm: Number(x.month) || 0, k: k.label,
+      if (k) put(`x|${x.id}`, {s: "x", a: x.address, u: x.unit || "", c: x.customer || "", pm: Number(x.month) || 0, k: k.label, no: String(x.note || "").slice(0, 160), ty: x.type || "", fa: x.factory || "",
         f: (log[`x|${x.id}`] || {}).f || today, y: (log[`x|${x.id}`] || {}).y || today.slice(0, 4)});
     });
     Object.entries(manualTermini).forEach(([id, mt]) => {
@@ -6893,13 +6903,13 @@ function gutHTML(yearArg, exp) {
 // termin s poročilom (PDF na istem naslovu, ±1 dan) = ✓, brez poročila = ⚠, prihodnji = 🕒
 let tMonOpen = "";
 function terminWords() {
-  return {sl: {title: "Termini", o: "Outlook", x: "Excel lista", m: "ročni", ok: "s poročilom", miss: "brez poročila", fut: "prihodnji", open: "odprto",
+  return {sl: {title: "Termini", o: "Outlook", x: "Excel lista", m: "ročni", ok: "s poročilom", miss: "brez poročila", fut: "prihodnji", open: "odprto", two: "vrata na 2 leti (poročilo lani)",
       none: "Še ni terminov v dnevniku – zbirajo se ob vsakem »📅 Osveži« in uvozu liste.", byMonth: "Po mesecih", pm: "Prüfmonat", missList: "Termini brez poročila"},
-    de: {title: "Termine", o: "Outlook", x: "Excel-Liste", m: "manuell", ok: "mit Bericht", miss: "ohne Bericht", fut: "künftig", open: "offen",
+    de: {title: "Termine", o: "Outlook", x: "Excel-Liste", m: "manuell", ok: "mit Bericht", miss: "ohne Bericht", fut: "künftig", open: "offen", two: "Tor alle 2 Jahre (Bericht Vorjahr)",
       none: "Noch keine Termine im Protokoll – sie werden bei jedem »📅 Aktualisieren« und Listenimport gesammelt.", byMonth: "Nach Monaten", pm: "Prüfmonat", missList: "Termine ohne Bericht"},
-    en: {title: "Appointments", o: "Outlook", x: "Excel list", m: "manual", ok: "with report", miss: "without report", fut: "upcoming", open: "open",
+    en: {title: "Appointments", o: "Outlook", x: "Excel list", m: "manual", ok: "with report", miss: "without report", fut: "upcoming", open: "open", two: "door every 2 years (report last year)",
       none: "No appointments logged yet – they are collected on every »📅 Refresh« and list import.", byMonth: "By month", pm: "Inspection month", missList: "Appointments without report"},
-    hr: {title: "Termini", o: "Outlook", x: "Excel lista", m: "ručni", ok: "s izvještajem", miss: "bez izvještaja", fut: "budući", open: "otvoreno",
+    hr: {title: "Termini", o: "Outlook", x: "Excel lista", m: "ručni", ok: "s izvještajem", miss: "bez izvještaja", fut: "budući", open: "otvoreno", two: "vrata svake 2 godine (izvještaj lani)",
       none: "Još nema termina u dnevniku – skupljaju se pri svakom »📅 Osvježi« i uvozu liste.", byMonth: "Po mjesecima", pm: "Mjesec pregleda", missList: "Termini bez izvještaja"}}[lang()];
 }
 function terminYearRows(year) {
@@ -6911,23 +6921,49 @@ function terminYearRows(year) {
   Object.values(log).filter(e => e.s === "o" && (e.d || "").startsWith(year)).forEach(e => { seen.add(`${e.d}|${devAddrKey(e.a)}`); rows.push(e); });
   Object.values(log).filter(e => e.s === "m" && (e.d || "").startsWith(year) && !seen.has(`${e.d}|${devAddrKey(e.a)}`)).forEach(e => rows.push(e));
   Object.values(log).filter(e => e.s === "x" && e.y === year).forEach(e => rows.push(e));
+  // za »ℹ info«: vsa poročila na naslovu (vsa leta) – npr. vrata na 2 leti imajo poročilo lani
+  const gRaw = bigGet(GUT_KEY) || "";
+  if (!terminYearRows.c || terminYearRows.c.raw !== gRaw) {
+    const m = new Map();
+    gutUnique(Object.values(gutState().items)).uniq.forEach(x => { const k = devAddrKey(x.a); if (k) { if (!m.has(k)) m.set(k, []); m.get(k).push(x); } });
+    terminYearRows.c = {raw: gRaw, m};
+  }
+  const allRep = terminYearRows.c.m;
   return rows.map(e => {
     const k = devAddrKey(e.a);
-    const st = e.s === "x" ? ((rep.get(k) || []).some(d => d >= (e.f || "")) ? "ok" : "open")
+    const reps = (allRep.get(k) || []).slice().sort((a, b) => (b.dr || b.d || "").localeCompare(a.dr || a.d || ""));
+    e = Object.assign({}, e, {reps});
+    let st = e.s === "x" ? ((rep.get(k) || []).some(d => d >= (e.f || "")) ? "ok" : "open")
       : e.d > today ? "fut" : near(k, e.d) ? "ok" : "miss";
+    // 9.12.2026: vrata na 2 leti – letos brez poročila, lani pa je bilo poročilo na tem naslovu → »🚪 2-letni« (ne ⚠)
+    const isDoor = e.ty === "door" || /\btor(e)?\b|garagentor|\btür\b|schiebetor|rolltor/i.test(`${e.u || ""} ${e.ti || ""} ${e.a || ""}`);
+    if ((st === "miss" || st === "open") && isDoor && !(rep.get(k) || []).length &&
+      reps.some(x => (x.dr || x.d || "").startsWith(String(Number(year) - 1)))) st = "two";
     const mon = e.s === "x" ? (e.pm ? `${year}-${String(e.pm).padStart(2, "0")}` : (e.f || "").slice(0, 7)) : e.d.slice(0, 7);
     return Object.assign({}, e, {st, mon});
   });
 }
 function terminRepHTML(year, exp) {
   const T = terminWords(), rows = terminYearRows(year);
-  const ic = {ok: "✓", miss: "⚠", fut: "🕒", open: "⏳"}, src = {o: "📅", x: "📋", m: "✍"};
+  const ic = {ok: "✓", miss: "⚠", fut: "🕒", open: "⏳", two: "🚪"}, src = {o: "📅", x: "📋", m: "✍"};
   const cnt = f => rows.filter(f).length;
   let open = exp; try { open = open || localStorage.getItem("inspectionPlanner_open_gutTerm") === "1"; } catch (e) {}
   if (!rows.length) return exp ? "" : `<details class="gut-term" id="gutTerm" ${open ? "open" : ""}><summary><span>📌 ${esc(T.title)} ${year}</span><b>0</b></summary><p class="muted">${esc(T.none)}</p></details>`;
   const fmtD = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "";
-  const row = e => `<div class="tr-row st-${e.st}"><span class="tr-d">${e.s === "x" ? esc(e.k || "📌") : esc(fmtD(e.d))}${e.t ? `<small>${esc(e.t)}</small>` : ""}</span>` +
-    `<span class="tr-a">${esc(e.a || "–")}${e.u ? " · " + esc(e.u) : ""}${e.c ? `<small>${esc(e.c)}</small>` : ""}</span><span class="tr-s" title="${esc(T[e.s])}">${src[e.s]}</span><span class="tr-st" title="${esc(T[e.st])}">${ic[e.st]}</span></div>`;
+  const I = {sl: ["Vir", "Termin", "Lokacija", "Naprav na listi", "Opomba v listi", "Tov. št.", "Poročila na tem naslovu", "Na tem naslovu ni nobenega poročila (vsa uvožena leta).", "najbližje", "Opažen v listi"],
+    de: ["Quelle", "Termin", "Ort", "Geräte auf der Liste", "Notiz in der Liste", "Fabr.-Nr.", "Berichte an dieser Adresse", "An dieser Adresse kein Bericht (alle importierten Jahre).", "nächster", "In Liste seit"],
+    en: ["Source", "Appointment", "Location", "Devices on list", "Note in list", "Serial no.", "Reports at this address", "No report at this address (all imported years).", "nearest", "Seen in list"],
+    hr: ["Izvor", "Termin", "Lokacija", "Uređaja na listi", "Napomena u listi", "Tvor. br.", "Izvještaji na ovoj adresi", "Na ovoj adresi nema izvještaja (sve uvezene godine).", "najbliži", "Viđen u listi"]}[lang()];
+  const fmtY = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : "";
+  const kindL = x => (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "";
+  const info = e => {
+    const li = (a, b) => b ? `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>` : "";
+    const near = e.d && e.reps.length ? e.reps.reduce((p, x) => Math.abs(new Date((x.dr || x.d) + "T12:00:00") - new Date(e.d + "T12:00:00")) < Math.abs(new Date((p.dr || p.d) + "T12:00:00") - new Date(e.d + "T12:00:00")) ? x : p) : null;
+    return `<div class="tr-info">${li(I[0], T[e.s])}${li(I[1], e.ti)}${li(I[2], e.lo)}${e.s === "o" ? li(I[3], String(e.n || 0)) : ""}${li(I[4], e.no)}${li(I[5], e.fa)}${e.s === "x" ? li(I[9], fmtY(e.f)) : ""}` +
+      `<div class="tr-reps"><span>📄 ${esc(I[6])}</span>${e.reps.length ? `<ul>${e.reps.slice(0, 6).map(x => `<li class="${x === near ? "near" : ""}">${esc(fmtY(x.dr || x.d))} · ${esc(kindL(x))}${x.an ? " · " + esc(x.an) : ""}${x === near ? ` <small>(${esc(I[8])})</small>` : ""}</li>`).join("")}</ul>` : `<p class="muted">${esc(I[7])}</p>`}</div></div>`;
+  };
+  const row = e => `<details class="tr-it st-${e.st}"><summary class="tr-row"><span class="tr-d">${e.s === "x" ? esc(e.k || "📌") : esc(fmtD(e.d))}${e.t ? `<small>${esc(e.t)}</small>` : ""}</span>` +
+    `<span class="tr-a">${esc(e.a || "–")}${e.u ? " · " + esc(e.u) : ""}${e.c ? `<small>${esc(e.c)}</small>` : ""}</span><span class="tr-s" title="${esc(T[e.s])}">${src[e.s]}</span><span class="tr-st" title="${esc(T[e.st])}">${ic[e.st]}</span></summary>${info(e)}</details>`;
   const sortR = (a, b) => (a.d || "~").localeCompare(b.d || "~") || String(a.t || "").localeCompare(String(b.t || "")) || String(a.a).localeCompare(String(b.a));
   const months = [...new Set(rows.map(e => e.mon).filter(Boolean))].sort();
   const monHTML = months.map(m => {
@@ -6941,7 +6977,7 @@ function terminRepHTML(year, exp) {
   return `<details class="gut-term" ${exp ? "open" : `id="gutTerm" ${open ? "open" : ""}`}><summary><span>📌 ${esc(T.title)} ${year}</span><b>${rows.length}</b></summary>
     <div class="gut-tiles gut-tiles3"><div><small>📅 ${esc(T.o)}</small><b>${cnt(e => e.s === "o")}</b></div><div><small>📋 ${esc(T.x)}</small><b>${cnt(e => e.s === "x")}</b></div><div><small>✍ ${esc(T.m)}</small><b>${cnt(e => e.s === "m")}</b></div></div>
     <div class="tr-stat"><span class="ok">✓ ${cnt(e => e.st === "ok")} ${esc(T.ok)}</span><span class="miss">⚠ ${miss.length} ${esc(T.miss)}</span>` +
-    `${cnt(e => e.st === "fut") ? `<span>🕒 ${cnt(e => e.st === "fut")} ${esc(T.fut)}</span>` : ""}${cnt(e => e.st === "open") ? `<span>⏳ ${cnt(e => e.st === "open")} ${esc(T.open)}</span>` : ""}</div>
+    `${cnt(e => e.st === "fut") ? `<span>🕒 ${cnt(e => e.st === "fut")} ${esc(T.fut)}</span>` : ""}${cnt(e => e.st === "open") ? `<span>⏳ ${cnt(e => e.st === "open")} ${esc(T.open)}</span>` : ""}${cnt(e => e.st === "two") ? `<span>🚪 ${cnt(e => e.st === "two")} ${esc(T.two)}</span>` : ""}</div>
     ${miss.length && !exp ? `<details class="tr-miss"><summary>⚠ ${esc(T.missList)} (${miss.length})</summary>${miss.map(row).join("")}</details>` : ""}
     <div class="gut-lbl">${esc(T.byMonth)}</div>${monHTML}</details>`;
 }
