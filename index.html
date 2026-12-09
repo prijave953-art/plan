@@ -1252,7 +1252,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 19:15 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 19:32 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -2970,7 +2970,8 @@ function recordTermini() {
       const tk = m ? logInfo(m[0]) : null;
       put(`o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`,
         {s: "o", d: e.date, t: e.time || "", a: tk && !tk.fromCal ? tk.address : ad.a, u: tk && !tk.fromCal ? tk.unit || "" : ad.u, n: e.matched || 0,
-          ti: String(e.title || "").slice(0, 160), lo: String(e.location || "").slice(0, 160), ty: tk ? tk.type || "" : ""});
+          ti: String(e.title || "").slice(0, 160), lo: String(e.location || "").slice(0, 160), ty: tk ? tk.type || "" : "",
+          pm: tk && !tk.fromCal ? Number(tk.month) || 0 : (log[`o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`] || {}).pm || 0});
     });
     TICKETS.forEach(x => {
       if (x.fromCal) return;
@@ -2981,7 +2982,8 @@ function recordTermini() {
     Object.entries(manualTermini).forEach(([id, mt]) => {
       if (!mt || !mt.date) return;
       const x = logInfo(id);
-      put(`m|${id}|${mt.date}`, {s: "m", d: mt.date, t: mt.time || "", a: x ? x.address : "", u: x ? x.unit || "" : ""});
+      put(`m|${id}|${mt.date}`, {s: "m", d: mt.date, t: mt.time || "", a: x ? x.address : "", u: x ? x.unit || "" : "",
+        pm: x && !x.fromCal ? Number(x.month) || 0 : (log[`m|${id}|${mt.date}`] || {}).pm || 0});
     });
     if (changed) { await bigSet(TLOG_KEY, JSON.stringify(log)); try { renderStats(); } catch (e) {} }
   }, 400);
@@ -6903,29 +6905,34 @@ function gutHTML(yearArg, exp) {
 // termin s poročilom (PDF na istem naslovu, ±1 dan) = ✓, brez poročila = ⚠, prihodnji = 🕒
 let tMonOpen = "";
 function terminWords() {
-  return {sl: {title: "Termini", o: "Outlook", x: "Excel lista", m: "ročni", ok: "s poročilom", miss: "brez poročila", fut: "prihodnji", open: "odprto", two: "vrata na 2 leti (poročilo lani)",
+  return {sl: {title: "Termini", o: "Outlook – dejanski", x: "Excel – dodeljeno v mesecu", m: "ročni", list: "v listi", ok: "s poročilom", miss: "brez poročila", fut: "prihodnji", open: "odprto", two: "vrata na 2 leti (poročilo lani)",
       none: "Še ni terminov v dnevniku – zbirajo se ob vsakem »📅 Osveži« in uvozu liste.", byMonth: "Po mesecih", pm: "Prüfmonat", missList: "Termini brez poročila"},
-    de: {title: "Termine", o: "Outlook", x: "Excel-Liste", m: "manuell", ok: "mit Bericht", miss: "ohne Bericht", fut: "künftig", open: "offen", two: "Tor alle 2 Jahre (Bericht Vorjahr)",
+    de: {title: "Termine", o: "Outlook – tatsächlich", x: "Excel – im Monat zugeteilt", m: "manuell", list: "in Liste", ok: "mit Bericht", miss: "ohne Bericht", fut: "künftig", open: "offen", two: "Tor alle 2 Jahre (Bericht Vorjahr)",
       none: "Noch keine Termine im Protokoll – sie werden bei jedem »📅 Aktualisieren« und Listenimport gesammelt.", byMonth: "Nach Monaten", pm: "Prüfmonat", missList: "Termine ohne Bericht"},
-    en: {title: "Appointments", o: "Outlook", x: "Excel list", m: "manual", ok: "with report", miss: "without report", fut: "upcoming", open: "open", two: "door every 2 years (report last year)",
+    en: {title: "Appointments", o: "Outlook – actual", x: "Excel – assigned per month", m: "manual", list: "in list", ok: "with report", miss: "without report", fut: "upcoming", open: "open", two: "door every 2 years (report last year)",
       none: "No appointments logged yet – they are collected on every »📅 Refresh« and list import.", byMonth: "By month", pm: "Inspection month", missList: "Appointments without report"},
-    hr: {title: "Termini", o: "Outlook", x: "Excel lista", m: "ručni", ok: "s izvještajem", miss: "bez izvještaja", fut: "budući", open: "otvoreno", two: "vrata svake 2 godine (izvještaj lani)",
+    hr: {title: "Termini", o: "Outlook – stvarni", x: "Excel – dodijeljeno u mjesecu", m: "ručni", list: "u listi", ok: "s izvještajem", miss: "bez izvještaja", fut: "budući", open: "otvoreno", two: "vrata svake 2 godine (izvještaj lani)",
       none: "Još nema termina u dnevniku – skupljaju se pri svakom »📅 Osvježi« i uvozu liste.", byMonth: "Po mjesecima", pm: "Mjesec pregleda", missList: "Termini bez izvještaja"}}[lang()];
 }
 function terminYearRows(year) {
   const log = terminLog(), today = localDateStr(new Date());
   const rep = new Map();
-  gutYearItems(year).forEach(x => { const k = devAddrKey(x.a); if (k) { if (!rep.has(k)) rep.set(k, []); rep.get(k).push(x.dr || x.d); } });
-  const near = (k, d) => (rep.get(k) || []).some(r => Math.abs((new Date(r + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5) <= 1);
+  gutYearItems(year).forEach(x => gutAddrKeys(x.a).forEach(k => { if (!rep.has(k)) rep.set(k, []); rep.get(k).push(x.dr || x.d); }));
+  // vsa leta (termin januarja za decembrsko napravo ima poročilo v naslednjem letu)
+  // ±7 dni: poročilo je lahko datirano dan-dva pred/po terminu (termin prestavljen, poročilo kasneje)
+  const near = (k, d) => (allRep.get(k) || []).some(x => Math.abs((new Date((x.dr || x.d) + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5) <= 7);
+  // 9.12.2026: termin spada v mesec iz Excel liste (Prüfmonat), ne v mesec datuma termina
+  // (termin za januar je lahko šele marca). Leto: najbližje datumu termina (Prüfmonat 12, termin januarja → lani).
   const rows = [], seen = new Set();
-  Object.values(log).filter(e => e.s === "o" && (e.d || "").startsWith(year)).forEach(e => { seen.add(`${e.d}|${devAddrKey(e.a)}`); rows.push(e); });
-  Object.values(log).filter(e => e.s === "m" && (e.d || "").startsWith(year) && !seen.has(`${e.d}|${devAddrKey(e.a)}`)).forEach(e => rows.push(e));
+  const inY = e => (e.d || "").slice(0, 4) >= String(Number(year) - 1) && (e.d || "").slice(0, 4) <= String(Number(year) + 1) && terminMon(e).startsWith(year);
+  Object.values(log).filter(e => e.s === "o" && inY(e)).forEach(e => { seen.add(`${e.d}|${devAddrKey(e.a)}`); rows.push(e); });
+  Object.values(log).filter(e => e.s === "m" && inY(e) && !seen.has(`${e.d}|${devAddrKey(e.a)}`)).forEach(e => rows.push(e));
   Object.values(log).filter(e => e.s === "x" && e.y === year).forEach(e => rows.push(e));
   // za »ℹ info«: vsa poročila na naslovu (vsa leta) – npr. vrata na 2 leti imajo poročilo lani
   const gRaw = bigGet(GUT_KEY) || "";
   if (!terminYearRows.c || terminYearRows.c.raw !== gRaw) {
     const m = new Map();
-    gutUnique(Object.values(gutState().items)).uniq.forEach(x => { const k = devAddrKey(x.a); if (k) { if (!m.has(k)) m.set(k, []); m.get(k).push(x); } });
+    gutUnique(Object.values(gutState().items)).uniq.forEach(x => gutAddrKeys(x.a).forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(x); }));
     terminYearRows.c = {raw: gRaw, m};
   }
   const allRep = terminYearRows.c.m;
@@ -6933,19 +6940,32 @@ function terminYearRows(year) {
     const k = devAddrKey(e.a);
     const reps = (allRep.get(k) || []).slice().sort((a, b) => (b.dr || b.d || "").localeCompare(a.dr || a.d || ""));
     e = Object.assign({}, e, {reps});
-    let st = e.s === "x" ? ((rep.get(k) || []).some(d => d >= (e.f || "")) ? "ok" : "open")
-      : e.d > today ? "fut" : near(k, e.d) ? "ok" : "miss";
+    // Outlook (in ročni) = dejanski termini → ✓/⚠; Excel lista = koliko terminov je dodeljenih v mesecu (samo štetje)
+    let st = e.s === "x" ? "list" : e.d > today ? "fut" : near(k, e.d) ? "ok" : "miss";
     // 9.12.2026: vrata na 2 leti – letos brez poročila, lani pa je bilo poročilo na tem naslovu → »🚪 2-letni« (ne ⚠)
     const isDoor = e.ty === "door" || /\btor(e)?\b|garagentor|\btür\b|schiebetor|rolltor/i.test(`${e.u || ""} ${e.ti || ""} ${e.a || ""}`);
     if ((st === "miss" || st === "open") && isDoor && !(rep.get(k) || []).length &&
       reps.some(x => (x.dr || x.d || "").startsWith(String(Number(year) - 1)))) st = "two";
-    const mon = e.s === "x" ? (e.pm ? `${year}-${String(e.pm).padStart(2, "0")}` : (e.f || "").slice(0, 7)) : e.d.slice(0, 7);
+    const mon = e.s === "x" ? (e.pm ? `${year}-${String(e.pm).padStart(2, "0")}` : (e.f || "").slice(0, 7)) : terminMon(e);
     return Object.assign({}, e, {st, mon});
   });
 }
+// Poročilo ima lahko več naslovov (AW Zeugnis: »7163 Andau, Weingartengasse 6/7163 Andau, Halbturner Straße 1a«) → ključ za vsakega
+function gutAddrKeys(a) {
+  const parts = String(a || "").split(/\s*\/\s*(?=\d{4}\s)/);
+  return [...new Set(parts.map(p => devAddrKey(p)).filter(Boolean))];
+}
+function terminMon(e) {
+  if (!e.d) return "";
+  if (!e.pm) return e.d.slice(0, 7);
+  let y = Number(e.d.slice(0, 4));
+  const dm = Number(e.d.slice(5, 7));
+  if (e.pm - dm > 6) y--; else if (dm - e.pm > 6) y++;
+  return `${y}-${String(e.pm).padStart(2, "0")}`;
+}
 function terminRepHTML(year, exp) {
   const T = terminWords(), rows = terminYearRows(year);
-  const ic = {ok: "✓", miss: "⚠", fut: "🕒", open: "⏳", two: "🚪"}, src = {o: "📅", x: "📋", m: "✍"};
+  const ic = {ok: "✓", miss: "⚠", fut: "🕒", open: "⏳", two: "🚪", list: "📋"}, src = {o: "📅", x: "📋", m: "✍"};
   const cnt = f => rows.filter(f).length;
   let open = exp; try { open = open || localStorage.getItem("inspectionPlanner_open_gutTerm") === "1"; } catch (e) {}
   if (!rows.length) return exp ? "" : `<details class="gut-term" id="gutTerm" ${open ? "open" : ""}><summary><span>📌 ${esc(T.title)} ${year}</span><b>0</b></summary><p class="muted">${esc(T.none)}</p></details>`;
@@ -6970,11 +6990,11 @@ function terminRepHTML(year, exp) {
     const list = rows.filter(e => e.mon === m).sort(sortR), on = exp || tMonOpen === m;
     const nd = new Set(list.map(e => devAddrKey(e.a) || e.a)).size;
     return `<div class="tr-m"><button type="button" class="tr-mh" data-tmon="${m}"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][Number(m.slice(5, 7)) - 1])}</span>` +
-      `<span>${list.length} · ${nd} ${esc(words().statsAddr)}${list.some(e => e.st === "miss") ? ` · ⚠ ${list.filter(e => e.st === "miss").length}` : ""}</span></button>` +
+      `<span>📅 ${list.filter(e => e.s !== "x").length}${list.some(e => e.s === "x") ? ` · 📋 ${list.filter(e => e.s === "x").length}` : ""} · ${nd} ${esc(words().statsAddr)}${list.some(e => e.st === "miss") ? ` · ⚠ ${list.filter(e => e.st === "miss").length}` : ""}</span></button>` +
       (on ? list.map(row).join("") : "") + `</div>`;
   }).join("");
   const miss = rows.filter(e => e.st === "miss").sort(sortR);
-  return `<details class="gut-term" ${exp ? "open" : `id="gutTerm" ${open ? "open" : ""}`}><summary><span>📌 ${esc(T.title)} ${year}</span><b>${rows.length}</b></summary>
+  return `<details class="gut-term" ${exp ? "open" : `id="gutTerm" ${open ? "open" : ""}`}><summary><span>📌 ${esc(T.title)} ${year}</span><b>${cnt(e => e.s !== "x")}</b></summary>
     <div class="gut-tiles gut-tiles3"><div><small>📅 ${esc(T.o)}</small><b>${cnt(e => e.s === "o")}</b></div><div><small>📋 ${esc(T.x)}</small><b>${cnt(e => e.s === "x")}</b></div><div><small>✍ ${esc(T.m)}</small><b>${cnt(e => e.s === "m")}</b></div></div>
     <div class="tr-stat"><span class="ok">✓ ${cnt(e => e.st === "ok")} ${esc(T.ok)}</span><span class="miss">⚠ ${miss.length} ${esc(T.miss)}</span>` +
     `${cnt(e => e.st === "fut") ? `<span>🕒 ${cnt(e => e.st === "fut")} ${esc(T.fut)}</span>` : ""}${cnt(e => e.st === "open") ? `<span>⏳ ${cnt(e => e.st === "open")} ${esc(T.open)}</span>` : ""}${cnt(e => e.st === "two") ? `<span>🚪 ${cnt(e => e.st === "two")} ${esc(T.two)}</span>` : ""}</div>
