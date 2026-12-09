@@ -742,7 +742,12 @@
   /* 💾 varnostna kopija – opomnik (4.12.) */
   .ext-bak { background: #e8ecf1; color: #12345a; font-size: .9rem; }
   #backupBtn.bk-due { border-color: #b26a00; background: #fff4e0; animation: custPulse 1.6s ease-in-out infinite; }
-  #importMenu.bk-due > summary::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #e07b00; vertical-align: middle; }
+  /* 9.12.2026: namesto oranžne pike besedilo »💾 9 dni« / »💾 ni kopije«, ki rahlo utripa */
+  /* 9.12.2026: utripajoča oranžna pika desno, s temnejšo obrobo okoli pike (gumb ostane običajen) */
+  /* prazen obroč, ki se ob utripu zapolni */
+  #importMenu.bk-due > summary::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 2px 0 auto; border-radius: 50%; background: transparent; border: 2.5px solid #b85c00; vertical-align: middle; flex: none; animation: bkDot 1.4s ease-in-out infinite; }
+  @keyframes bkDot { 0%, 100% { background: transparent; } 50% { background: #f39a2e; } }
+  @media (prefers-reduced-motion: reduce) { #importMenu.bk-due > summary::after { animation: none; } }
   /* 📋 petkov seznam */
   .week-card { margin: 10px 0; padding: 10px 12px; border: 1px solid #c9d6e6; border-left: 4px solid #12345a; border-radius: 10px; background: #f5f9ff; }
   .wk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -1153,7 +1158,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 14:46 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 15:07 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -5626,6 +5631,9 @@ function renderWeekCard() {
   $("backupBtn").classList.toggle("bk-due", due);
   $("backupBtn").title = due ? B.due : "";
   $("importMenu").classList.toggle("bk-due", due);
+  { const a = bkAt(), n = a ? Math.round((new Date(localDateStr(now) + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5) : 0;
+    const W = {sl: ["ni kopije", "dni"], de: ["keine Sicherung", "Tage"], en: ["no backup", "days"], hr: ["nema kopije", "dana"]}[lang()];
+    $("importSummary").dataset.bk = "💾 " + (a ? `${n} ${W[1]}` : W[0]); }
   let g = ""; try { g = gutState().last || ""; } catch (e) {}
   const steps = [["list", B.wList, (s.list || "") >= ws], ["gut", B.wGut, g >= ws], ["send", B.wSend, (s.send || "") >= ws], ["backup", B.wBackup, bkAt() >= ws]];
   const left = steps.filter(x => !x[2]).length, dow = now.getDay();
