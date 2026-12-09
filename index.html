@@ -488,6 +488,50 @@
   .done-row .done-undo { width: 24px !important; height: 24px; min-height: 24px !important; font-size: .75rem !important; padding: 0 !important; flex: none;
     border: 0 !important; border-radius: 8px !important; background: #e8edf5 !important; color: #1f2a44 !important; font-weight: 600; }
   .done-scroll { max-height: 300px; overflow-y: auto; }
+  /* 9.12.2026: pripeta glava Predlogi s števcem */
+  .sug-sticky { position: sticky; top: var(--topbar-h, 0px); z-index: 30; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin: 0 -6px; padding: 6px; background: #fff; border-bottom: 1px solid #e3e8ee; box-shadow: 0 3px 5px -4px rgba(0,0,0,.25); }
+  .sug-sticky h2 { margin: 0; }
+  .sug-count { background: #e3f1e4; color: #1f5f22; border-radius: 12px; padding: 2px 10px; font-weight: 600; font-size: .8rem; white-space: nowrap; }
+  .sug-count.zero { background: #eef1f4; color: #5d6b7a; }
+  /* 9.12.2026: 🗄 Arhiv */
+  .arch-box { margin-top: 8px; border: 1px solid #c9d3de; border-radius: 8px; padding: 6px 8px; background: #fbfcfd; }
+  .arch-box > summary { display: flex; justify-content: space-between; cursor: pointer; font-weight: 600; font-size: .82rem; }
+  .arch-box > summary small { color: #5d6b7a; font-weight: 400; }
+  .arch-top { display: flex; gap: 5px; margin: 6px 0 5px; }
+  .arch-top input { flex: 1; min-width: 0; font-size: .78rem; padding: 4px 7px; }
+  .arch-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+  .arch-chip { min-height: 0 !important; padding: 2px 8px !important; font-size: .7rem !important; border-radius: 12px; background: #fff; border: 1px solid #c9d3de; color: #1d2733; font-weight: 400; }
+  .arch-chip.on { background: #12345a; border-color: #12345a; color: #fff; }
+  .arch-list { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
+  .arch-mh { display: flex; justify-content: space-between; width: 100%; background: transparent; border: 0; border-bottom: 1px solid #e3e8ee; padding: 4px 2px !important; min-height: 0 !important; font-size: .74rem; color: #5d6b7a; font-weight: 600; }
+  .arch-row { display: grid; grid-template-columns: 3.3em minmax(0, 1fr) auto; gap: 6px; padding: 3px 2px; border-bottom: 1px solid #eef1f4; font-size: .74rem; line-height: 1.25; }
+  .arch-d { color: #5d6b7a; font-variant-numeric: tabular-nums; }
+  .arch-a { overflow-wrap: anywhere; }
+  .arch-a small { display: block; color: #5d6b7a; font-size: .66rem; }
+  .arch-row.k-d .arch-k { color: #2e7d32; }
+  /* 9.12.2026: tedenski pregled opravljenih */
+  .dw-top { display: flex; align-items: center; gap: 6px; font-size: .74rem; color: #2e7d32; font-weight: 600; margin: 2px 0 5px; }
+  .dw-top span { flex: 1; text-align: center; }
+  .dw-nav { min-height: 22px !important; height: 22px; width: 26px; padding: 0 !important; font-size: .9rem !important; line-height: 1; }
+  .dw-strip { display: flex; gap: 3px; margin-bottom: 6px; }
+  .dw-day { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 2px 0 !important; min-height: 0 !important; border-radius: 6px; border: 1px solid transparent; background: transparent; color: #8a96a3; font-weight: 400; line-height: 1.15; }
+  .dw-day small { font-size: .62rem; }
+  .dw-day b { font-size: .82rem; }
+  .dw-day i { font-style: normal; font-size: .58rem; color: #5b2a86; }
+  .dw-day.has { background: #e3f1e4; color: #1f5f22; }
+  .dw-day.today { border-color: #2e7d32; }
+  .dw-day.on { background: #2e7d32; color: #fff; }
+  .dw-day.on i { color: #fff; }
+  .dw-block { border: 1px solid #cfe3d0; border-radius: 7px; margin-top: 4px; background: #fff; }
+  .dw-block.open { border-color: #2e7d32; }
+  .dw-head { display: flex; width: 100%; gap: 6px; justify-content: space-between; align-items: center; background: transparent; border: 0; padding: 5px 7px !important; min-height: 0 !important; font-size: .74rem; font-weight: 600; color: #1d2733; text-align: left; }
+  .dw-head .dw-sum { font-weight: 400; color: #5d6b7a; white-space: nowrap; }
+  .dw-closed { font-weight: 400; color: #5d6b7a; font-size: .66rem; }
+  .dw-items { padding: 0 7px 4px; border-top: 1px solid #dfe9df; }
+  .dw-foot { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: space-between; align-items: center; margin-top: 7px; padding-top: 5px; border-top: 1px solid #cfe3d0; font-size: .7rem; color: #5d6b7a; }
+  .dw-foot b { color: #1d2733; }
+  .dw-arch { background: transparent; border: 0; padding: 0 !important; min-height: 0 !important; font-size: .7rem; color: #12345a; text-decoration: underline; }
   .done-box .done-table { margin: 2px 0 6px; font-size: .74rem; }
   .done-box .done-table th, .done-box .done-table td { padding: 2px 4px; }
   .done-box .done-day { margin-top: 6px; }
@@ -769,6 +813,15 @@
   .q-row.q-click:hover, .q-row.q-click.on { background: #eef3f9; }
   .q-dist { margin: 2px 0 8px 10px; padding: 6px 8px; border-left: 3px solid #12345a; background: #f7f9fc; border-radius: 0 6px 6px 0; font-size: .8rem; }
   .qd-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px 50px; gap: 6px; align-items: center; padding: 2px 0; }
+  .q-pdf { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #c8d1db; color: #5b2a86; }
+  .q-pdf > div { display: flex; gap: 8px; justify-content: space-between; padding: 1px 0; color: #1d2733; }
+  .q-pdf > div span { min-width: 0; overflow-wrap: anywhere; }
+  .q-pdf > div small { white-space: nowrap; color: #5d6b7a; }
+  .gut-sus summary { cursor: pointer; }
+  .gut-sus ul { margin: 5px 0 0; padding: 4px 0 0 14px; border-top: 1px dashed #f3c98b; list-style: none; }
+  .gut-sus li { overflow-wrap: anywhere; padding: 1px 0; }
+  .gut-sus li small { color: #8a6d3b; white-space: nowrap; margin-left: 4px; }
+  .gut-dupwarn { margin: 4px 0 6px; padding: 6px 9px; border-radius: 7px; background: #fff4e5; color: #8a4b00; font-size: .78rem; border: 1px solid #f3c98b; }
   .qd-row span { min-width: 0; overflow-wrap: anywhere; }
   .qd-head { font-size: .68rem; color: #5d6b7a; }
   .qd-head span:not(:first-child) { text-align: right; }
@@ -838,7 +891,13 @@
   .quota-stat > summary::-webkit-details-marker, .gut-dist > summary::-webkit-details-marker, .quota-m > summary::-webkit-details-marker { display: none; }
   .quota-stat > summary, .gut-dist > summary { font-weight: 500; color: var(--ca-text, #1d2733); }
   /* meni Mesec: odprto (odebeljeno) · opravljeno, zaključeni meseci, nova naprava (4.12.) */
-  #monthPanel .mq { display: grid; grid-template-columns: auto minmax(0, 1fr) 46px 58px; align-items: center; gap: 6px; }
+  #monthPanel .mq { display: grid; grid-template-columns: 18px minmax(0, 1fr) minmax(3em, auto) minmax(4.6em, auto); align-items: center; gap: 6px; }
+  /* 9.12.2026: glava ostane vidna med drsenjem; oznake (pretekel mesec, nova naprava, +N) v drugi vrstici pod mesecem */
+  #monthPanel { position: relative; }
+  #monthPanel .msel-all { position: sticky; top: 0; z-index: 2; background: #fff; }
+  #monthPanel .mq > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+  #monthPanel .mq .mq-tag { display: block; white-space: normal; line-height: 1.15; margin-top: 1px; }
+  #monthPanel .mq-open, #monthPanel .mq-done, #monthPanel .mq-h { white-space: nowrap; font-variant-numeric: tabular-nums; }
   #monthPanel .mq-nopick { padding: 6px 8px; cursor: default; opacity: .75; }
   #monthPanel .mq-cb { display: inline-block; width: 16px; }
   #monthPanel .mq-h { font-size: .66rem; color: #5d6b7a; text-align: right; font-weight: 400; }
@@ -1158,7 +1217,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 16:03 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 17:16 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -1200,7 +1259,7 @@
           <!-- "Opravljeno" pod Termini (en odstavek razmika): danes + prejšnji delovni dan, nato izgine s seznama -->
           <details class="done-box" id="doneDetails">
             <summary class="done-head">
-              <h2 id="doneTitle">Opravljeno – dnevni pregled</h2>
+              <h2 id="doneTitle">Opravljeno – tedenski pregled</h2>
               <span class="total" id="doneCount"></span>
             </summary>
             <p class="muted" id="doneHint">Kljukico odstranite, če je bila po pomoti.</p>
@@ -1231,10 +1290,8 @@
           <label for="district" id="districtLabel">Okrožje</label>
           <select id="district"></select>
         </div>
-        <div class="mob-hide">
-          <label for="deviceCount" id="deviceCountLabel">Število naprav na dan (do 30)</label>
-          <input type="number" id="deviceCount" min="1" max="30" step="1" inputmode="numeric" placeholder="7 (petek 3)">
-        </div>
+        <!-- 9.12.2026: polje »Število naprav na dan« odstranjeno (+ vedno deluje, števec je v glavi Predlogi) -->
+        <input type="hidden" id="deviceCount"><span id="deviceCountLabel" hidden></span>
         <div class="mob-hide">
           <label for="radius" id="radiusLabel">Radij od izvora (km)</label>
           <select id="radius"></select>
@@ -1298,7 +1355,7 @@
   </section>
 
   <section>
-    <h2 id="suggestionsTitle">Predlogi</h2>
+    <div class="sug-sticky"><h2 id="suggestionsTitle">Predlogi</h2><span class="sug-count zero" id="sugCount"></span></div>
     <p class="muted" id="suggestionsHint"></p>
     <div class="urg-legend" id="urgLegend"><span id="urgLegendStart">dovolj časa</span><span class="bar"></span><span id="urgLegendEnd">rok se izteka</span><span class="over"></span><span id="urgLegendOver">rok potekel</span></div>
     <div class="buttons propose-row">
@@ -1727,7 +1784,7 @@ const TEXT = {
     terminiFromList:"Sa spiska (još bez datuma)", listWord:"Lista", laterMenu:"Kasnije / sljedeće godine",
     failReasons:{keys:"Nedostaju ključevi", broken:"Uređaj ne radi / izvan pogona", access:"Nema pristupa", contact:"Nema kontakt osobe / servisera", repair:"U popravku / servis", termin:"Potreban termin (javljeno firmi)", other:"Drugo"},
     urgUntil:"do", urgFrom:"od", urgOver:"rok istekao", urgLegStart:"dovoljno vremena", urgLegEnd:"rok ističe", urgLegOver:"istekao",
-    mapsExport:"Izvoz za Google Maps", mapsExported:"Sačuvano za Google My Maps", mapsHint:"Na mymaps.google.com → Nova mapa → Uvezi → izaberite ovu datoteku.", doneTitle:"Obavljeno – dnevni pregled", noDone:"Nema obavljenih uređaja.",
+    mapsExport:"Izvoz za Google Maps", mapsExported:"Sačuvano za Google My Maps", mapsHint:"Na mymaps.google.com → Nova mapa → Uvezi → izaberite ovu datoteku.", doneTitle:"Obavljeno – tjedni pregled", noDone:"Nema obavljenih uređaja.",
     doneHint:"Maknite kvačicu ako je greškom.", doneRecent:"Prikazano danas i prethodni radni dan", doneHintShort:"↶ ukloni kvačicu",
     clearAllDone:"Očisti spisak obavljenih", noDoneInPlan:"U planu nema označenih uređaja.",
     removedDone:"Uklonjeno obavljenih uređaja", confirmClearDone:"Stvarno ukloniti sve kvačice »obavljeno«? Svi uređaji ponovno će biti među prijedlozima.",
@@ -1773,7 +1830,7 @@ const TEXT = {
     terminiFromList:"Iz seznama (še brez datuma)", listWord:"Lista", laterMenu:"Kasneje / naslednje leto",
     failReasons:{keys:"Manjkajo ključi", broken:"Naprava ne deluje / izven obratovanja", access:"Ni dostopa", contact:"Ni kontaktne osebe / serviserja", repair:"V popravilu / servis", termin:"Potreben termin (javljeno firmi)", other:"Drugo"},
     urgUntil:"do", urgFrom:"od", urgOver:"rok potekel", urgLegStart:"dovolj časa", urgLegEnd:"rok se izteka", urgLegOver:"potekel",
-    mapsExport:"Izvoz za Google Maps", mapsExported:"Shranjeno za Google My Maps", mapsHint:"Na mymaps.google.com → Nov zemljevid → Uvozi → izberite to datoteko.", doneTitle:"Opravljeno – dnevni pregled", noDone:"Ni opravljenih naprav.",
+    mapsExport:"Izvoz za Google Maps", mapsExported:"Shranjeno za Google My Maps", mapsHint:"Na mymaps.google.com → Nov zemljevid → Uvozi → izberite to datoteko.", doneTitle:"Opravljeno – tedenski pregled", noDone:"Ni opravljenih naprav.",
     doneHint:"Kljukico odstranite, če je bila po pomoti.", doneRecent:"Prikazano danes in prejšnji delovni dan", doneHintShort:"↶ odstrani kljukico",
     clearAllDone:"Počisti seznam opravljenih", noDoneInPlan:"V planu ni odkljukanih naprav.",
     removedDone:"Odstranjenih opravljenih naprav", confirmClearDone:"Res počistim vse kljukice »opravljeno«? Vse naprave bodo spet med predlogi.",
@@ -1819,7 +1876,7 @@ const TEXT = {
     terminiFromList:"Aus der Liste (noch ohne Datum)", listWord:"Liste", laterMenu:"Später / nächstes Jahr",
     failReasons:{keys:"Schlüssel fehlen", broken:"Anlage außer Betrieb / defekt", access:"Kein Zugang", contact:"Keine Kontaktperson / kein Monteur", repair:"In Reparatur / Wartung", termin:"Termin nötig (Firma informiert)", other:"Sonstiges"},
     urgUntil:"bis", urgFrom:"ab", urgOver:"Frist abgelaufen", urgLegStart:"viel Zeit", urgLegEnd:"Frist läuft ab", urgLegOver:"abgelaufen",
-    mapsExport:"Export für Google Maps", mapsExported:"Für Google My Maps gespeichert", mapsHint:"Auf mymaps.google.com → Neue Karte → Importieren → diese Datei wählen.", doneTitle:"Erledigt – Tagesübersicht", noDone:"Keine erledigten Geräte.",
+    mapsExport:"Export für Google Maps", mapsExported:"Für Google My Maps gespeichert", mapsHint:"Auf mymaps.google.com → Neue Karte → Importieren → diese Datei wählen.", doneTitle:"Erledigt – Wochenübersicht", noDone:"Keine erledigten Geräte.",
     doneHint:"Haken entfernen, falls irrtümlich.", doneRecent:"Angezeigt: heute und voriger Arbeitstag", doneHintShort:"↶ Haken entfernen",
     clearAllDone:"Liste der erledigten leeren", noDoneInPlan:"Keine abgehakten Geräte im Plan.",
     removedDone:"Entfernte erledigte Geräte", confirmClearDone:"Alle Haken »erledigt« wirklich entfernen? Alle Geräte erscheinen wieder in den Vorschlägen.",
@@ -1865,7 +1922,7 @@ const TEXT = {
     terminiFromList:"From the list (no date yet)", listWord:"List", laterMenu:"Later / next year",
     failReasons:{keys:"Keys missing", broken:"Device out of order", access:"No access", contact:"No contact person / service technician", repair:"Under repair / service", termin:"Appointment needed (company informed)", other:"Other"},
     urgUntil:"until", urgFrom:"from", urgOver:"deadline passed", urgLegStart:"plenty of time", urgLegEnd:"deadline near", urgLegOver:"passed",
-    mapsExport:"Export for Google Maps", mapsExported:"Saved for Google My Maps", mapsHint:"On mymaps.google.com → New map → Import → pick this file.", doneTitle:"Done – daily overview", noDone:"No devices marked as done.",
+    mapsExport:"Export for Google Maps", mapsExported:"Saved for Google My Maps", mapsHint:"On mymaps.google.com → New map → Import → pick this file.", doneTitle:"Done – weekly overview", noDone:"No devices marked as done.",
     doneHint:"Untick if marked by mistake.", doneRecent:"Showing today and the previous workday", doneHintShort:"↶ untick",
     clearAllDone:"Clear the done list", noDoneInPlan:"No ticked devices in the plan.",
     removedDone:"Removed done devices", confirmClearDone:"Really clear all »done« ticks? All devices will return to the suggestions.",
@@ -2407,6 +2464,7 @@ const CUSTOMER_DEADLINES = [
   ["RIMMO Prime", "12-04", ["rimmo"]],
   ["Wien Süd", "12-03", ["wien süd", "wien sued"]],
   ["GEWOG", "12-11", ["gewog"]],
+  ["Brichard", "12-11", ["brichard"]],   // 9.12.2026: vse zaključeno do 11.12.
   ["Kager-Knapp", "12-15", ["kager"]],
   ["Apleona", "12-17", ["apleona"]],
   ["UNIQA", "12-15", ["uniqa"]]   // "Mitte 12"
@@ -4058,12 +4116,13 @@ function renderSuggestions() {
   const addedBack = plan.filter(x => justAdded.has(x.id) && matchesCustomers(x) && matchesSearch(x) && matchesRadius(x));
   const listWithAdded = list.concat(addedBack).sort(compareTickets);
   const limit = dailyLimit();
-  const full = plan.length >= limit;
+  // 9.12.2026: brez zaklepanja – »+« vedno deluje; limit (7, petek 3) velja samo za samodejni predlog
+  const full = false;
   const proposed = proposal();
+  renderSugCount();
   const proposedIds = new Set(proposed.map(x => x.id));
 
-  $("limitText").textContent =
-    `${t.limit}: ${limit} ${t.devices} (${plan.length}/${limit} ${t.inPlan}).`;
+  $("limitText").textContent = "";   // 9.12.2026: števec je v pripeti glavi »Predlogi«
   const today = $("date").value;
   // Termin na izbrani dan → predlog okoli njega (tudi brez filtra)
   const terminSeed = plan.concat(proposed).filter(x => outlookOn(x, today).length)
@@ -4204,7 +4263,24 @@ function renderSuggestions() {
 
   $("confirm").disabled = full || proposed.length === 0;
   $("confirm").textContent = t.confirm;
-  if (full) $("notice").textContent = t.full;
+}
+// Pripeta glava »Predlogi« s števcem izbranih naprav (v planu za izbrani dan) in časom
+// (pripne se tik pod zgornjo vrstico z gumbi – njena višina je na telefonu/PC različna)
+(function () {
+  const bar = document.querySelector(".topbar"); if (!bar) return;
+  const set = () => { const sticky = getComputedStyle(bar).position === "sticky" || getComputedStyle(bar).position === "fixed";
+    document.documentElement.style.setProperty("--topbar-h", (sticky ? bar.offsetHeight : 0) + "px"); };
+  set();
+  if (window.ResizeObserver) new ResizeObserver(set).observe(bar);
+  window.addEventListener("resize", set);
+})();
+function renderSugCount() {
+  const el = $("sugCount"); if (!el) return;
+  const W = {sl: "izbranih", de: "ausgewählt", en: "selected", hr: "odabrano"}[lang()];
+  const min = plan.reduce((s, x) => s + minutesOf(x), 0);
+  const h = (min / 60).toLocaleString(LOCALES[lang()] || "sl-SI", {maximumFractionDigits: 1});
+  el.textContent = `✓ ${plan.length} ${W} · ${h} h`;
+  el.classList.toggle("zero", !plan.length);
 }
 function renderCoordination() {
   const list = TICKETS
@@ -4238,54 +4314,174 @@ function renderPlan() {
 // Opravljene naprave (kljukica). Iz predlogov izginejo; tu jih lahko vrnete nazaj.
 // Dnevni pregled opravljenih: po dnevih (datum, ko je bila naprava odkljukana), najnovejši zgoraj.
 function doneDate(ticket) { return typeof completed[ticket.id] === "string" ? completed[ticket.id] : ""; }
-function renderDone() {
-  const t = words();
-  // Prikaz z zamikom: vidne so naprave, opravljene danes in prejšnji delovni dan (npr. v ponedeljek
-  // še petkove); starejše izginejo s seznama (kljukica in letni števec ostaneta).
-  const todayStr = localDateStr(new Date());
-  const cutoff = shiftWorkday(todayStr, -1);
-  const recent = d => !!d && d >= cutoff;
-  const done = TICKETS.filter(x => completed[x.id])
-    // opravljene z druge naprave, ki jih v tukajšnjem seznamu ni
-    .concat(Object.values(doneInfo).filter(x => completed[x.id] && !TICKETS.some(t => t.id === x.id)))
-    .filter(x => recent(doneDate(x)));
-  // kratko (datumi so že v naslovih dni)
-  $("doneHint").textContent = t.doneHintShort;
-  // "⛔ Ni šlo" po dnevih (poskusi, ki jih javimo firmi)
-  const fails = TICKETS.filter(x => failed[x.id] && !completed[x.id] && recent(failed[x.id].date));
-  const failDays = new Map();
-  fails.forEach(x => { const d = failed[x.id].date; if (!failDays.has(d)) failDays.set(d, []); failDays.get(d).push(x); });
-  $("doneCount").textContent = `(${done.length})`;
-  $("clearAllDone").disabled = !done.length;
-  if (!done.length && !fails.length) { $("doneOverview").innerHTML = ""; $("doneList").innerHTML = `<p class="muted">${t.noDone}</p>`; return; }
-
-  const days = new Map();
-  done.forEach(x => { const d = doneDate(x); if (!days.has(d)) days.set(d, []); days.get(d).push(x); });
-  failDays.forEach((_, d) => { if (!days.has(d)) days.set(d, []); });
-  const keys = [...days.keys()].sort((a, b) => (b || "0").localeCompare(a || "0"));
-  const summary = items => {
-    const minutes = items.reduce((sum, x) => sum + minutesOf(x), 0);
-    const addresses = new Set(items.map(x => x.address)).size;
-    return {devices: items.length, addresses, minutes};
-  };
-  const label = d => d ? dayHeadingText(d) : t.doneUnknownDay;
-
-  // Samo preprost seznam (želja 1.12.): ikona vrste naprave + naslov (– enota); ↶ odstrani kljukico.
-  $("doneOverview").innerHTML = "";
-  const row = x => `<div class="done-row"><span class="done-ico">${typeIconInline(x.type)}</span>` +
-    `<span class="done-addr" title="${esc(x.address)}${x.unit ? " – " + esc(x.unit) : ""}">${esc(x.address)}${x.unit ? " – " + esc(x.unit) : ""}</span>` +
-    (TICKETS.some(y => y.id === x.id) ? `<button type="button" class="done-undo" title="${esc(t.doneHint)}" aria-label="${esc(t.doneHint)}" onclick="toggleDone('${esc(x.id)}', false)">↶</button>` : "") + `</div>`;
-  $("doneList").innerHTML = keys.map(d => {
-    const items = days.get(d).sort(compareTickets);
-    const failList = (failDays.get(d) || []).sort(compareTickets);
-    return `<div class="done-day"><div class="done-day-head"><b>${esc(label(d))}</b><span>${items.length}${failList.length ? ` · ⛔ ${failList.length}` : ""}</span></div>` +
-      items.map(row).join("") +
-      // 9.12.2026: tudi ⛔ vrstica ima ↶ – odpre okno razjasnitve (Odstrani oznako / spremeni razlog)
-      failList.map(x => `<div class="done-row fail"><span class="done-ico">⛔</span><span class="done-addr" title="${esc(failText(failed[x.id]))}">${esc(x.address)}${x.unit ? " – " + esc(x.unit) : ""}</span>` +
-        `<button type="button" class="done-undo" title="${esc(t.failRemove)}" aria-label="${esc(t.failRemove)}" onclick="openFail('${esc(x.id)}')">↶</button></div>`).join("") +
-      `</div>`;
-  }).join("");
+// ===== 🗄 Arhiv (9.12.2026): vse, kar sčasoma izgine iz pogleda – opravljeno, ⛔ razjasnitve, pretekli termini =====
+let archYear = "", archFilter = "all", archQuery = "", archMonth = "";
+function archWords() {
+  return {sl: {title: "Arhiv", search: "Išči naslov, tov. št. …", all: "Vse", d: "Opravljeno", f: "Razjasnitev", t: "Termini", none: "Ni zadetkov.", solved: "rešeno"},
+    de: {title: "Archiv", search: "Adresse, Fabr.-Nr. suchen …", all: "Alle", d: "Erledigt", f: "Klärung", t: "Termine", none: "Keine Treffer.", solved: "gelöst"},
+    en: {title: "Archive", search: "Search address, serial no. …", all: "All", d: "Done", f: "Clarification", t: "Appointments", none: "No matches.", solved: "solved"},
+    hr: {title: "Arhiva", search: "Traži adresu, tvor. br. …", all: "Sve", d: "Obavljeno", f: "Razjašnjenje", t: "Termini", none: "Nema rezultata.", solved: "riješeno"}}[lang()];
 }
+function archItems(year) {
+  const today = localDateStr(new Date()), out = doneEntries(`${year}-01-01`, `${year}-12-31`);
+  // ⛔ rešeno: naprava je bila kasneje opravljena
+  out.forEach(e => { if (e.kind === "f") { const d = out.find(x => x.kind === "d" && x.id === e.id && x.d >= e.d); if (d) e.solved = d.d; } });
+  Object.entries(manualTermini).forEach(([id, m]) => {
+    if (!m || !m.date || !m.date.startsWith(year) || m.date >= today) return;
+    const x = logInfo(id);
+    out.push({kind: "t", id, d: m.date, a: x ? x.address : id, u: x ? x.unit || "" : "", time: m.time || ""});
+  });
+  (typeof calendar !== "undefined" ? calendar : []).forEach(e => {
+    if (!e.date || !e.date.startsWith(year) || e.date >= today || !(e.matched || isWorkEvent(e))) return;
+    out.push({kind: "t", id: "", d: e.date, a: eventText(e), u: "", time: e.time || ""});
+  });
+  return out;
+}
+function archHTML() {
+  const A = archWords(), cy = localDateStr(new Date()).slice(0, 4);
+  const yrs = [...new Set([cy, ...Object.values(yearLog).map(e => (e && e.d || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y))])].sort().reverse();
+  const year = yrs.includes(archYear) ? archYear : cy;
+  const all = archItems(year), q = devNorm(archQuery.trim());
+  const hit = e => !q || devNorm(`${e.a} ${e.u} ${(logInfo(e.id) || {}).factory || ""}`).includes(q);
+  const shown = all.filter(e => (archFilter === "all" || e.kind === archFilter) && hit(e)).sort((a, b) => b.d.localeCompare(a.d) || String(a.a).localeCompare(String(b.a)));
+  const cnt = k => all.filter(e => (k === "all" || e.kind === k) && hit(e)).length;
+  const chips = ["all", "d", "f", "t"].map(k => `<button type="button" class="arch-chip ${archFilter === k ? "on" : ""}" data-archf="${k}">${k === "d" ? "✓ " : k === "f" ? "⛔ " : k === "t" ? "📌 " : ""}${esc(A[k])} ${cnt(k)}</button>`).join("");
+  const months = [...new Set(shown.map(e => e.d.slice(0, 7)))];
+  const openM = months.includes(archMonth) ? archMonth : (q ? "*" : months[0]);
+  const icon = e => e.kind === "d" ? "✓" : e.kind === "f" ? "⛔" : "📌";
+  const sub = e => e.kind === "f" ? `${failText({reason: e.r, note: e.n})}${e.solved ? ` → ${A.solved} ${formatDateShort(e.solved)}` : ""}` : e.kind === "t" && e.time ? e.time : "";
+  const body = months.map(m => {
+    const list = shown.filter(e => e.d.startsWith(m)), on = openM === "*" || openM === m;
+    return `<div class="arch-m"><button type="button" class="arch-mh" data-archm="${m}"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][Number(m.slice(5, 7)) - 1])}</span><span>${list.length}</span></button>` +
+      (on ? list.map(e => `<div class="arch-row k-${e.kind}"><span class="arch-d">${esc(e.d.slice(8, 10) + "." + e.d.slice(5, 7) + ".")}</span>` +
+        `<span class="arch-a">${esc(e.a)}${e.u ? " · " + esc(e.u) : ""}${sub(e) ? `<small>${esc(sub(e))}</small>` : ""}</span><span class="arch-k">${icon(e)}</span></div>`).join("") : "") + `</div>`;
+  }).join("");
+  const yearSel = yrs.length > 1 ? `<select id="archYearSel" class="gut-year">${yrs.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>` : "";
+  return `<details class="arch-box" id="archBox" ${detailsOpen("archBox") ? "open" : ""}><summary><span>🗄 ${esc(A.title)}</span><small>${all.length}</small></summary>` +
+    `<div class="arch-top">${yearSel}<input type="search" id="archSearch" placeholder="${esc(A.search)}" value="${esc(archQuery)}"></div>` +
+    `<div class="arch-chips">${chips}</div><div class="arch-list">${body || `<p class="muted">${esc(A.none)}</p>`}</div></details>`;
+}
+document.addEventListener("click", event => {
+  const f = event.target.closest("[data-archf]"), m = event.target.closest("[data-archm]"), o = event.target.closest("[data-archopen]");
+  if (f) { event.preventDefault(); archFilter = f.dataset.archf; renderStats(); return; }
+  if (m) { event.preventDefault(); archMonth = archMonth === m.dataset.archm ? "-" : m.dataset.archm; renderStats(); return; }
+  if (o) {
+    event.preventDefault();
+    try { localStorage.setItem("inspectionPlanner_open_archBox", "1"); } catch (e) {}
+    renderStats();
+    const b = $("archBox"); if (b) { b.open = true; b.scrollIntoView({behavior: "smooth", block: "start"}); }
+  }
+});
+document.addEventListener("change", event => { if (event.target && event.target.id === "archYearSel") { archYear = event.target.value; archMonth = ""; renderStats(); } });
+document.addEventListener("input", event => {
+  if (!event.target || event.target.id !== "archSearch") return;
+  archQuery = event.target.value; archMonth = "";
+  const pos = event.target.selectionStart;
+  renderStats();
+  const s = $("archSearch"); if (s) { s.focus(); try { s.setSelectionRange(pos, pos); } catch (e) {} }
+});
+
+// ===== ✓ Opravljeno – tedenski pregled (9.12.2026) =====
+// Vrstica tedna (pon–pet s številom), današnji / zadnji odprti dan je razprt, zaključeni dnevi so strnjeni (klik odpre).
+// Vir: letni dnevnik (yearLog) + trenutne kljukice; ↶ samo pri napravah, ki so še na listi. Starejši tedni → 🗄 Arhiv.
+let doneWeekOff = 0;
+const doneDayToggle = {};   // ročno odprt/zaprt dan: {datum: true/false}
+function doneWeekWords() {
+  return {sl: {week: "teden", total: "Teden skupaj", closed: "zaključen", today: "Danes", arch: "Starejši tedni → 🗄 Arhiv", prev: "Prejšnji teden", next: "Naslednji teden", dev: "naprav", none: "Ta teden še ni opravljenih naprav."},
+    de: {week: "KW", total: "Woche gesamt", closed: "abgeschlossen", today: "Heute", arch: "Ältere Wochen → 🗄 Archiv", prev: "Vorige Woche", next: "Nächste Woche", dev: "Anlagen", none: "Diese Woche noch keine erledigten Anlagen."},
+    en: {week: "week", total: "Week total", closed: "closed", today: "Today", arch: "Older weeks → 🗄 Archive", prev: "Previous week", next: "Next week", dev: "devices", none: "No devices done this week yet."},
+    hr: {week: "tjedan", total: "Tjedan ukupno", closed: "zaključen", today: "Danas", arch: "Stariji tjedni → 🗄 Arhiva", prev: "Prethodni tjedan", next: "Sljedeći tjedan", dev: "uređaja", none: "Ovaj tjedan još nema obavljenih uređaja."}}[lang()];
+}
+function addDaysStr(ds, n) { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() + n); return localDateStr(d); }
+function mondayOf(ds) { const d = new Date(ds + "T12:00:00"); return addDaysStr(ds, -((d.getDay() + 6) % 7)); }
+function isoWeekNo(ds) {
+  const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+  const w1 = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7);
+}
+// vsi opravljeni pregledi in ⛔ v obdobju [from, to] – en zapis na napravo in dan
+function doneEntries(from, to) {
+  const out = new Map();
+  const put = (id, d, kind, x, extra) => {
+    const key = `${kind}|${id}|${d}`;
+    const cur = out.get(key) || {id, d, kind, a: "", u: "", m: 60, type: ""};
+    Object.assign(cur, extra || {});
+    if (x) Object.assign(cur, {a: x.address || cur.a, u: x.unit || cur.u, type: x.type || cur.type, m: minutesOf(x)});
+    out.set(key, cur);
+  };
+  Object.entries(yearLog).forEach(([k, e]) => {
+    if (!e || !e.d || e.d < from || e.d > to || (e.t !== "d" && e.t !== "f")) return;
+    const id = e.id || k.split("|")[1];
+    put(id, e.d, e.t, logInfo(id), {a: e.a, u: e.u, m: e.m || 60, r: e.r, n: e.n});
+  });
+  TICKETS.concat(Object.values(doneInfo)).forEach(x => {
+    const d = completed[x.id];
+    if (typeof d === "string" && d >= from && d <= to) put(x.id, d, "d", x);
+  });
+  TICKETS.forEach(x => { const f = failed[x.id]; if (f && f.date >= from && f.date <= to && !completed[x.id]) put(x.id, f.date, "f", x, {r: f.reason, n: f.note}); });
+  return [...out.values()].map(v => Object.assign(v, {
+    undo: v.kind === "d" ? TICKETS.some(y => y.id === v.id) && completed[v.id] === v.d : !!(failed[v.id] && failed[v.id].date === v.d && !completed[v.id])
+  }));
+}
+function dayIsClosed(d) {
+  const today = localDateStr(new Date());
+  return d < today || (dayClosed && d <= dayClosed) || d in otLog();
+}
+function renderDone() {
+  const t = words(), W = doneWeekWords(), today = localDateStr(new Date());
+  $("doneHint").textContent = t.doneHintShort;
+  const mon = addDaysStr(mondayOf(today), doneWeekOff * 7), sun = addDaysStr(mon, 6);
+  const all = doneEntries(mon, sun), dones = all.filter(e => e.kind === "d");
+  // naslov polja: število ta teden
+  $("doneCount").textContent = `(${dones.length})`;
+  $("clearAllDone").disabled = !Object.keys(completed).length;
+  const byDay = d => all.filter(e => e.d === d);
+  const days = [0, 1, 2, 3, 4].map(i => addDaysStr(mon, i));
+  [5, 6].forEach(i => { const d = addDaysStr(mon, i); if (byDay(d).length) days.push(d); });   // sobota/nedelja samo, če je kaj
+  const hrs = list => (list.reduce((s, e) => s + (e.m || 0), 0) / 60).toLocaleString(LOCALES[lang()] || "sl-SI", {maximumFractionDigits: 1});
+  // privzeto odprt: zadnji dan z vpisi, ki še ni zaključen (danes), sicer nobeden
+  const lastOpen = [...days].reverse().find(d => byDay(d).length && !dayIsClosed(d));
+  // klik na dan pokaže samo tisti dan (ostali strnjeni); brez klika je odprt zadnji nezaključen dan
+  const isOpen = d => Object.keys(doneDayToggle).length ? !!doneDayToggle[d] : d === lastOpen;
+  const wd = new Intl.DateTimeFormat(LOCALES[lang()] || "sl-SI", {weekday: "short"});
+  const strip = `<div class="dw-strip">` + days.map(d => {
+    const n = byDay(d).filter(e => e.kind === "d").length, f = byDay(d).filter(e => e.kind === "f").length;
+    return `<button type="button" class="dw-day ${n ? "has" : ""} ${d === today ? "today" : ""} ${isOpen(d) ? "on" : ""}" data-dwday="${d}" title="${esc(dayHeadingText(d))}">` +
+      `<small>${esc(wd.format(new Date(d + "T12:00:00")))}</small><b>${n || "–"}</b>${f ? `<i>⛔${f}</i>` : ""}</button>`;
+  }).join("") + `</div>`;
+  const row = e => e.kind === "d"
+    ? `<div class="done-row"><span class="done-ico">${typeIconInline(e.type)}</span><span class="done-addr" title="${esc(e.a)}${e.u ? " – " + esc(e.u) : ""}">${esc(e.a)}${e.u ? " – " + esc(e.u) : ""}</span>` +
+      (e.undo ? `<button type="button" class="done-undo" title="${esc(t.doneHint)}" aria-label="${esc(t.doneHint)}" onclick="toggleDone('${esc(e.id)}', false)">↶</button>` : "") + `</div>`
+    : `<div class="done-row fail"><span class="done-ico">⛔</span><span class="done-addr" title="${esc(failText({reason: e.r, note: e.n}))}">${esc(e.a)}${e.u ? " – " + esc(e.u) : ""}</span>` +
+      (e.undo ? `<button type="button" class="done-undo" title="${esc(t.failRemove)}" aria-label="${esc(t.failRemove)}" onclick="openFail('${esc(e.id)}')">↶</button>` : "") + `</div>`;
+  const dayBlocks = [...days].reverse().filter(d => byDay(d).length).map(d => {
+    const list = byDay(d), dn = list.filter(e => e.kind === "d"), fl = list.filter(e => e.kind === "f");
+    const open = isOpen(d), closed = dayIsClosed(d) && d !== today;
+    const head = `${d === today ? W.today + " · " : ""}${dayHeadingText(d)}`;
+    const items = dn.sort((a, b) => String(a.a).localeCompare(String(b.a))).concat(fl);
+    return `<div class="dw-block ${open ? "open" : ""}"><button type="button" class="dw-head" data-dwday="${d}"><span>${open ? "▾" : "▸"} ${esc(head)}` +
+      `${closed ? ` <small class="dw-closed">🏁 ${esc(W.closed)}</small>` : ""}</span><span class="dw-sum">${dn.length} · ${hrs(dn)} h${fl.length ? ` · ⛔ ${fl.length}` : ""}</span></button>` +
+      (open ? `<div class="dw-items">${items.map(row).join("")}</div>` : "") + `</div>`;
+  }).join("");
+  $("doneOverview").innerHTML = `<div class="dw-top"><button type="button" class="dw-nav" data-dwnav="-1" title="${esc(W.prev)}" aria-label="${esc(W.prev)}">‹</button>` +
+    `<span>${esc(W.week)} ${isoWeekNo(mon)} · ${esc(formatDateShort(mon))}–${esc(formatDateShort(addDaysStr(mon, 4)))}</span>` +
+    `<button type="button" class="dw-nav" data-dwnav="1" ${doneWeekOff >= 0 ? "disabled" : ""} title="${esc(W.next)}" aria-label="${esc(W.next)}">›</button></div>` + strip;
+  $("doneList").innerHTML = (dayBlocks || `<p class="muted">${esc(W.none)}</p>`) +
+    `<div class="dw-foot"><span>${esc(W.total)}: <b>${dones.length} ${esc(W.dev)} · ${hrs(dones)} h</b></span>` +
+    `<button type="button" class="dw-arch" data-archopen="1">${esc(W.arch)}</button></div>`;
+}
+document.addEventListener("click", event => {
+  const nav = event.target.closest("[data-dwnav]");
+  if (nav) { event.preventDefault(); doneWeekOff = Math.min(0, doneWeekOff + Number(nav.dataset.dwnav)); renderDone(); return; }
+  const day = event.target.closest("[data-dwday]");
+  if (day) {
+    event.preventDefault();
+    const d = day.dataset.dwday, cur = day.classList.contains("on") || !!(day.closest(".dw-block.open") && day.classList.contains("dw-head"));
+    Object.keys(doneDayToggle).forEach(k => { if (k !== d) delete doneDayToggle[k]; });
+    doneDayToggle[d] = !cur;
+    renderDone();
+  }
+});
 // (značka delovnih dni se osveži skupaj s statistiko – tudi ob menjavi jezika in čez polnoč)
 // "⚠ V zaostanku" v Statistiki: dotik na napravo jo poišče (pokaže se med predlogi)
 // Dotik na napravo NE filtrira več (prej: iskanje → ostala je samo ena naprava), ampak skoči do
@@ -4389,8 +4585,9 @@ function monthQuota(m) {
   const open = list.filter(x => !completed[x.id] && !isNextYear(x, today));
   const ny = list.filter(x => !completed[x.id] && isNextYear(x, today)).length;
   Object.entries(yearLog).forEach(([k, e]) => { if (e.t === "d" && e.pm === undefined) { const x = TICKETS.find(t => t.id === k.split("|")[1]); if (x) e.pm = quotaMonth(x); } });
-  const done = Object.values(yearLog).filter(e => e.t === "d" && e.pm === m && e.d &&
-    (e.d.startsWith(String(year)) || (m >= 10 && e.d.startsWith(String(year + 1))))).length;
+  // 9.12.2026: isto pravilo kot »Mesečna kvota« (opravljeno od 3 mesece prej do 8 mesecev po Prüfmonatu)
+  const qk = `${year}-${String(m).padStart(2, "0")}`;
+  const done = Object.values(yearLog).filter(e => e.t === "d" && quotaDoneIn(e, qk)).length;
   const newOpen = s && s.frozen ? open.filter(x => (s.newIds || []).includes(x.id)).length : 0;
   return {open: open.length, done, ny, s, frozen: !!(s && s.frozen) || m < cm, alert: newOpen > 0, newOpen};
 }
@@ -4423,7 +4620,7 @@ function monthAlert() { try { for (let m = 1; m <= 12; m++) if (monthQuota(m).al
 function detailsOpen(id) { try { return localStorage.getItem("inspectionPlanner_open_" + id) === "1"; } catch (e) { return false; } }
 document.addEventListener("toggle", event => {
   const id = event.target && event.target.id;
-  if (["quotaStat", "gutDist", "gutRep"].includes(id))
+  if (["quotaStat", "gutDist", "gutRep", "archBox"].includes(id))
     try { localStorage.setItem("inspectionPlanner_open_" + id, event.target.open ? "1" : "0"); } catch (e) {}
 }, true);
 // Stolpci: Prva lista · Konec meseca · Opravljeno (naprave z liste po Prüfmonatu) ·
@@ -4449,11 +4646,41 @@ function monthDistricts(qk) {
 function monthDistrictHTML(qk) {
   const L = {sl: ["Okraj", "opravljeno", "odprto", "Ni podatkov za ta mesec."], de: ["Bezirk", "erledigt", "offen", "Keine Daten für diesen Monat."],
     en: ["District", "done", "open", "No data for this month."], hr: ["Okrug", "obavljeno", "otvoreno", "Nema podataka za ovaj mjesec."]}[lang()];
-  const rows = monthDistricts(m);
-  if (!rows.length) return `<div class="q-dist"><p class="muted">${esc(L[3])}</p></div>`;
+  const rows = monthDistricts(qk), pdf = gutPdfExtras()[qk] || [];
+  const P = {sl: "📄 Iz PDF-jev (pregledano, ni bilo na listi)", de: "📄 Aus PDFs (geprüft, nicht auf der Liste)", en: "📄 From PDFs (inspected, not on the list)", hr: "📄 Iz PDF-ova (pregledano, nije bilo na spisku)"}[lang()];
+  const pdfHTML = pdf.length ? `<div class="q-pdf"><b>${esc(P)}: ${pdf.length}</b>` +
+    pdf.map(x => `<div><span>${esc(x.a)}</span><small>${esc(x.d.slice(8, 10) + "." + x.d.slice(5, 7) + ".")}</small></div>`).join("") + `</div>` : "";
+  if (!rows.length) return `<div class="q-dist">${pdfHTML || `<p class="muted">${esc(L[3])}</p>`}</div>`;
   return `<div class="q-dist"><div class="qd-row qd-head"><span>${esc(L[0])}</span><span>✓ ${esc(L[1])}</span><span>${esc(L[2])}</span></div>` +
     rows.map(([k, v]) => `<div class="qd-row"><span>${esc(k)}<i class="qd-bar"><i style="width:${Math.round(v.d / Math.max(1, v.d + v.o) * 100)}%"></i></i></span>` +
-      `<b class="qd-done">${v.d || "–"}</b><b class="qd-open">${v.o || "–"}</b></div>`).join("") + `</div>`;
+      `<b class="qd-done">${v.d || "–"}</b><b class="qd-open">${v.o || "–"}</b></div>`).join("") + pdfHTML + `</div>`;
+}
+// 9.12.2026: PDF poročila brez para med kljukicami (isti naslov, ±3 dni) = pregledi, ki jih ni bilo na listi
+// (nenapovedane naprave) → štejejo pod »Dodatno« v mesecu pregleda. Rezultat po mesecih "YYYY-MM" → [{a, d}].
+var gutPdfMemo = null;
+function gutPdfExtras() {
+  const sig = (bigGet(GUT_KEY) || "").length + "|" + Object.keys(yearLog).length;
+  if (gutPdfMemo && gutPdfMemo.sig === sig) return gutPdfMemo.out;
+  const out = {}, ticks = new Map();
+  Object.values(yearLog).forEach(e => {
+    if (e.t !== "d" || !e.d) return;
+    const k = devAddrKey(e.a); if (!k) return;
+    (ticks.get(k) || ticks.set(k, []).get(k)).push({t: new Date(e.d + "T12:00:00").getTime(), used: false});
+  });
+  // šele od meseca prve kljukice naprej – prej aplikacija še ni vodila pregledov in bi bilo vse »dodatno«
+  const firstTick = Object.values(yearLog).filter(e => e.t === "d" && e.d).map(e => e.d.slice(0, 7)).sort()[0];
+  if (!firstTick) { gutPdfMemo = {sig, out}; return out; }
+  let items = [];
+  try { items = gutUnique(Object.values(gutState().items).filter(x => x.k !== "z" && !x.nd && !x.man)).uniq; } catch (e) {}
+  items.sort((a, b) => String(a.dr || a.d).localeCompare(String(b.dr || b.d))).forEach(x => {
+    const d = String(x.dr || x.d || ""); if (!/^\d{4}-\d\d-\d\d$/.test(d) || d.slice(0, 7) < firstTick) return;
+    const k = devAddrKey(x.a), t = new Date(d + "T12:00:00").getTime();
+    const hit = k && (ticks.get(k) || []).find(c => !c.used && Math.abs(c.t - t) <= 3 * 864e5);
+    if (hit) { hit.used = true; return; }
+    (out[d.slice(0, 7)] = out[d.slice(0, 7)] || []).push({a: String(x.a || "").replace(/\s+/g, " ").trim(), d});
+  });
+  gutPdfMemo = {sig, out};
+  return out;
 }
 document.addEventListener("click", event => {
   const r = event.target.closest("[data-qm]");
@@ -4472,7 +4699,8 @@ function quotaHTML() {
   Object.entries(yearLog).forEach(([k, e]) => { if (e.t === "d" && !e.pm) { const x = TICKETS.find(t => t.id === k.split("|")[1]); if (x) e.pm = quotaMonth(x); } });
   const log = Object.values(yearLog).filter(e => e.t === "d" && e.d);
   const done = k => log.filter(e => quotaDoneIn(e, k)).length;
-  const extra = k => log.filter(e => e.pm === 0 && e.d.startsWith(k)).length;
+  const pdfX = gutPdfExtras();
+  const extra = k => log.filter(e => e.pm === 0 && e.d.startsWith(k)).length + (pdfX[k] || []).length;
   // tekoče leto (jan–dec) + meseci naslednjega leta, ki so že na listi (npr. januar 2027 v decembru)
   const keys = [];
   for (let m = 1; m <= 12; m++) keys.push(`${year}-${String(m).padStart(2, "0")}`);
@@ -4568,6 +4796,7 @@ function renderStats() {
       <div class="stats-row yr-row" title="${esc(t.statsDone)}"><span><i class="yr-check">✓</i></span><b>${yDone.length} ${esc(t.devices)} · ${new Set(yDone.map(e => e.a)).size} ${esc(t.statsAddr)}</b></div>
       ${quotaHTML()}
       ${gutHTML()}
+      ${archHTML()}
     </div>`;
   renderFailMenu();
   renderDoneMenu();
@@ -5698,7 +5927,7 @@ function renderMobSum() {
   if (!b) return;
   const M = {sl: "naprav", de: "Geräte", en: "devices", hr: "uređaja"}[lang()] || "";
   const sel = id => { const s = $(id); return s && s.selectedOptions && s.selectedOptions[0] ? s.selectedOptions[0].textContent.trim() : ""; };
-  const n = $("deviceCount").value || (String($("deviceCount").placeholder).match(/\d+/) || [""])[0];
+  const n = "";   // 9.12.2026: števila naprav ni več v filtrih
   const parts = [sel("district"), n ? `${n} ${M}` : "", sel("radius"), $("customersSummary").textContent.trim(), $("monthSummary").textContent.trim()].filter(Boolean);
   b.classList.toggle("alert", $("month").classList.contains("month-due"));   // nova naprava v zaključenem mesecu
   b.classList.toggle("warn", $("customers").classList.contains("cust-due"));   // stranka z bližnjim rokom
@@ -6346,11 +6575,19 @@ async function importGutachten(files) {
   // najprej poročila, šele nato seznam prebranih – če poročila ne gredo v shrambo, se datoteke ob naslednjem uvozu preberejo znova
   const gutOk = await saveGut(Object.assign(g, {last: localDateStr(new Date())}));
   if (gutOk) await bigSet(GUT_SEEN_KEY, JSON.stringify(seen));
-  try { localStorage.setItem(GUT_REP_KEY, JSON.stringify({at: nowStamp(), total: files.length, counted: counted.length, skip, dups})); } catch (e) {}
+  // preskočene iz prejšnjih uvozov (druge mape/leta) ostanejo; datoteke tega uvoza se zamenjajo z novim izidom
+  const prevRep = gutLastRep(), nowNames = new Set(files.map(f => f.name));
+  // preskočene brez leta (ne v poročilu ne v imenu) dobijo leto, ki prevladuje v tem uvozu
+  const yc = {}; counted.forEach(n => { const x = g.items["f:" + n]; if (x && x.d) yc[x.d.slice(0, 4)] = (yc[x.d.slice(0, 4)] || 0) + 1; });
+  const yMain = Object.keys(yc).sort((a, b) => yc[b] - yc[a])[0] || "";
+  skip.forEach(s => { if (!g.items["f:" + s[0]] && !/\b20\d\d\b/.test(s[0]) && yMain) s[2] = yMain; });
+  const skipAll = (prevRep && prevRep.skip || []).filter(s => !nowNames.has(s[0])).concat(skip);
+  try { localStorage.setItem(GUT_REP_KEY, JSON.stringify({at: nowStamp(), total: files.length, counted: counted.length, skip: skipAll, dups})); } catch (e) {}
   renderAll();
   if (!gutOk) return;   // opozorilo »pomnilnik poln« je že prikazano
   notify([`✓ ${files.length} PDF`, `${counted.length} ${t.gutCounted}`, nNew ? `${nNew} ${t.gutNew}` : "",
-    skip.length ? `${skip.length} ${t.gutSkippedN}` : ""].filter(Boolean).join(" · "));
+    skip.length ? `${skip.length} ${t.gutSkippedN}` : "",
+    dupsNow.filter(d => !d[2]).length ? `⚠ ${dupsNow.filter(d => !d[2]).length}× ${{sl: "dvojnik", de: "doppelt", en: "duplicate", hr: "duplikat"}[lang()]}` : ""].filter(Boolean).join(" · "));
 }
 // Pregled zadnjega uvoza: PDF v mapi = šteto + preskočeno (seznam z razlogom)
 // Datoteke zadnjega uvoza (samo v spominu – nič se ne shrani); po ponovnem nalaganju strani klik samo kopira ime.
@@ -6362,10 +6599,43 @@ async function gutCopyName(name) {
   catch (e) { try { const ta = document.createElement("textarea"); ta.value = name; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } catch (e2) {} }
   notify(`${L}: ${name}`);
 }
-function gutRepHTML() {
-  const t = words(), r = gutLastRep(), R = GUT_RESCAN_W[lang()];
-  if (!r) return "";
+function gutRepHTML(year) {
+  const t = words(), r0 = gutLastRep(), R = GUT_RESCAN_W[lang()];
+  if (!r0) return "";
   const items = gutState().items;
+  // 9.12.2026: številke za izbrano leto – preskočene po datumu poročila (dvojniki) ali letu v imenu datoteke; brez leta → v vseh letih
+  const skipY = (n, y0) => { const x = items["f:" + n]; if (x && x.d) return x.d.slice(0, 4); const m = String(n).match(/\b(20\d\d)\b/); return m ? m[1] : (y0 || ""); };
+  const ySkip = (r0.skip || []).filter(([n, , y0]) => { const y = skipY(n, y0); return !year || !y || y === year; });
+  const yCount = year ? gutYearItems(year).length : r0.counted;
+  const r = Object.assign({}, r0, {skip: ySkip, counted: yCount, total: yCount + ySkip.length});
+  // 9.12.2026: jasno opozorilo – dvojnik = starejša verzija istega poročila (npr. shranjeno brez napake, nato z napako »(2)«)
+  const dupN = ySkip.filter(s => /^(dvojnik|duplikat|duplicate)/i.test(String(s[1] || ""))).length;
+  const DW = {sl: `⚠ ${dupN}× isto poročilo shranjeno dvakrat – šteje novejša verzija. Starejšo datoteko izbriši iz mape (seznam ▾ spodaj, 🔍 kopira ime).`,
+    de: `⚠ ${dupN}× derselbe Bericht doppelt gespeichert – gezählt wird die neuere Version. Ältere Datei aus dem Ordner löschen (Liste ▾ unten, 🔍 kopiert den Namen).`,
+    en: `⚠ ${dupN}× the same report saved twice – the newer version counts. Delete the older file from the folder (list ▾ below, 🔍 copies the name).`,
+    hr: `⚠ ${dupN}× isti izvještaj spremljen dvaput – broji se novija verzija. Stariju datoteku obriši iz mape (spisak ▾ ispod, 🔍 kopira ime).`}[lang()];
+  let dupWarn = dupN ? `<p class="gut-dupwarn">${esc(DW)}</p>` : "";
+  // 9.12.2026: možen dvojnik – ista naprava (Anlagennummer), isti dan, ista vrsta pregleda, a različna poročila (nova številka dokumenta)
+  if (year) {
+    const grp = new Map();
+    gutYearItems(year).forEach(x => {
+      if (x.k === "z" || !x.an) return;
+      // samo redni/izredni/nesreča: več AUWAE ali AW na isti dan je običajno (različne predelave, več oseb)
+      const kind = gutKind(x); if (kind === "aw" || kind === "auwae") return;
+      const key = `${x.an}|${gutAddrKey(x.a)}|${x.dr || x.d}|${kind}`;
+      (grp.get(key) || grp.set(key, []).get(key)).push(x);
+    });
+    const sus = [...grp.values()].filter(g => g.length > 1);
+    if (sus.length) {
+      const SW = {sl: [`⚠ ${sus.length}× ista naprava, isti dan, dve poročili – preveri, ali je eno odveč`, "Če je, starejšo datoteko izbriši iz mape."],
+        de: [`⚠ ${sus.length}× gleiche Anlage, gleicher Tag, zwei Berichte – prüfen, ob einer überflüssig ist`, "Falls ja, ältere Datei aus dem Ordner löschen."],
+        en: [`⚠ ${sus.length}× same device, same day, two reports – check whether one is extra`, "If so, delete the older file from the folder."],
+        hr: [`⚠ ${sus.length}× isti uređaj, isti dan, dva izvještaja – provjeri je li jedan višak`, "Ako jest, stariju datoteku obriši iz mape."]}[lang()];
+      const tm = x => x.pt ? new Date(x.pt).toLocaleString("de-AT", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "";
+      dupWarn += `<details class="gut-dupwarn gut-sus"><summary>${esc(SW[0])}</summary><p class="muted">${esc(SW[1])}</p>` +
+        sus.map(g => `<ul>${g.sort((a, b) => (a.pt || 0) - (b.pt || 0)).map(x => `<li>📄 ${esc(x.f || "")} <small>${esc(tm(x))}</small></li>`).join("")}</ul>`).join("") + `</details>`;
+    }
+  }
   const A = {sl: ["✓ Štej", "Odstrani s seznama (datoteko sem izbrisal iz mape)", "Vseeno štej to poročilo"],
     de: ["✓ Zählen", "Aus der Liste entfernen (Datei aus dem Ordner gelöscht)", "Dieses Gutachten trotzdem zählen"],
     en: ["✓ Count", "Remove from list (file deleted from the folder)", "Count this report anyway"],
@@ -6380,7 +6650,7 @@ function gutRepHTML() {
     `<button type="button" class="small" data-gact="drop" title="${esc(A[1])}" aria-label="${esc(A[1])}">✕</button></span></li>`).join("") +
     (r.dups || []).map(a => `<li><span>${esc(a.join(" = "))}</span><small>${esc(t.gutWhyDup)}</small></li>`).join("");
   // ena urejena vrstica: PDF v mapi | šteto | preskočeno ▾ (vsak del ostane v svoji vrsti)
-  return `<details class="gut-rep" id="gutRep" ${detailsOpen("gutRep") ? "open" : ""}><summary><span><small>📁 ${esc(t.gutInFolder)}</small><b>${r.total}</b></span>` +
+  return dupWarn + `<details class="gut-rep" id="gutRep" ${detailsOpen("gutRep") ? "open" : ""}><summary><span><small>📁 ${esc(t.gutInFolder)}</small><b>${r.total}</b></span>` +
     `<span><small>✓ ${esc(t.gutCounted)}</small><b>${r.counted}</b></span>` +
     `<span class="gut-rep-sk"><small>${esc(t.gutSkippedN)}${rows ? " ▾" : ""}</small><b>${r.skip.length}</b></span></summary>` +
     (rows ? `<ul>${rows}</ul>` : `<p class="muted">${esc(t.gutAllCounted)}</p>`) +
@@ -6506,7 +6776,7 @@ function gutHTML(yearArg, exp) {
     <div class="gut-body">
       ${exp ? "" : `<div class="gut-top">${yearSel}<span class="gut-last ${due ? "due" : ""}">${esc(lastTxt)}</span>
         <button type="button" class="gut-btn ${due ? "due" : ""}" id="gutImport">⤴ ${esc(t.gutImport)}</button></div>
-      ${gutRepHTML()}`}
+      ${gutRepHTML(year)}`}
       <div class="gut-tiles gut-tiles3"><div><small>${esc(t.gutReports)}</small><b>${n0(all.length)}</b></div><div><small>${esc(t.gutDevices)}</small><b>${n0(devs.length)}</b></div><div><small>${esc(t.gutAddr)}</small><b>${n0(addr)}</b></div></div>
       ${gutDistrictHTML(list, exp)}
       <div class="gut-lbl">${esc(t.gutByType)}</div>
@@ -7147,8 +7417,6 @@ function applyLanguage() {
   $("monthLabel").textContent = t.month;
   $("searchLabel").textContent = t.search;
   $("search").placeholder = "🔍 " + t.searchPh;
-  $("deviceCountLabel").textContent = t.deviceCount;
-  $("deviceCount").placeholder = t.deviceCountAuto;
   $("radiusLabel").textContent = t.radius;
   fillRadius();
   $("languageLabel").textContent = t.language;
