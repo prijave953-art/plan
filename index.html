@@ -1252,7 +1252,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 19:37 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 19:39 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -1350,6 +1350,21 @@
             <div class="dropdown-panel"><div class="termini-list" id="abnahmeList"></div></div>
           </details>
         </div>
+        <!-- Dnevni plan (kompakten) pod »Prevzem« (9.12.2026, prej pod statistiko) -->
+        <div class="plan-box" id="planBox">
+          <div class="plan-box-head">
+            <h2 id="planTitle">Dnevni plan</h2>
+            <span class="total" id="planTotal"></span>
+            <!-- prava povezava (ne gumb): iPad in objavljena stran ne dovolita window.open -->
+            <a class="maps-go route-go" id="maps" href="https://www.google.com/maps" target="_blank" rel="noopener" role="button" hidden>🧭 Pot</a>
+            <span class="muted sync-state" id="syncState" hidden></span>
+          </div>
+          <div id="plan"></div>
+          <div class="plan-box-buttons">
+            <button class="small primary" id="clearDone">🏁 Zaključi dan</button>
+            <button class="small" id="clearPlan">Izprazni plan</button>
+          </div>
+        </div>
       </div>
       <div class="stack">
         <div class="mob-hide">
@@ -1367,21 +1382,6 @@
           </details>
         </div>
         <div class="stats" id="stats"></div>
-        <!-- Dnevni plan (kompakten) pod statistiko -->
-        <div class="plan-box" id="planBox">
-          <div class="plan-box-head">
-            <h2 id="planTitle">Dnevni plan</h2>
-            <span class="total" id="planTotal"></span>
-            <!-- prava povezava (ne gumb): iPad in objavljena stran ne dovolita window.open -->
-            <a class="maps-go route-go" id="maps" href="https://www.google.com/maps" target="_blank" rel="noopener" role="button" hidden>🧭 Pot</a>
-            <span class="muted sync-state" id="syncState" hidden></span>
-          </div>
-          <div id="plan"></div>
-          <div class="plan-box-buttons">
-            <button class="small primary" id="clearDone">🏁 Zaključi dan</button>
-            <button class="small" id="clearPlan">Izprazni plan</button>
-          </div>
-        </div>
       </div>
     </div>
 
