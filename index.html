@@ -492,8 +492,21 @@
   .sug-sticky { position: sticky; top: var(--topbar-h, 0px); z-index: 30; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     margin: 0 -6px; padding: 6px; background: #fff; border-bottom: 1px solid #e3e8ee; box-shadow: 0 3px 5px -4px rgba(0,0,0,.25); }
   .sug-sticky h2 { margin: 0; }
-  .sug-count { background: #e3f1e4; color: #1f5f22; border-radius: 12px; padding: 2px 10px; font-weight: 600; font-size: .8rem; white-space: nowrap; }
-  .sug-count.zero { background: #eef1f4; color: #5d6b7a; }
+  .sug-bat { display: inline-flex; align-items: center; }
+  .sug-bat .sb-body { position: relative; width: 150px; height: 30px; border: 2px solid #2e7d32; border-radius: 7px; background: #f1f5f2; overflow: hidden; }
+  .sug-bat .sb-fill { position: absolute; inset: 0 auto 0 0; background: #66bb6a; transition: width .4s; }
+  .sug-bat .sb-seg { position: absolute; inset: 0; display: grid; }
+  .sug-bat .sb-seg i { border-right: 1.5px solid rgba(255,255,255,.8); }
+  .sug-bat .sb-seg i:last-child { border: 0; }
+  .sug-bat .sb-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0f3d13; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .sug-bat .sb-tip { width: 4px; height: 12px; background: #2e7d32; border-radius: 0 2px 2px 0; }
+  .sug-bat .sb-h { margin-left: 8px; color: #5d6b7a; font-size: .78rem; white-space: nowrap; }
+  .sug-bat.zero .sb-body { border-color: #9aa7b4; } .sug-bat.zero .sb-tip { background: #9aa7b4; } .sug-bat.zero .sb-txt { color: #5d6b7a; }
+  .sug-bat.gold .sb-body { border-color: #f9a825; box-shadow: 0 0 10px rgba(249,168,37,.6); }
+  .sug-bat.gold .sb-fill { background: linear-gradient(90deg, #66bb6a, #fdd835, #66bb6a); background-size: 200% 100%; animation: sbShine 2s linear infinite; }
+  .sug-bat.gold .sb-tip { background: #f9a825; }
+  @keyframes sbShine { to { background-position: -200% 0; } }
+  .sb-spark { position: fixed; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; z-index: 2000; }
   /* 9.12.2026: 🗄 Arhiv */
   .arch-box { margin-top: 8px; border: 1px solid #c9d3de; border-radius: 8px; padding: 6px 8px; background: #fbfcfd; }
   .arch-box > summary { display: flex; justify-content: space-between; cursor: pointer; font-weight: 600; font-size: .82rem; }
@@ -1217,7 +1230,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 17:16 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 17:37 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -1355,7 +1368,7 @@
   </section>
 
   <section>
-    <div class="sug-sticky"><h2 id="suggestionsTitle">Predlogi</h2><span class="sug-count zero" id="sugCount"></span></div>
+    <div class="sug-sticky"><h2 id="suggestionsTitle">Predlogi</h2><span class="sug-bat zero" id="sugCount"></span></div>
     <p class="muted" id="suggestionsHint"></p>
     <div class="urg-legend" id="urgLegend"><span id="urgLegendStart">dovolj časa</span><span class="bar"></span><span id="urgLegendEnd">rok se izteka</span><span class="over"></span><span id="urgLegendOver">rok potekel</span></div>
     <div class="buttons propose-row">
@@ -4274,13 +4287,38 @@ function renderSuggestions() {
   if (window.ResizeObserver) new ResizeObserver(set).observe(bar);
   window.addEventListener("resize", set);
 })();
+// 9.12.2026: števec kot baterija (polni se do dnevnega cilja 7, petek 3); nad ciljem zlata + ognjemet ob vsakem +
+let sugPrev = null, sugBoomAt = 0;
 function renderSugCount() {
   const el = $("sugCount"); if (!el) return;
   const W = {sl: "izbranih", de: "ausgewählt", en: "selected", hr: "odabrano"}[lang()];
+  const n = plan.length, goal = dailyLimit();
+  // zlata + ognjemet: nad dnevnim ciljem (pon–čet od 8., petek od 4. naprave)
+  const boomFrom = goal + 1;
   const min = plan.reduce((s, x) => s + minutesOf(x), 0);
   const h = (min / 60).toLocaleString(LOCALES[lang()] || "sl-SI", {maximumFractionDigits: 1});
-  el.textContent = `✓ ${plan.length} ${W} · ${h} h`;
-  el.classList.toggle("zero", !plan.length);
+  el.className = "sug-bat" + (n >= boomFrom ? " gold" : "") + (!n ? " zero" : "");
+  el.title = `${n} ${W} · ${h} h`;
+  el.innerHTML = `<span class="sb-body"><span class="sb-fill" style="width:${Math.min(n / goal, 1) * 100}%"></span>` +
+    `<span class="sb-seg" style="grid-template-columns:repeat(${goal},1fr)">${"<i></i>".repeat(goal)}</span>` +
+    `<span class="sb-txt">✓ ${n} / ${goal}</span></span><span class="sb-tip"></span><span class="sb-h">${esc(h)} h</span>`;
+  if (sugPrev !== null && n > sugPrev && n >= boomFrom && Date.now() - sugBoomAt < 5000) sugFireworks(el.querySelector(".sb-body"));
+  sugPrev = n;
+}
+function sugFireworks(anchor) {
+  if (!anchor || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  const r = anchor.getBoundingClientRect(), C = ["#e53935", "#fdd835", "#43a047", "#1e88e5", "#8e24aa", "#fb8c00"];
+  for (let k = 0; k < 3; k++) setTimeout(() => {
+    const ox = r.left + r.width / 2 + (Math.random() - .5) * 120, oy = r.top + r.height / 2 - 10 - Math.random() * 20;
+    for (let i = 0; i < 22; i++) {
+      const s = document.createElement("div"), a = Math.PI * 2 * i / 22, v = 40 + Math.random() * 30;
+      s.className = "sb-spark"; s.style.background = C[(Math.random() * C.length) | 0]; s.style.left = ox + "px"; s.style.top = oy + "px";
+      document.body.appendChild(s);
+      if (!s.animate) { setTimeout(() => s.remove(), 900); continue; }
+      s.animate([{transform: "translate(0,0)", opacity: 1}, {transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 20}px)`, opacity: 0}],
+        {duration: 900 + Math.random() * 300, easing: "cubic-bezier(.2,.7,.4,1)"}).onfinish = () => s.remove();
+    }
+  }, k * 220);
 }
 function renderCoordination() {
   const list = TICKETS
@@ -4971,6 +5009,7 @@ window.toggleDone = (ids, value) => {
   if (value) showToast(`✓ ${words().toastDone}: ${shortName(ids)}`);
 };
 window.addTicket = async ids => {
+  sugBoomAt = Date.now();   // ognjemet samo ob ročnem »+« (ne ob menjavi dneva ali uvozu)
   const ny = ids.split(",").map(id => TICKETS.find(x => x.id === id)).filter(x => x && isNextYear(x));
   if (ny.length) {
     const yr = inspYear(ny[0]), cur = yr - 1;
@@ -4988,7 +5027,7 @@ window.addTicket = async ids => {
   remember();
   let added = 0;
   ids.split(",").forEach(id => {
-    if (plan.length >= dailyLimit()) return;
+    // 9.12.2026: brez omejitve – na terenu lahko vedno dodaš
     const ticket = TICKETS.find(x => x.id === id);
     if (ticket && !plan.some(x => x.id === id)) { plan.push(ticket); justAdded.add(id); added++; }
   });
