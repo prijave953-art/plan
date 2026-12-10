@@ -1363,7 +1363,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 16:01 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 16:15 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -2634,14 +2634,28 @@ function cdWords() {
 let cdDraft = null;
 function cdHTML() {
   const W = cdWords(), s = cdDraft, have = new Set(s.list.map(e => String(e.l).toLowerCase()));
-  const pick = [...new Set(TICKETS.map(x => x.customer).filter(Boolean))].filter(c => !have.has(c.toLowerCase()) && !customerDeadlineIn(c, s.list)).sort((a, b) => a.localeCompare(b));
+  // vse stranke, ki so bile kdaj na listi (✓ = nima več odprtih naprav)
+  const open = new Set(TICKETS.filter(x => x.customer && !completed[x.id]).map(x => x.customer));
+  const pick = knownCustomers().filter(c => !have.has(c.toLowerCase()) && !customerDeadlineIn(c, s.list));
   return `<div class="cd-head"><b>⚙ ${esc(W.title)}</b><button type="button" data-cd="close" aria-label="${esc(W.close)}">✕</button></div><div class="cd-body">` +
     `<p class="cd-info">${esc(W.info)}</p><label class="cd-on"><span>${esc(W.on)}</span><input type="checkbox" id="cdOn" ${s.on !== false ? "checked" : ""}></label>` +
     (s.list.length ? s.list.map((e, i) => `<div class="cd-row"><input type="text" data-cdl="${i}" value="${esc(e.l)}" aria-label="${esc(W.name)}">` +
       `<input type="text" data-cdd="${i}" value="${esc(e.d || "")}" placeholder="${esc(W.date)}" aria-label="${esc(W.date)}"><button type="button" class="cd-x" data-cdx="${i}" aria-label="✕">✕</button>` +
       `<small>${esc(W.keys)}: <input type="text" data-cdk="${i}" value="${esc((e.k || []).join(", "))}"></small></div>`).join("") : `<p class="muted">${esc(W.empty)}</p>`) +
-    `<select id="cdAdd"><option value="">${esc(W.add)}</option>${pick.map(c => `<option>${esc(c)}</option>`).join("")}</select>` +
+    `<select id="cdAdd"><option value="">${esc(W.add)}</option>${pick.map(c => `<option value="${esc(c)}">${esc(c)}${open.has(c) ? "" : " ✓"}</option>`).join("")}</select>` +
     `<button type="button" class="primary cd-save" data-cd="save">${esc(W.save)}</button></div>`;
+}
+// 10.12.2026: znane stranke = trenutna lista + Excel zgodovina v Arhivu + vse, ki jih je naprava kdaj videla (ostanejo tudi po zaključku)
+const CUSTSEEN_KEY = "inspectionPlanner_custSeen";
+function knownCustomers() {
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem(CUSTSEEN_KEY) || "[]") || []; } catch (e) {}
+  const all = new Set(seen), n0 = all.size;
+  TICKETS.forEach(x => { if (x.customer) all.add(x.customer); });
+  try { Object.values(terminLog()).forEach(e => { if (e && e.s === "x" && e.c) all.add(e.c); }); } catch (e) {}
+  const out = [...all].sort((a, b) => a.localeCompare(b));
+  if (all.size !== n0) try { localStorage.setItem(CUSTSEEN_KEY, JSON.stringify(out)); } catch (e) {}
+  return out;
 }
 function customerDeadlineIn(c, list) { const n = c.toLowerCase(); return list.some(e => (e.k || []).some(k => k && new RegExp(`(^|[^\\p{L}\\d])${reEsc(k)}($|[^\\p{L}\\d])`, "u").test(n))); }
 function cdRead() {
@@ -2728,7 +2742,7 @@ function fillMonths() { fillMulti("month"); }
 const customers = [...new Set(TICKETS.map(t => t.customer).filter(Boolean))]
   .sort((a, b) => a.localeCompare(b));
 // Kunde: izbrane stranke → prikazane samo njihove naprave/naslovi (ne glede na mesec ali leto).
-function fillCustomers() { fillMulti("customers"); }
+function fillCustomers() { fillMulti("customers"); try { knownCustomers(); } catch (e) {} }
 
 // ---------- Logika ----------
 
