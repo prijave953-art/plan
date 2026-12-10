@@ -1175,6 +1175,14 @@
   .stg-group.urg .ticket.urg { border-left-width: 0; background: transparent; }
   .plan-box .ticket.urg { border-left-width: 5px; }
   .ticket.done.urg { background: transparent; }
+  .badge.due-badge { background: #a12626; color: #fff; font-weight: 700; white-space: nowrap; font-size: .82rem; padding: 3px 10px; cursor: pointer; }
+  .badge.due-badge.soon { animation: dueBlink 1.4s ease-in-out infinite; }
+  @keyframes dueBlink { 50% { background: #e2534f; box-shadow: 0 0 0 3px rgba(226,83,79,.25); } }
+  .due-note { font-size: .8rem; color: #a12626; margin-top: 2px; }
+  .proposal-box.due-box { border-color: #a12626; } .proposal-box.due-box .proposal-title { color: #a12626; }
+  .fail-reason.due-reason { border: 1.5px solid #a12626 !important; background: #fff6f6; flex-wrap: wrap; }
+  .fail-reason.due-reason .due-opt { color: #8a96a3; font-size: .72rem; margin-left: 6px; }
+  .fail-reason.due-reason input[type=date] { width: auto; padding: 2px 6px; margin-left: 4px; min-height: 0; }
   .badge.urg-badge { color: #fff; font-weight: 600; white-space: nowrap; font-size: .85rem; padding: 3px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
   .urg-month { color: var(--urg); font-weight: 600; }
   .plan-box .badge.urg-badge, .stg-group .ticket .badge.urg-badge { display: none; }
@@ -1200,6 +1208,22 @@
   .ics-row { gap: 6px; }
   .ics-row #icsInfo, .ics-row #listInfo { font-size: .78rem !important; line-height: 1.3; }
   /* Stranke z rokom (od 1.11.): obarvane v meniju, polje "Stranka" utripa */
+  .checklist .cd-open { display: block; width: 100%; margin: 4px 0 6px; padding: 7px 8px; border: 1px dashed #0b4f8a; border-radius: 8px; background: #f5f9fd; color: #0b4f8a; font-weight: 600; font-size: .82rem; text-align: center; min-height: 0; }
+  .cd-win { border: 0; border-radius: 14px; padding: 0; width: min(460px, 96vw); max-height: 90vh; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+  .cd-win::backdrop { background: rgba(10,25,45,.45); }
+  .cd-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #e3ebf3; position: sticky; top: 0; background: #fff; }
+  .cd-head b { flex: 1; color: #12345a; } .cd-head button { width: auto !important; min-height: 0 !important; padding: 2px 10px !important; }
+  .cd-body { padding: 10px 14px 14px; }
+  .cd-info { font-size: .78rem; color: #5d6b7a; margin: 0 0 8px; }
+  .cd-on { display: flex !important; justify-content: space-between; align-items: center; font-size: .86rem; padding: 4px 0 8px; }
+  .cd-on input { width: auto; }
+  .cd-row { display: grid; grid-template-columns: 1fr 90px 32px; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #e3ebf3; }
+  .cd-row input { min-height: 0; padding: 5px 7px; font-size: .86rem; }
+  .cd-row small { grid-column: 1 / 3; color: #8a96a3; font-size: .72rem; display: flex; gap: 4px; align-items: center; }
+  .cd-row small input { flex: 1; padding: 2px 6px; font-size: .72rem; border-color: #e3ebf3; }
+  .cd-x { width: auto !important; min-height: 0 !important; padding: 3px 8px !important; color: #a12626; border-color: #e0b4b4 !important; background: #fff; }
+  #cdAdd { width: 100%; margin-top: 10px; }
+  .cd-save { width: 100%; margin-top: 8px; }
   .checklist label.cust-dl { background: #fff4e5; border-radius: 6px; padding: 4px 6px; margin: 1px 0; }
   .checklist label.cust-dl small { color: #b23c00; font-weight: 500; white-space: nowrap; }
   .checklist label.cust-dl.over { background: #fde8ea; }
@@ -1339,7 +1363,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 15:27 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 16:01 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -2076,7 +2100,7 @@ const TEXT = {
 const STORAGE_KEY = "inspectionPlanner_v3";
 const $ = id => document.getElementById(id);
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch (e) {}
 let origin = saved.origin || "2560 Berndorf";
 // Točne koordinate začetnega naslova (OpenStreetMap): {query, lat, lon, label}
 let originGeo = saved.originGeo || null;
@@ -2577,27 +2601,80 @@ function fillDistricts() {
 const multi = {customers: new Set(), month: new Set()};
 // Stranke z rokom do konca leta (seznam pisarne, 12/2026). Od 1.11. so obarvane in polje "Stranka" utripa,
 // dokler ima katera od njih še odprte naprave. Stranka, ki je (še) ni na listi, se ne pokaže – doda se sama, ko pride z listo.
-const CUSTOMER_DEADLINES = [
-  ["Vienna", "12-04", ["vienna"]],
-  ["Sozialbau", "11-30", ["familie", "vindobona", "wohnbau", "hve", "volksbau", "urbanbau", "sozialbau"]],
-  ["Adamek", "12-09", ["adamek"]],
-  ["Neues Leben", "12-10", ["neues leben"]],
-  ["ÖVW", "12-04", ["övw", "oevw"]],
-  ["RIMMO Prime", "12-04", ["rimmo"]],
-  ["Wien Süd", "12-03", ["wien süd", "wien sued"]],
-  ["GEWOG", "12-11", ["gewog"]],
-  ["Brichard", "12-11", ["brichard"]],   // 9.12.2026: vse zaključeno do 11.12.
-  ["Kager-Knapp", "12-15", ["kager"]],
-  ["Apleona", "12-17", ["apleona"]],
-  ["UNIQA", "12-15", ["uniqa"]]   // "Mitte 12"
-];
+// 10.12.2026: seznam strank z rokom je SAMO na napravi (inspectionPlanner_custDl: {on, list: [{l, d, k: [...]}], at}),
+// ureja se v polju »Stranka« → »⚙ Roki strank«; gre v Kopijo in Pošlji/Prevzemi. Spodnji začetni seznam (2026) je
+// samo v osebni (PC/telefon) verziji – javna aplikacija ga nima (build_aplikacija ga izprazni).
+const CUSTOMER_DL_SEED = [];
+const CUSTDL_KEY = "inspectionPlanner_custDl";
+function custDl() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(CUSTDL_KEY) || "null"); } catch (e) {}
+  if (!s || !Array.isArray(s.list)) {
+    s = {on: true, list: CUSTOMER_DL_SEED.map(([l, d, k]) => ({l, d, k})), at: CUSTOMER_DL_SEED.length ? "2026-12-10 00:00" : ""};
+    if (CUSTOMER_DL_SEED.length) try { localStorage.setItem(CUSTDL_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  return s;
+}
+function saveCustDl(s) { s.at = nowStamp(); try { localStorage.setItem(CUSTDL_KEY, JSON.stringify(s)); } catch (e) {} }
+const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function customerDeadline(name) {
   const n = String(name || "").toLowerCase();
-  const hit = CUSTOMER_DEADLINES.find(([, , keys]) => keys.some(k => new RegExp(`(^|[^\\p{L}\\d])${k}($|[^\\p{L}\\d])`, "u").test(n)));
-  return hit ? {label: hit[0]} : null;   // datumi v seznamu so samo referenca (2026) – ne prikazujemo jih
+  const hit = custDl().list.find(e => (e.k && e.k.length ? e.k : [String(e.l || "").toLowerCase()]).filter(Boolean)
+    .some(k => new RegExp(`(^|[^\\p{L}\\d])${reEsc(k)}($|[^\\p{L}\\d])`, "u").test(n)));
+  return hit ? {label: hit.l} : null;   // datum je samo za informacijo – ne prikazujemo ga v meniju
 }
-function deadlineSeason() { return new Date().getMonth() >= 10; }   // od 1.11. do konca leta
-// Stranka v meniju: samo tiste s še odprtimi napravami (+ izbrane), s številom odprtih naprav; stranke z rokom na vrhu
+function deadlineSeason() { return custDl().on !== false && new Date().getMonth() >= 10; }   // od 1.11. do konca leta
+// ⚙ Okno »Roki strank«
+function cdWords() {
+  return {sl: {title: "Roki strank do konca leta", btn: "Roki strank", edit: "uredi", info: "Shranjeno samo na tej napravi (gre zraven pri Pošlji/Prevzemi in v Kopiji). Od 1.11. so te stranke v polju »Stranka« z ⏰ na vrhu, polje utripa, dokler imajo odprte naprave.", on: "Opomnik od 1.11.", name: "Stranka", date: "Rok", keys: "išče tudi", add: "＋ Dodaj stranko (s tvoje liste)", pick: "– izberi stranko –", save: "Shrani", close: "Zapri", empty: "Seznam je prazen – dodaj stranke, ko pride mail pisarne."},
+    de: {title: "Kundenfristen bis Jahresende", btn: "Kundenfristen", edit: "bearbeiten", info: "Nur auf diesem Gerät gespeichert (auch in Senden/Übernehmen und Sicherung). Ab 1.11. stehen diese Kunden im Feld »Kunde« mit ⏰ oben, das Feld blinkt, solange offene Anlagen da sind.", on: "Erinnerung ab 1.11.", name: "Kunde", date: "Frist", keys: "sucht auch", add: "＋ Kunde hinzufügen (aus deiner Liste)", pick: "– Kunde wählen –", save: "Speichern", close: "Schließen", empty: "Liste leer – Kunden hinzufügen, wenn die Mail vom Büro kommt."},
+    en: {title: "Customer deadlines (year end)", btn: "Customer deadlines", edit: "edit", info: "Stored only on this device (included in Send/Receive and Backup). From 1 Nov these customers show with ⏰ at the top of »Customer«; the field blinks while they have open devices.", on: "Reminder from 1 Nov", name: "Customer", date: "Deadline", keys: "also matches", add: "＋ Add customer (from your list)", pick: "– choose customer –", save: "Save", close: "Close", empty: "List is empty – add customers when the office mail arrives."},
+    hr: {title: "Rokovi kupaca do kraja godine", btn: "Rokovi kupaca", edit: "uredi", info: "Spremljeno samo na ovom uređaju (ide uz Pošalji/Preuzmi i Kopiju). Od 1.11. ovi kupci su u polju »Kupac« s ⏰ na vrhu, polje treperi dok imaju otvorene uređaje.", on: "Podsjetnik od 1.11.", name: "Kupac", date: "Rok", keys: "traži i", add: "＋ Dodaj kupca (s tvoje liste)", pick: "– odaberi kupca –", save: "Spremi", close: "Zatvori", empty: "Popis je prazan – dodaj kupce kad stigne mail ureda."}}[lang()];
+}
+let cdDraft = null;
+function cdHTML() {
+  const W = cdWords(), s = cdDraft, have = new Set(s.list.map(e => String(e.l).toLowerCase()));
+  const pick = [...new Set(TICKETS.map(x => x.customer).filter(Boolean))].filter(c => !have.has(c.toLowerCase()) && !customerDeadlineIn(c, s.list)).sort((a, b) => a.localeCompare(b));
+  return `<div class="cd-head"><b>⚙ ${esc(W.title)}</b><button type="button" data-cd="close" aria-label="${esc(W.close)}">✕</button></div><div class="cd-body">` +
+    `<p class="cd-info">${esc(W.info)}</p><label class="cd-on"><span>${esc(W.on)}</span><input type="checkbox" id="cdOn" ${s.on !== false ? "checked" : ""}></label>` +
+    (s.list.length ? s.list.map((e, i) => `<div class="cd-row"><input type="text" data-cdl="${i}" value="${esc(e.l)}" aria-label="${esc(W.name)}">` +
+      `<input type="text" data-cdd="${i}" value="${esc(e.d || "")}" placeholder="${esc(W.date)}" aria-label="${esc(W.date)}"><button type="button" class="cd-x" data-cdx="${i}" aria-label="✕">✕</button>` +
+      `<small>${esc(W.keys)}: <input type="text" data-cdk="${i}" value="${esc((e.k || []).join(", "))}"></small></div>`).join("") : `<p class="muted">${esc(W.empty)}</p>`) +
+    `<select id="cdAdd"><option value="">${esc(W.add)}</option>${pick.map(c => `<option>${esc(c)}</option>`).join("")}</select>` +
+    `<button type="button" class="primary cd-save" data-cd="save">${esc(W.save)}</button></div>`;
+}
+function customerDeadlineIn(c, list) { const n = c.toLowerCase(); return list.some(e => (e.k || []).some(k => k && new RegExp(`(^|[^\\p{L}\\d])${reEsc(k)}($|[^\\p{L}\\d])`, "u").test(n))); }
+function cdRead() {
+  const box = $("cdWin"); if (!box || !cdDraft) return;
+  cdDraft.on = !!(box.querySelector("#cdOn") || {}).checked;
+  cdDraft.list.forEach((e, i) => {
+    const g = a => box.querySelector(`[data-${a}="${i}"]`);
+    if (g("cdl")) e.l = g("cdl").value.trim();
+    if (g("cdd")) e.d = g("cdd").value.trim();
+    if (g("cdk")) e.k = g("cdk").value.split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+  });
+}
+function cdRender() { $("cdWin").innerHTML = cdHTML(); }
+window.openCustDl = () => {
+  cdDraft = JSON.parse(JSON.stringify(custDl()));
+  let d = $("cdWin");
+  if (!d) { d = document.createElement("dialog"); d.id = "cdWin"; d.className = "cd-win"; document.body.appendChild(d); }
+  cdRender(); $("customers").open = false; d.showModal();
+};
+document.addEventListener("click", event => {
+  const tg = event.target;
+  if (tg.closest("[data-cdopen]")) { event.preventDefault(); event.stopPropagation(); openCustDl(); return; }
+  if (!tg.closest("#cdWin")) return;
+  const x = tg.closest("[data-cdx]"); if (x) { cdRead(); cdDraft.list.splice(Number(x.dataset.cdx), 1); cdRender(); return; }
+  const a = tg.closest("[data-cd]"); if (!a) return;
+  if (a.dataset.cd === "save") { cdRead(); cdDraft.list = cdDraft.list.filter(e => e.l); saveCustDl(cdDraft); fillCustomers(); renderAll(); }
+  $("cdWin").close();
+});
+document.addEventListener("change", event => {
+  if (event.target.id !== "cdAdd" || !event.target.value) return;
+  cdRead(); const c = event.target.value;
+  cdDraft.list.push({l: c, d: "", k: [c.toLowerCase()]}); cdRender();
+});// Stranka v meniju: samo tiste s še odprtimi napravami (+ izbrane), s številom odprtih naprav; stranke z rokom na vrhu
 function customerOptions() {
   const cnt = {};
   TICKETS.forEach(x => { if (x.customer && !completed[x.id]) cnt[x.customer] = (cnt[x.customer] || 0) + 1; });
@@ -2610,6 +2687,7 @@ function customerOptions() {
 const multiOptions = {customers: customerOptions,
   month: () => MONTHS[lang()].map((name, i) => ({value: String(i + 1), label: name}))};
 const multiAllLabel = {customers: () => words().allCustomers, month: () => words().allMonths};
+function cdBtn() { const W = cdWords(); return `<button type="button" class="cd-open" data-cdopen="1">⚙ ${esc(W.btn)} (${custDl().list.length}) – ${esc(W.edit)} …</button>`; }
 function fillMulti(id) {
   const set = multi[id], options = multiOptions[id](), t = words();
   const isCust = id === "customers";
@@ -2619,8 +2697,9 @@ function fillMulti(id) {
   if (monthHTML) $(id + "Panel").innerHTML = monthHTML;
   else $(id + "Panel").innerHTML =
     `<label class="msel-all"><input type="checkbox" data-all ${set.size ? "" : "checked"}> ${esc(allLabel)}</label>` +
-    options.map(o => `<label class="${o.dl ? "cust-dl" : ""}"><input type="checkbox" value="${esc(o.value)}" ${set.has(o.value) ? "checked" : ""}> ` +
-      `<span>${o.dl ? "⏰ " : ""}${esc(o.label)}</span></label>`).join("");
+    options.map((o, i) => `<label class="${o.dl ? "cust-dl" : ""}"><input type="checkbox" value="${esc(o.value)}" ${set.has(o.value) ? "checked" : ""}> ` +
+      `<span>${o.dl ? "⏰ " : ""}${esc(o.label)}</span></label>` + (isCust && o.dl && !(options[i + 1] && options[i + 1].dl) ? cdBtn() : "")).join("") +
+    (isCust && !options.some(o => o.dl) ? cdBtn() : "");
   const chosen = options.filter(o => set.has(o.value)).map(o => o.label);
   $(id + "Summary").textContent = !chosen.length ? allLabel
     : chosen.length <= 2 ? chosen.join(", ") : `${chosen.length} ${t.nSelected}`;
@@ -3496,7 +3575,7 @@ function groupHTML(group, options = {}) {
   const u = urgencyOf(group, $("date").value);
   return `<div class="stg-group ${options.proposed ? "proposed" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="stg-head">
-      <span class="stg-title"><strong>${addrHTML(group, options)}</strong> · ${group.length} ${t.stiegenMerged} · ${formatTime(minutes)} ${urgencyBadge(u)}${terminBtn}</span>
+      <span class="stg-title"><strong>${addrHTML(group, options)}</strong> · ${group.length} ${t.stiegenMerged} · ${formatTime(minutes)} ${urgencyBadge(u)}${dueBadge(group)}${terminBtn}</span>
       ${action}
     </div>
     ${group.map(x => ticketHTML([x], options)).join("")}
@@ -3557,7 +3636,7 @@ function ticketHTML(group, options = {}) {
   return `<div class="ticket ${doneClass} ${proposedClass} ${fromCal ? "from-cal" : ""} ${nyYear ? "next-year" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""} ${options.action === "pick" && group.every(x => proposalSkip.has(x.id)) ? "skipped" : ""}" data-tid="${ids}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="ticket-actions">${typeIconsHTML(group)}</div>
     <div class="ticket-info">
-      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : urgencyBadge(u)} ${failBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
+      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : urgencyBadge(u)} ${failBadge(group)}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
       ${fromCal ? `<div class="tf-alert cal-alert">⚠ ${esc(t.notOnListLong)}</div>` : ""}
       <div>${customerText} · ${districtText} · ${esc(typeName)} · ${count}</div>
       <div class="muted">${t.factory}: ${esc(group.map(x => x.factory).join(", "))} · ${t.monthShort}: <span class="urg-month">${monthText}</span>${specialOrder ? ` · ${esc(specialOrder)}` : ""}${distanceKm(first) !== null ? ` · ~${Math.round(distanceKm(first))} km` : ""}</div>
@@ -3648,7 +3727,29 @@ function urgencyBadge(u) {
 }
 // ---------- "⛔ Ni šlo": pregled ni bil mogoč ----------
 const FAIL_DAYS = 14;   // toliko dni se naprava ne predlaga (firmi javimo, ona uredi)
-const FAIL_ICON = {keys: "🔑", broken: "⚙️", access: "🚪", contact: "👤", repair: "🔧", termin: "🤝", other: "✏️"};
+// ===== 📌 Moj rok (10.12.2026): v oknu ⛔ zadnji razlog »Rok – narediti do« =====
+// {id: {d: datum, n: opomba, at}} – samo na tej napravi (+ Kopija, Pošlji/Prevzemi). Naprava ne gre med ⛔:
+// ostane v Predlogih, na vrhu v okvirju »📌 Moj rok«, 3 dni pred rokom utripa; ko je ✓, rok izgine.
+const DUE_KEY = "inspectionPlanner_due";
+let dueMap = {};
+try { dueMap = JSON.parse(localStorage.getItem(DUE_KEY) || "{}") || {}; } catch (e) {}
+function saveDue() { try { localStorage.setItem(DUE_KEY, JSON.stringify(dueMap)); } catch (e) {} }
+function dueWords() {
+  return {sl: {reason: "Rok – narediti do", opt: "datum ni obvezen", rem: "opomnik", saved: "📌 Rok shranjen", top: "Moj rok", until: "do", left: "še {n} dni", today: "danes", over: "rok potekel"},
+    de: {reason: "Frist – erledigen bis", opt: "Datum optional", rem: "Erinnerung", saved: "📌 Frist gespeichert", top: "Meine Frist", until: "bis", left: "noch {n} T.", today: "heute", over: "Frist abgelaufen"},
+    en: {reason: "Deadline – do by", opt: "date optional", rem: "reminder", saved: "📌 Deadline saved", top: "My deadline", until: "by", left: "{n} days left", today: "today", over: "deadline passed"},
+    hr: {reason: "Rok – napraviti do", opt: "datum nije obavezan", rem: "podsjetnik", saved: "📌 Rok spremljen", top: "Moj rok", until: "do", left: "još {n} dana", today: "danas", over: "rok istekao"}}[lang()];
+}
+function dueOf(id) { const e = dueMap[id]; return e && (e.d || e.n) && !completed[id] && !failed[id] ? e : null; }
+function dueDays(d) { return Math.round((new Date(d + "T12:00:00") - new Date(localDateStr(new Date()) + "T12:00:00")) / 864e5); }
+function dueBadge(group) {
+  const x = group.find(g => dueOf(g.id)); if (!x) return "";
+  const D = dueWords(), e = dueOf(x.id), n = e.d ? dueDays(e.d) : null, ids = esc(group.filter(g => dueOf(g.id)).map(g => g.id).join(","));
+  const left = n === null ? "" : n < 0 ? D.over : n === 0 ? D.today : D.left.replace("{n}", n);
+  // brez datuma = samo opomnik (brez odštevanja in utripanja)
+  return `<span class="badge due-badge ${n !== null && n <= 3 ? "soon" : ""}" role="button" tabindex="0" title="${esc(e.n || "")}" onclick="openFail('${ids}')">📌 ${n === null ? esc(D.rem) : `${esc(D.until)} ${esc(formatDateShort(e.d))} · ${esc(left)}`}</span>` +
+    (e.n ? `<div class="due-note">📌 »${esc(e.n)}«</div>` : "");
+}const FAIL_ICON = {keys: "🔑", broken: "⚙️", access: "🚪", contact: "👤", repair: "🔧", termin: "🤝", other: "✏️"};
 // 14 dni se šteje od oznake ali od zadnjega "⏳ Še ni urejeno" (f.recheck)
 function failAge(id, refDate) {
   const f = failed[id];
@@ -3681,16 +3782,19 @@ window.openFail = ids => {
   failIds = ids.split(",");
   const t = words();
   const first = TICKETS.find(x => x.id === failIds[0]) || {};
-  const current = failed[failIds[0]] || {};
+  const D = dueWords(), dueCur = !failed[failIds[0]] && dueMap[failIds[0]];
+  const current = failed[failIds[0]] || (dueCur ? {reason: "due", note: dueCur.n || ""} : {});
   $("fdTitle").textContent = "⛔ " + t.failTitle;
   $("fdAddress").textContent = (first.address || "") + (failIds.length > 1 ? ` (${failIds.length} ${t.devices})` : (first.unit ? " – " + first.unit : ""));
   $("fdReasons").innerHTML = Object.keys(FAIL_ICON).map(k =>
-    `<label class="fail-reason"><input type="radio" name="failReason" value="${k}" ${(current.reason || "keys") === k ? "checked" : ""}> ${FAIL_ICON[k]} ${esc((t.failReasons || {})[k] || k)}</label>`).join("");
+    `<label class="fail-reason"><input type="radio" name="failReason" value="${k}" ${(current.reason || "keys") === k ? "checked" : ""}> ${FAIL_ICON[k]} ${esc((t.failReasons || {})[k] || k)}</label>`).join("") +
+    `<label class="fail-reason due-reason"><input type="radio" name="failReason" value="due" ${current.reason === "due" ? "checked" : ""}> 📌 ${esc(D.reason)} ` +
+    `<input type="date" id="fdDue" value="${esc((dueCur && dueCur.d) || "")}"><small class="due-opt">${esc(D.opt)}</small></label>`;
   $("fdNoteLabel").textContent = t.failNote;
   $("fdNote").value = current.note || "";
   $("fdSave").textContent = t.terminSave || "OK";
   $("fdRemove").textContent = t.failRemove;
-  $("fdRemove").hidden = !failIds.some(id => failed[id]);
+  $("fdRemove").hidden = !failIds.some(id => failed[id] || dueMap[id]);
   $("fdCancel").textContent = $("tdCancel").textContent;
   $("failDialog").returnValue = "";
   $("failDialog").showModal();
@@ -3749,7 +3853,16 @@ function applyFail(action) {
   if (action === "save") {
     const reason = (document.querySelector('#fdReasons input[name="failReason"]:checked') || {}).value || "other";
     const note = $("fdNote").value.trim();
+    if (reason === "due") {
+      const d = ($("fdDue") || {}).value || "";
+      const okD = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "";
+      if (okD || note) failIds.forEach(id => { dueMap[id] = {d: okD, n: note, at: nowStamp()}; delete failed[id]; });
+      saveDue(); save(); renderAll();
+      showToast(`${dueWords().saved}: ${shortName(failIds.join(","))}`);
+      return;
+    }
     failIds.forEach(id => {
+      if (dueMap[id]) { delete dueMap[id]; saveDue(); }
       // urejanje obstoječe oznake ohrani njen datum; zapis v letnem dnevniku se posodobi
       const date = (failed[id] && failed[id].date) || $("date").value;
       delete yearLog[`f|${id}|${date}`];
@@ -3760,7 +3873,8 @@ function applyFail(action) {
     // brez skoka strani (3.12.): naprava gre samo v meni »⛔ Potrebna razjasnitev«, sporočilo spodaj z »Razveljavi«
     showToast(`⛔ ${t.failSaved}: ${shortName(failIds.join(","))}${failIds.length > 1 ? " (" + failIds.length + ")" : ""}`);
   } else {
-    failIds.forEach(id => { if (failed[id]) delete yearLog[`f|${id}|${failed[id].date}`]; delete failed[id]; });
+    failIds.forEach(id => { if (failed[id]) delete yearLog[`f|${id}|${failed[id].date}`]; delete failed[id]; delete dueMap[id]; });
+    saveDue();
     notify("");
   }
   save();
@@ -4365,6 +4479,15 @@ function renderSuggestions() {
     terminHTML += `</div>`;
   }
   const addedTopIds = new Set(addedTop.map(x => x.id));
+  // 10.12.2026: 📌 Moj rok – naprave z rokom (najbližji zgoraj), ne glede na filtre
+  const dueTop = TICKETS.filter(x => dueOf(x.id) && !inPlan(x) && !proposedIds.has(x.id) && !terminTopIds.has(x.id))
+    .sort((a, b) => (dueOf(a.id).d || "9999").localeCompare(dueOf(b.id).d || "9999") || compareTickets(a, b));
+  if (dueTop.length) {
+    terminHTML += `<div class="proposal-box due-box"><div class="group-title proposal-title">📌 ${esc(dueWords().top)} · ${dueTop.length} ${esc(t.devices)}</div>`;
+    groupTickets(dueTop, proposedIds).forEach(group => { terminHTML += groupHTML(group, {action: "add", full}); });
+    terminHTML += `</div>`;
+  }
+  dueTop.forEach(x => addedTopIds.add(x.id));
   if (!list.length) {
     $("suggestions").innerHTML = terminHTML + `<p class="muted">${t.none}</p>`;
   } else {
@@ -5133,7 +5256,7 @@ function renderAll() {
 // Pred vsako spremembo plana ali "opravljeno" shranimo prejšnje stanje.
 const undoStack = [];
 function remember() {
-  undoStack.push(JSON.stringify({plan, completed, failed, yearLog, dayClosed, date: $("date").value}));
+  undoStack.push(JSON.stringify({plan, completed, failed, dueMap, yearLog, dayClosed, date: $("date").value}));
   if (undoStack.length > 50) undoStack.shift();
   updateUndo();
 }
@@ -5144,6 +5267,7 @@ function undo() {
   plan = previous.plan;
   completed = previous.completed;
   if (previous.failed) failed = previous.failed;
+  if (previous.dueMap) { dueMap = previous.dueMap; saveDue(); }
   if (previous.yearLog) { yearLog = previous.yearLog; saveYearLog(); }
   // "Zaključi dan" razveljavimo skupaj z datumom
   if ("dayClosed" in previous && previous.dayClosed !== dayClosed) { dayClosed = previous.dayClosed; $("date").value = previous.date; }
@@ -5847,7 +5971,7 @@ function transferPayload(days) {
   const out = {app: "DnevniPlan", v: 1, at: nowStamp(), completed: comp, doneInfo: info, failed: fail,
     plan: plan.map(x => x.id), planDay: localDateStr(new Date()), manualTermini, yearLog: log, yearLogIgnore: [...yearLogIgnore],
     leave: (() => { try { return JSON.parse(localStorage.getItem(LEAVE_KEY) || "null"); } catch (e) { return null; } })(),
-    otlog: otLog(), dayKind: dayKinds()};
+    otlog: otLog(), dayKind: dayKinds(), due: dueMap, custDl: (() => { try { return JSON.parse(localStorage.getItem(CUSTDL_KEY) || "null"); } catch (e) { return null; } })()};
   if (!days) out.gutachten = gutState();
   return out;
 }
@@ -6001,6 +6125,8 @@ async function applyTransfer() {
     if (!f || !f.date) return;
     if (!failed[id] || (failed[id].date || "") < f.date) { failed[id] = f; nFail++; }
   });
+  if (d.custDl && Array.isArray(d.custDl.list)) { let l = null; try { l = JSON.parse(localStorage.getItem(CUSTDL_KEY) || "null"); } catch (e) {} if (!l || String(l.at || "") < String(d.custDl.at || "")) try { localStorage.setItem(CUSTDL_KEY, JSON.stringify(d.custDl)); } catch (e) {} }
+  if (d.due && typeof d.due === "object") { Object.entries(d.due).forEach(([id, e]) => { if (e && (e.d || e.n) && (!dueMap[id] || String(dueMap[id].at || "") < String(e.at || ""))) dueMap[id] = e; }); saveDue(); }
   Object.entries(d.yearLog || {}).forEach(([k, e]) => { if (!yearLog[k]) { yearLog[k] = e; nLog++; } });
   (d.yearLogIgnore || []).forEach(k => yearLogIgnore.add(k));
   if (d.manualTermini && typeof d.manualTermini === "object") Object.assign(manualTermini, d.manualTermini);
