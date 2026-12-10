@@ -523,6 +523,8 @@
   .aw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid #e3ebf3; }
   .aw-head h2 { margin: 0; font-size: 1.15rem; flex: 1; color: #12345a; }
   .aw-ico { font-size: 1.3rem; }
+  .aw-head #awImport { position: relative; }
+  .aw-head #awImport.due::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--ca-red); box-shadow: 0 0 0 2px #fff; }
   .aw-head select, .aw-head button { width: auto !important; min-height: 34px !important; padding: 4px 10px !important; border: 1px solid #c9d6e4; border-radius: 9px; background: #fff; color: #12345a; font: inherit; font-size: .88rem; }
   .aw-tabs { flex-basis: 100%; display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; }
   .aw-tabs button { border-radius: 999px !important; white-space: nowrap; flex: 0 0 auto; }
@@ -1033,6 +1035,8 @@
   @media (prefers-reduced-motion: reduce) { .ticket.from-cal, .tf-alert.cal-alert { animation: none; } }
   /* črtne ikone v zgornjih gumbih (3.12.) */
   .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .route-row #archTop { position: relative; }
+  .route-row #archTop.due::after { content: ""; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--ca-red); box-shadow: 0 0 0 2px #fff; }
   .tb-ico { width: 18px; height: 18px; flex: none; }
   .route-row #gpsTop { flex-direction: column; gap: 3px; }
   .route-row #gpsTop .tb-ico { width: 20px; height: 20px; }
@@ -1078,6 +1082,8 @@
   .proposal-box { margin: 8px 0 16px; padding: 0 8px 8px; border: 1.5px solid var(--ca-red); border-radius: 12px;
     background: var(--ca-red-soft); box-shadow: 0 4px 14px rgba(214, 0, 28, .15); }
   .proposal-box .group-title.proposal-title { margin: 0 -8px 8px; padding: 8px 12px; border-radius: 8px 8px 0 0; font-size: 1rem; font-weight: 600; }
+  .proposal-box.added-box { border-color: #2e8b57; background: #eef8f1; box-shadow: 0 4px 14px rgba(46, 139, 87, .15); }
+  .proposal-box.added-box .group-title.proposal-title { background: #2e8b57; color: #fff; }
   .rest-title { margin: 18px 0 6px; padding-bottom: 4px; font-size: 1rem; font-weight: 600; color: var(--ca-navy); border-bottom: 1px solid var(--ca-line); }
   .district-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 12px 0 4px;
     padding: 6px 10px; border-radius: 8px; color: #fff; background: var(--ca-navy); font-weight: 600; font-size: .95rem; }
@@ -1316,7 +1322,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 9.12.2026 20:36 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 13:37 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -1894,7 +1900,7 @@ const TEXT = {
     hint:"Na vrhu: izabrani filtri, zatim susjedni Bezirki. Crveno = prijedlog za dan.",
     add:"Dodaj", remove:"Ukloni", proposal:"Prijedlog", total:"Ukupno vrijeme", full:"Dnevni plan je pun.",
     clearCustomers:"očisti", addCustomer:"Dodaj još stranku", factory:"Fab. br.", monthShort:"Mjesec",
-    gSelected:"Izabrani Bezirk", gNeighbor:"Susjedni Bezirk", gOther:"Ostali prijedlozi", gAll:"Prijedlozi",
+    addedTop:"Odabrano za dnevni plan", gSelected:"Izabrani Bezirk", gNeighbor:"Susjedni Bezirk", gOther:"Ostali prijedlozi", gAll:"Prijedlozi",
     mDistrict:"Bezirk", mCustomer:"stranka", mMonth:"mjesec", hours:"h", minutes:"min",
     stiege:"Stiege", stiegenAt:"Stiegen na adresi", largeLoc:"Velika lokacija", split:"podijeljeno na više dana",
     stiegenMerged:"Stiegen", allCustomers:"Sve stranke", nCustomers:"izabranih stranaka",
@@ -1940,7 +1946,7 @@ const TEXT = {
     hint:"Na vrhu: izbrani filtri, nato sosednji Bezirki. Rdeče = predlog za dan.",
     add:"Dodaj", remove:"Odstrani", proposal:"Predlog", total:"Skupni čas", full:"Dnevni plan je poln.",
     clearCustomers:"počisti", addCustomer:"Dodaj še stranko", factory:"Tov. št.", monthShort:"Mesec",
-    gSelected:"Izbrani Bezirk", gNeighbor:"Sosednji Bezirk", gOther:"Ostali predlogi", gAll:"Predlogi",
+    addedTop:"Izbrano za dnevni plan", gSelected:"Izbrani Bezirk", gNeighbor:"Sosednji Bezirk", gOther:"Ostali predlogi", gAll:"Predlogi",
     mDistrict:"Bezirk", mCustomer:"stranka", mMonth:"mesec", hours:"h", minutes:"min",
     stiege:"Stiege", stiegenAt:"Stiegen na naslovu", largeLoc:"Velika lokacija", split:"razdeljeno na več dni",
     stiegenMerged:"Stiegen", allCustomers:"Vse stranke", nCustomers:"izbranih strank",
@@ -1986,7 +1992,7 @@ const TEXT = {
     hint:"Oben: gewählte Filter, dann Nachbarbezirke. Rot = Vorschlag für den Tag.",
     add:"Hinzufügen", remove:"Entfernen", proposal:"Vorschlag", total:"Gesamtzeit", full:"Der Tagesplan ist voll.",
     clearCustomers:"zurücksetzen", addCustomer:"Weiteren Kunden hinzufügen", factory:"Fabr.-Nr.", monthShort:"Monat",
-    gSelected:"Ausgewählter Bezirk", gNeighbor:"Nachbarbezirk", gOther:"Weitere Vorschläge", gAll:"Vorschläge",
+    addedTop:"Für den Tagesplan ausgewählt", gSelected:"Ausgewählter Bezirk", gNeighbor:"Nachbarbezirk", gOther:"Weitere Vorschläge", gAll:"Vorschläge",
     mDistrict:"Bezirk", mCustomer:"Kunde", mMonth:"Monat", hours:"h", minutes:"min",
     stiege:"Stiege", stiegenAt:"Stiegen an der Adresse", largeLoc:"Großer Standort", split:"auf mehrere Tage aufgeteilt",
     stiegenMerged:"Stiegen", allCustomers:"Alle Kunden", nCustomers:"Kunden ausgewählt",
@@ -2032,7 +2038,7 @@ const TEXT = {
     hint:"Top: chosen filters, then neighbouring districts. Red = proposal for the day.",
     add:"Add", remove:"Remove", proposal:"Proposal", total:"Total time", full:"The daily plan is full.",
     clearCustomers:"clear", addCustomer:"Add another customer", factory:"Factory no.", monthShort:"Month",
-    gSelected:"Selected district", gNeighbor:"Neighbouring district", gOther:"Other suggestions", gAll:"Suggestions",
+    addedTop:"Selected for the daily plan", gSelected:"Selected district", gNeighbor:"Neighbouring district", gOther:"Other suggestions", gAll:"Suggestions",
     mDistrict:"district", mCustomer:"customer", mMonth:"month", hours:"h", minutes:"min",
     stiege:"Staircase", stiegenAt:"staircases at address", largeLoc:"Large site", split:"split over several days",
     stiegenMerged:"staircases", allCustomers:"All customers", nCustomers:"customers selected",
@@ -4272,7 +4278,8 @@ function renderSuggestions() {
   const t = words();
   const list = candidates();
   // dodane v tej seji prikažemo naprej na istem mestu (z gumbom Razveljavi)
-  const addedBack = plan.filter(x => justAdded.has(x.id) && matchesCustomers(x) && matchesSearch(x) && matchesRadius(x));
+  // 10.12.2026: odkljukane (opravljene) ne kažemo več; dodane so v svojem okvirju na vrhu
+  const addedBack = plan.filter(x => justAdded.has(x.id) && !completed[x.id] && matchesCustomers(x) && matchesSearch(x) && matchesRadius(x));
   const listWithAdded = list.concat(addedBack).sort(compareTickets);
   const limit = dailyLimit();
   // 9.12.2026: brez zaklepanja – »+« vedno deluje; limit (7, petek 3) velja samo za samodejni predlog
@@ -4332,6 +4339,15 @@ function renderSuggestions() {
         (loc && loc !== (e.title || "").trim() ? `<br>${mapsLink(loc, esc(loc))}` : "") + `</div>`;
     });
 
+  // 10.12.2026: »✓ Izbrano za dnevni plan« – naprave, dodane s »+«, na vrhu Predlogov (z ↶ Razveljavi)
+  const addedTop = addedBack.filter(x => !terminTopIds.has(x.id)).sort(compareTickets);
+  if (addedTop.length) {
+    const mins = addedTop.reduce((s, x) => s + minutesOf(x), 0);
+    terminHTML += `<div class="proposal-box added-box"><div class="group-title proposal-title">✓ ${esc(t.addedTop)} · ${addedTop.length} ${esc(t.devices)} · ${formatTime(mins)}</div>`;
+    groupTickets(addedTop, proposedIds).forEach(group => { terminHTML += groupHTML(group, {action: "undoAdd", full}); });
+    terminHTML += `</div>`;
+  }
+  const addedTopIds = new Set(addedTop.map(x => x.id));
   if (!list.length) {
     $("suggestions").innerHTML = terminHTML + `<p class="muted">${t.none}</p>`;
   } else {
@@ -4341,7 +4357,7 @@ function renderSuggestions() {
     // Dodane naprave (V planu) na istem naslovu kot naprava v predlogu prikažemo ob njej,
     // da so Stiege istega naslova vedno skupaj (npr. STG 01 v planu, STG 02 v predlogu).
     const proposedAddresses = new Set(proposed.map(x => x.address));
-    const addedWithProposal = addedBack.filter(x => proposedAddresses.has(x.address));
+    const addedWithProposal = addedBack.filter(x => proposedAddresses.has(x.address) && !addedTopIds.has(x.id));
     const shownWithProposal = new Set(addedWithProposal.map(x => x.id));
 
     // 0. (ODSTRANJENO 1.12.2026 na željo uporabnika) Okvir "⚠ Rok potekel" na vrhu predlogov –
@@ -4395,7 +4411,7 @@ function renderSuggestions() {
 
     // 2. Ostale naprave po Bezirkih: vsak Bezirk svoj naslov (izbrani → sosednji → ostali po PLZ);
     //    znotraj Bezirka ostane vrstni red (termin, rok …).
-    const rest = groupTickets(listWithAdded.filter(x => !proposedIds.has(x.id) && !shownWithProposal.has(x.id) && !overdueIds.has(x.id) && !terminTopIds.has(x.id)), proposedIds);
+    const rest = groupTickets(listWithAdded.filter(x => !proposedIds.has(x.id) && !shownWithProposal.has(x.id) && !overdueIds.has(x.id) && !terminTopIds.has(x.id) && !addedTopIds.has(x.id)), proposedIds);
     const byDistrict = new Map();
     rest.forEach(group => {
       const d = group[0].district || "—";
@@ -4973,10 +4989,12 @@ function renderStats() {
       ${statsSavePrevDue() ? `<button type="button" class="stats-save-prev save-due" id="statsSavePrev" data-year="${new Date().getFullYear() - 1}">💾 ${esc(t.statsSavePrev.replace("{y}", new Date().getFullYear() - 1))}</button>` : ""}
       <div class="stats-row yr-row" title="${esc(t.statsDone)}"><span><i class="yr-check">✓</i></span><b>${yDone.length} ${esc(t.devices)} · ${new Set(yDone.map(e => e.a)).size} ${esc(t.statsAddr)}</b></div>
       ${quotaHTML()}
-      ${awCardHTML()}
     </div>`;
   // 📚 Arhiv (9.12.2026): Poročila, Termini in Arhiv so v svojem oknu; gumb v zgornji vrstici
-  { const ab = $("archTop"); if (ab) { const W = awWords(); ab.title = W.title; const s = ab.querySelector("span"); if (s) s.textContent = W.title; } }
+  // 10.12.2026: gumb pod Mesečno kvoto odstranjen (podvojen); opomnik za uvoz PDF (≥ 7 dni) je rdeča pika na zgornjem gumbu
+  { const ab = $("archTop"); if (ab) { const W = awWords(), days = gutDaysSince(gutState()), due = days !== null && days >= 7;
+    ab.classList.toggle("due", due); ab.title = W.title + (due ? " · 🔔 " + words().gutRemind : "");
+    const s = ab.querySelector("span"); if (s) s.textContent = W.title; } }
   renderArchWin();
   renderFailMenu();
   renderDoneMenu();
@@ -7316,6 +7334,8 @@ function renderArchWin() {
   const keys = "ptros";
   $("awHead").innerHTML = `<span class="aw-ico" aria-hidden="true">📚</span><h2 id="awTitle">${esc(W.title)}</h2>` +
     `<select id="awYear" aria-label="${esc(W.title)}">${yrs.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>` +
+    // 10.12.2026: uvoz PDF tudi v Arhivu (rdeča pika, ko je zadnji uvoz star ≥ 7 dni)
+    `<button type="button" id="awImport" class="${(d => d !== null && d >= 7)(gutDaysSince(gutState())) ? "due" : ""}">📄 ${esc(words().gutImport)}</button>` +
     `<button type="button" id="awSave" data-year="${year}">⬇ ${esc(W.save)}</button><button type="button" id="awClose" aria-label="${esc(W.close)}">✕</button>` +
     `<div class="aw-tabs">${W.tabs.map((t, i) => `<button type="button" class="${awTab === keys[i] ? "on" : ""}" data-awtab="${keys[i]}">${esc(t)}</button>`).join("")}</div>`;
   const b = $("awBody"), keep = awLastTab === awTab ? b.scrollTop : 0;
@@ -7324,18 +7344,13 @@ function renderArchWin() {
   ov.hidden = false; b.scrollTop = keep; awLastTab = awTab;
 }
 // kartica v desnem stolpcu (namesto Poročil in Arhiva): odpre okno; opomnik za uvoz PDF ostane viden
-function awCardHTML() {
-  const W = awWords(), t = words(), y = localDateStr(new Date()).slice(0, 4), days = gutDaysSince(gutState()), due = days !== null && days >= 7;
-  let miss = 0; try { miss = terminYearRows(y).filter(e => e.s === "o" && e.st === "miss").length; } catch (e) {}
-  return `<button type="button" class="aw-card ${due ? "due" : ""}" data-awopen="p"><span>📚 ${esc(W.title)} ${y}</span>` +
-    `<small>📄 ${gutYearItems(y).length}${miss ? ` · ⚠ ${miss}` : ""}${due ? ` · 🔔 ${esc(t.gutRemind)}` : ""}</small><b aria-hidden="true">›</b></button>`;
-}
 document.addEventListener("click", event => {
   const tg = event.target;
   if (tg.closest("#archTop")) { event.preventDefault(); openArchWin(); return; }
   const op = tg.closest("[data-awopen]"); if (op) { event.preventDefault(); openArchWin(op.dataset.awopen); return; }
   if (!awOpen) return;
   if (tg.id === "archWin" || tg.closest("#awClose")) { event.preventDefault(); closeArchWin(); return; }
+  if (tg.closest("#awImport")) { event.preventDefault(); $("gutFile").click(); return; }
   const ac = tg.closest("[data-awact]"); if (ac) { event.preventDefault(); awFixAct(ac.dataset.awact); return; }
   if (tg.closest(".aw-fix")) return;
   const fxd = tg.closest("[data-awfix]"); if (fxd) { event.preventDefault(); awFixOpen = awFixOpen === fxd.dataset.awfix ? "" : fxd.dataset.awfix; renderArchWin(); return; }
