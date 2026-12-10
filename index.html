@@ -1322,7 +1322,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 13:37 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 14:23 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -6588,6 +6588,8 @@ function devInfo() {
   let d = null;
   try { d = JSON.parse(bigGet(DEV_KEY) || "null"); } catch (e) {}
   d = d && d.a ? Object.assign({f: {}}, d) : {a: {}, f: {}};
+  // 10.12.2026: novo branje Mängel (»Es wurden folgende Mängel festgestellt«) → vse PDF-je ob naslednjem uvozu preberemo še enkrat
+  if (d.mv !== 2) { d.f = {}; Object.values(d.a).forEach(l => l.forEach(e => { e.mg = null; })); d.mv = 2; }
   // postaje takoj iz že uvoženih poročil (statistika); Mängel pridejo ob ponovnem uvozu PDF (mg: null = še ni prebrano)
   try { Object.values(gutState().items).forEach(r => { if (r && r.k !== "z" && r.a) devPut(d, r, r.d, null); }); } catch (e) {}
   delete d.old;
@@ -6622,6 +6624,26 @@ function devAddrKey(a, plz) {
 }
 // Mängel iz besedila poročila: razdelek "Mängel" / "Festgestellte Mängel" do naslednjega razdelka
 function gutMaengel(lines) {
+  // 10.12.2026: obrazec »Ergebnis der Prüfung: Es wurden folgende/keine Mängel festgestellt[, welche …]:«
+  // → oštevilčene točke »1  Besedilo  Frist: 3 Monate« (lahko čez več vrstic), konec pri »Die Instandhaltung …«
+  const L = lines.map(x => String(x).replace(/\s{2,}/g, "  ").trim());
+  const FORM = /es\s+wurden\s+(folgende|keine)\s+m(?:ä|ae)ngel\s+festgestellt/i;
+  if (L.some(l => FORM.test(l))) {
+    const STOP = /^(?:die\s+instandhaltung|der\/die\s+aufzugsw|zur\s+kenntnis|ort\s*\/\s*datum|#ocr|die\s+vorgegebenen\s+fristen|dok_|seite\s+\d|wien\s*\/|abhängige\s+m|ergebnis\s+der\s+prüfung)/i;
+    const out = [];
+    let on = false;
+    for (const l of L) {
+      const f = l.match(FORM);
+      if (f) { on = /folgende/i.test(f[1]); continue; }
+      if (!on) continue;
+      if (!l) continue;
+      if (STOP.test(l)) { on = false; continue; }
+      const b = l.match(/^(\d{1,2})[.)]?\s+(\S.*)$/);
+      if (b) out.push(b[2]);
+      else if (out.length) out[out.length - 1] += " " + l;
+    }
+    return out.map(x => x.replace(/\s+/g, " ").replace(/\s*Frist:\s*/i, " · Frist: ").trim()).filter(Boolean).slice(0, 15).map(x => x.slice(0, 300));
+  }
   const START = /^\s*(?:\d{1,2}[.)]?\s*)?(?:festgestellte\s+|folgende\s+)?m(?:ä|ae)ngel(?:liste)?(?:\s+und\s+hinweise)?\s*(?::\s*(.*))?$/i;
   const END = /^\s*(?:\d{1,2}[.)]?\s*)?(?:hinweis|empfehlung|anmerkung|bemerkung|gutachten\b|prüfergebnis|prüfungsergebnis|ergebnis|beurteilung|nächste\s+(?:prüfung|wiederkehrende)|der\s+sachverständige|die\s+sachverständige|sachverständige[rn]?\b|unterschrift|wien\s*[,/])/i;
   const out = [];
@@ -6660,7 +6682,7 @@ function devFor(group) {
   return list;
 }
 function devWords() {
-  return {sl: {st: "post.", nw: "novo – prvi pregled", tip: "Postaje in Mängel z zadnjega pregleda", last: "Zadnji pregled", stops: "postaj", re: "Mängel še niso prebrane – znova uvozi PDF (Poročila → Uvozi PDF)"},
+  return {sl: {st: "post.", nw: "novo – prvi pregled", tip: "Postaje in Mängel z zadnjega pregleda", last: "Zadnji pregled", stops: "postaj", re: "Mängel še niso prebrane – znova uvozi PDF (Arhiv → 📄 Uvozi PDF)"},
     de: {st: "HS", nw: "neu – Erstprüfung", tip: "Haltestellen und Mängel der letzten Prüfung", last: "Letzte Prüfung", stops: "Haltestellen", re: "Mängel noch nicht gelesen – PDF erneut importieren"},
     en: {st: "stops", nw: "new – first inspection", tip: "Stops and defects from the last inspection", last: "Last inspection", stops: "stops", re: "Defects not read yet – import the PDF again"},
     hr: {st: "st.", nw: "novo – prvi pregled", tip: "Stanice i Mängel sa zadnjeg pregleda", last: "Zadnji pregled", stops: "stanica", re: "Mängel još nisu pročitane – ponovo uvezi PDF"}}[lang()] || {};
