@@ -571,6 +571,8 @@
   .aw-act-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px dashed #f0d2a0; font-size: .84rem; }
   .aw-act-row span { min-width: 0; overflow-wrap: anywhere; } .aw-act-row b { color: #12345a; }
   .aw-act button { width: auto !important; min-height: 0 !important; padding: 3px 10px !important; border-radius: 999px; border: 1px solid #e2a23b; background: #fff; color: #8a4f00; font-size: .76rem; flex: none; }
+  .aw-act-btns { display: flex; gap: 6px; flex: none; }
+  .aw-act button.aw-del { border-color: #e0b4b4; color: #a12626; }
   .aw-act .aw-act-more { display: block; margin: 4px auto 0; border: 0; background: none; }
   .aw-prog { margin-bottom: 12px; }
   .aw-prog-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; font-size: .86rem; color: #3d4a57; }
@@ -1337,7 +1339,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 15:13 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 10.12.2026 15:27 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -7247,28 +7249,28 @@ function awWords() {
       none: "Za to leto še ni podatkov.", search: "Naslov, stranka, tov. št. – vsa leta", close: "Zapri", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Opravljeno", sR: "📄 Poročila", min: "Vpiši vsaj 3 znake.", noHit: "Ni zadetkov.", devs: "naprav",
       fxTitle: "Popravi", fxDate: "Datum", fxTick: "Opravljeno na ta datum", fxTickS: "doda kljukico (šteje v Opravljeno in kvoto)", fxTickOff: "Odstrani ročno kljukico",
       fxPdf: "Poročilo obstaja", fxPdfS: "PDF je drugje ali ni uvožen – ni več ⚠", fxPdfOff: "Prekliči »poročilo obstaja«", fxMove: "Termin prestavljen na ta datum", fxMoveS: "PDF in kljukica se iščeta pri novem datumu",
-      fxMoveOff: "Prekliči prestavitev", fxCancel: "Termin odpadel", fxCancelS: "ne šteje med termine in ne v ⚠", fxCancelOff: "Prekliči »odpadel«", fxCancelT: "odpadel", fxNote: "Shrani opombo", fxNoteP: "Opomba, npr. stranka odpovedala", fxUndo: "Razveljavi vse popravke", missT: "terminov brez poročila", more: "še", withRep: "terminov s poročilom", ticked: "odkljukano", early: "prej", manual: "ročni"},
+      fxMoveOff: "Prekliči prestavitev", fxCancel: "Termin odpadel", fxCancelS: "ne šteje med termine in ne v ⚠", fxCancelOff: "Prekliči »odpadel«", fxCancelT: "odpadel", fxNote: "Shrani opombo", fxNoteP: "Opomba, npr. stranka odpovedala", fxUndo: "Razveljavi vse popravke", missT: "terminov brez poročila", del: "Izbriši", delS: "Termin ne šteje več (npr. pozabljen v koledarju). Preklic: odpri mesec → Popravi → Prekliči »odpadel«", more: "še", withRep: "terminov s poročilom", ticked: "odkljukano", early: "prej", manual: "ročni"},
     de: {title: "Archiv", tabs: ["Berichte", "Termine", "Erledigt", "Suche"], xl: "📋 Excel zugeteilt", ol: "📅 Outlook-Termine", pdf: "📄 mit PDF", open: "⚠ offen",
       mon: "Monat", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Erled.", cp: "📄 PDF", path: "Weg des Geräts: Excel → Termin → Haken → PDF", onlyMiss: "nur ⚠", notList: "nicht in Liste", missing: "fehlt", two: "2 Jahre",
       leg: "📋 Excel = fix bei erster Liste + später hinzugefügt · 📅 Outlook = tatsächliche Termine · ✓ = dein Haken · 📄 = PDF am selben Tag bis +3 Tage · Klick auf Monat → Weg jedes Geräts",
       none: "Für dieses Jahr noch keine Daten.", search: "Adresse, Kunde, Fabr.-Nr. – alle Jahre", close: "Schließen", save: "Export", sT: "📅 Termine", sX: "📋 Excel-Liste", sD: "✓ Erledigt", sR: "📄 Berichte", min: "Mindestens 3 Zeichen eingeben.", noHit: "Keine Treffer.", devs: "Geräte",
       fxTitle: "Korrigieren", fxDate: "Datum", fxTick: "An diesem Datum erledigt", fxTickS: "setzt einen Haken (zählt zu Erledigt und Quote)", fxTickOff: "Manuellen Haken entfernen",
       fxPdf: "Bericht vorhanden", fxPdfS: "PDF liegt woanders oder nicht importiert – kein ⚠ mehr", fxPdfOff: "»Bericht vorhanden« aufheben", fxMove: "Termin auf dieses Datum verschoben", fxMoveS: "PDF und Haken werden beim neuen Datum gesucht",
-      fxMoveOff: "Verschiebung aufheben", fxCancel: "Termin entfallen", fxCancelS: "zählt nicht als Termin und nicht als ⚠", fxCancelOff: "»Entfallen« aufheben", fxCancelT: "entfallen", fxNote: "Notiz speichern", fxNoteP: "Notiz, z. B. Kunde hat abgesagt", fxUndo: "Alle Korrekturen zurücknehmen", missT: "Termine ohne Bericht", more: "noch", withRep: "Termine mit Bericht", ticked: "abgehakt", early: "früher", manual: "manuell"},
+      fxMoveOff: "Verschiebung aufheben", fxCancel: "Termin entfallen", fxCancelS: "zählt nicht als Termin und nicht als ⚠", fxCancelOff: "»Entfallen« aufheben", fxCancelT: "entfallen", fxNote: "Notiz speichern", fxNoteP: "Notiz, z. B. Kunde hat abgesagt", fxUndo: "Alle Korrekturen zurücknehmen", missT: "Termine ohne Bericht", del: "Löschen", delS: "Termin zählt nicht mehr (z. B. im Kalender vergessen). Rückgängig: Monat öffnen → Korrigieren → »Entfallen« aufheben", more: "noch", withRep: "Termine mit Bericht", ticked: "abgehakt", early: "früher", manual: "manuell"},
     en: {title: "Archive", tabs: ["Reports", "Appointments", "Done", "Search"], xl: "📋 Excel assigned", ol: "📅 Outlook appointments", pdf: "📄 with PDF", open: "⚠ open",
       mon: "Month", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Done", cp: "📄 PDF", path: "Device path: Excel → appointment → tick → PDF", onlyMiss: "only ⚠", notList: "not on list", missing: "missing", two: "2 years",
       leg: "📋 Excel = fixed at first list + added later · 📅 Outlook = actual appointments · ✓ = your tick · 📄 = PDF same day up to +3 days · tap a month → path of each device",
       none: "No data for this year yet.", search: "Address, customer, serial no. – all years", close: "Close", save: "Export", sT: "📅 Appointments", sX: "📋 Excel list", sD: "✓ Done", sR: "📄 Reports", min: "Type at least 3 characters.", noHit: "No matches.", devs: "devices",
       fxTitle: "Correct", fxDate: "Date", fxTick: "Done on this date", fxTickS: "adds a tick (counts in Done and quota)", fxTickOff: "Remove manual tick",
       fxPdf: "Report exists", fxPdfS: "PDF is elsewhere or not imported – no more ⚠", fxPdfOff: "Undo »report exists«", fxMove: "Appointment moved to this date", fxMoveS: "PDF and tick are matched to the new date",
-      fxMoveOff: "Undo move", fxCancel: "Appointment cancelled", fxCancelS: "not counted as appointment or ⚠", fxCancelOff: "Undo »cancelled«", fxCancelT: "cancelled", fxNote: "Save note", fxNoteP: "Note, e.g. customer cancelled", fxUndo: "Undo all corrections", missT: "appointments without report", more: "more", withRep: "appointments with report", ticked: "ticked", early: "earlier", manual: "manual"},
+      fxMoveOff: "Undo move", fxCancel: "Appointment cancelled", fxCancelS: "not counted as appointment or ⚠", fxCancelOff: "Undo »cancelled«", fxCancelT: "cancelled", fxNote: "Save note", fxNoteP: "Note, e.g. customer cancelled", fxUndo: "Undo all corrections", missT: "appointments without report", del: "Delete", delS: "Appointment no longer counts (e.g. left in calendar). Undo: open month → Correct → Undo »cancelled«", more: "more", withRep: "appointments with report", ticked: "ticked", early: "earlier", manual: "manual"},
     hr: {title: "Arhiva", tabs: ["Izvještaji", "Termini", "Obavljeno", "Traži"], xl: "📋 Excel dodijeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ otvoreno",
       mon: "Mjesec", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Obav.", cp: "📄 PDF", path: "Put uređaja: Excel → termin → kvačica → PDF", onlyMiss: "samo ⚠", notList: "nije na listi", missing: "nedostaje", two: "2 godine",
       leg: "📋 Excel = fiksno kod prve liste + kasnije dodani · 📅 Outlook = stvarni termini · ✓ = tvoja kvačica · 📄 = PDF isti dan do +3 dana · klik na mjesec → put svakog uređaja",
       none: "Za ovu godinu još nema podataka.", search: "Adresa, kupac, tvor. br. – sve godine", close: "Zatvori", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Obavljeno", sR: "📄 Izvještaji", min: "Upiši barem 3 znaka.", noHit: "Nema rezultata.", devs: "uređaja",
       fxTitle: "Ispravi", fxDate: "Datum", fxTick: "Obavljeno na ovaj datum", fxTickS: "dodaje kvačicu (broji se u Obavljeno i kvotu)", fxTickOff: "Ukloni ručnu kvačicu",
       fxPdf: "Izvještaj postoji", fxPdfS: "PDF je drugdje ili nije uvezen – više nije ⚠", fxPdfOff: "Poništi »izvještaj postoji«", fxMove: "Termin premješten na ovaj datum", fxMoveS: "PDF i kvačica traže se kod novog datuma",
-      fxMoveOff: "Poništi premještanje", fxCancel: "Termin otkazan", fxCancelS: "ne broji se kao termin ni kao ⚠", fxCancelOff: "Poništi »otkazan«", fxCancelT: "otkazan", fxNote: "Spremi napomenu", fxNoteP: "Napomena, npr. kupac otkazao", fxUndo: "Poništi sve ispravke", missT: "termina bez izvještaja", more: "još", withRep: "termina s izvještajem", ticked: "označeno", early: "ranije", manual: "ručni"}}[lang()];
+      fxMoveOff: "Poništi premještanje", fxCancel: "Termin otkazan", fxCancelS: "ne broji se kao termin ni kao ⚠", fxCancelOff: "Poništi »otkazan«", fxCancelT: "otkazan", fxNote: "Spremi napomenu", fxNoteP: "Napomena, npr. kupac otkazao", fxUndo: "Poništi sve ispravke", missT: "termina bez izvještaja", del: "Obriši", delS: "Termin se više ne broji (npr. zaboravljen u kalendaru). Poništi: otvori mjesec → Ispravi → Poništi »otkazan«", more: "još", withRep: "termina s izvještajem", ticked: "označeno", early: "ranije", manual: "ručni"}}[lang()];
 }
 function awYears() {
   const cy = localDateStr(new Date()).slice(0, 4), ys = new Set([cy]);
@@ -7351,7 +7353,8 @@ function awOverviewHTML(year) {
   const miss = O.filter(e => e.st === "miss").sort((a, b) => String(b.dd || b.d).localeCompare(String(a.dd || a.d)));
   const missHTML = miss.length ? `<div class="aw-act"><div class="aw-act-t">⚠ ${miss.length} ${esc(W.missT)}</div>` +
     miss.slice(0, awAllMiss ? miss.length : 3).map(e => `<div class="aw-act-row"><span><b>${esc(awFmt(e.dd || e.d))}${e.t ? " " + esc(e.t) : ""}</b> · ${esc(e.a || "–")}${e.u ? " · " + esc(e.u) : ""}</span>` +
-      `<button type="button" class="aw-fixlink" data-awgo="${esc(awFixKey(e))}" data-awgom="${esc(e.mon)}">${esc(W.fxTitle)}</button></div>`).join("") +
+      `<span class="aw-act-btns"><button type="button" class="aw-fixlink" data-awgo="${esc(awFixKey(e))}" data-awgom="${esc(e.mon)}">${esc(W.fxTitle)}</button>` +
+      `<button type="button" class="aw-del" data-awdel="${esc(awFixKey(e))}" title="${esc(W.delS)}">✕ ${esc(W.del)}</button></span></div>`).join("") +
     (miss.length > 3 ? `<button type="button" class="aw-act-more" data-awallmiss="1">${awAllMiss ? "▴" : `▾ ${esc(W.more)} ${miss.length - 3}`}</button>` : "") + `</div>` : "";
   const oN = sum("o"), pN = sum("p"), pct = oN ? Math.round(pN * 100 / oN) : 0;
   const early = O.filter(e => e.st === "early").length, man = rows.filter(e => e.s === "m").length, canc = O.filter(e => e.st === "cancel").length;
@@ -7435,6 +7438,8 @@ document.addEventListener("click", event => {
   const mo = tg.closest("[data-awmon]"); if (mo) { event.preventDefault(); awMon = mo.dataset.on === "1" ? "" : mo.dataset.awmon; renderArchWin(); return; }
   // ⚠ seznam: »popravi« odpre mesec in meni popravkov pri tej napravi
   const go = tg.closest("[data-awgo]"); if (go) { event.preventDefault(); awMon = go.dataset.awgom; awFixOpen = go.dataset.awgo; awMiss = false; renderArchWin(); const d = document.querySelector("#awBody .aw-dev.on"); if (d) d.scrollIntoView({block: "center"}); return; }
+  // ✕ Izbriši = »termin odpadel« (ostane v mesecu prečrtan, preklic v meniju Popravi)
+  const dl = tg.closest("[data-awdel]"); if (dl) { event.preventDefault(); const f = awFix(), k = dl.dataset.awdel; f[k] = Object.assign({}, f[k] || {}, {cancel: true, at: localDateStr(new Date())}); awFixSave(f); renderAll(); return; }
   if (tg.closest("[data-awallmiss]")) { event.preventDefault(); awAllMiss = !awAllMiss; renderArchWin(); return; }
   if (tg.closest("[data-awmiss]")) { event.preventDefault(); awMiss = !awMiss; renderArchWin(); }
 });
