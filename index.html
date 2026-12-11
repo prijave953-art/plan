@@ -591,6 +591,8 @@
   .sug-chips [hidden] { display: none !important; }
   .top-filter, #mobSum { display: none !important; }   /* 11.12.2026: filtri samo še v Predlogih */
   #confirm[hidden], #autoPick[hidden], #urgLegend[hidden], #suggestionsHint[hidden] { display: none !important; }
+  .io-skips { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+  .io-skips .io-skip { position: static; }
   .io-skip { position: absolute; top: 8px; right: 8px; width: auto !important; min-height: 0 !important; padding: 3px 9px !important; font-size: .76rem !important; border-radius: 999px !important; background: #fff !important; border: 1px solid #c9d6e3 !important; color: #12345a !important; }
   .io-stat select { position: absolute; top: 8px; right: 8px; width: auto !important; min-height: 0 !important; padding: 3px 6px !important; font-size: .8rem; border-radius: 8px; }
   .io-act small.io-file { color: #0b4f8a; overflow-wrap: anywhere; }
@@ -1436,7 +1438,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 11.12.2026 20:26 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 11.12.2026 21:46 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -16603,7 +16605,7 @@ function renderWeekCard() {
   // 11.12.2026: korak »Varnostna kopija« odstranjen – kopija je v Arhivu (💾 v Uvoz/Izvoz, barvna pika na gumbu Arhiv)
   updateArchDot();
   // 11.12.2026: »Pošlji stanje« odstranjen (uporabnik dela na eni napravi; Pošlji/Prevzemi ostaneta v Arhivu → Uvoz/Izvoz)
-  const steps = [["list", B.wList, (s.list || "") >= ws], ["gut", B.wGut, g >= ws || gutSkipAt() >= ws]];
+  const steps = [["list", B.wList, (s.list || "") >= ws], ["gut", B.wGut, g >= ws || gutSkipAt() >= ws]].filter(x => x[0] !== "gut" || !gutOff());   // brez koraka poročil na napravi z »Ne na tej napravi«
   const left = steps.filter(x => !x[2]).length, dow = now.getDay();
   // 11.12.2026: polje ostane vidno pet–ned tudi, ko je vse narejeno (pokaže, katere datoteke so shranjene); ✕ ga skrije
   el.hidden = ![5, 6, 0].includes(dow) || s.hide === ws;
@@ -17799,25 +17801,25 @@ function ioWords() {
       hRep: "Poročila", rep: "Uvozi poročila (Gutachten)", repS: "statistika, postaje, Mängel", hSync: "Prenos med napravami", send: "Pošlji", sendS: "stanje na drugo napravo", recv: "Prevzemi", recvS: "stanje z druge naprave",
       hBak: "Varnostna kopija", bak: "Kopija", bakS: "vsi podatki te naprave", rest: "Obnovi", restS: "iz shranjene kopije", hExp: "Izvoz", stat: "Statistika leta", statS: "za Excel ali tisk", maps: "Google Maps", mapsS: "naprave na zemljevid",
       more: "⋯ Več možnosti", link: "Povezava do koledarja (iCal)", linkS: "ostane samo na tej napravi", linkSave: "Shrani in preizkusi", linkDel: "Odstrani", clear: "Odstrani uvožene termine", clearS: "ročno uvožene Outlook termine", reset: "Vrni samodejni seznam", resetS: "seznam iz posodobitve",
-      skip: "Preskoči", skipped: "preskočeno – 7 dni brez opomnika", due: "zamujeno", ago: "pred {n} dnevi", never: "še nikoli", today: "danes", listDue: "nova lista še ni uvožena", calDue: "termini niso osveženi", bakDue: "starejša od 7 dni", statDue: "čas za shranjevanje",
+      skip: "Preskoči", skipped: "preskočeno – 7 dni brez opomnika", off: "Ne na tej napravi", offOn: "na tej napravi brez opomnika", offUndo: "Opomnik spet vklopi", due: "zamujeno", ago: "pred {n} dnevi", never: "še nikoli", today: "danes", listDue: "nova lista še ni uvožena", calDue: "termini niso osveženi", bakDue: "starejša od 7 dni", statDue: "čas za shranjevanje",
       yDone: "Opravljeno", yFail: "Razjasnitve", yWork: "Delovni dnevi", of: "od", inYear: "v letu", failBy: "⛔ Razjasnitve po razlogih", none: "Ni vpisov.", where: "Prenosi", share: "Deli"},
     de: {hList: "Liste und Kalender", list: "Servicetickets", listS: "Freitagsliste (Excel oder PDF) – ersetzt die alte", cal: "Termine", calS: "Outlook-Termine (.ics oder Link)",
       hRep: "Gutachten", rep: "Gutachten importieren", repS: "Statistik, Haltestellen, Mängel", hSync: "Übertragung zwischen Geräten", send: "Senden", sendS: "Stand an anderes Gerät", recv: "Übernehmen", recvS: "Stand von anderem Gerät",
       hBak: "Sicherung", bak: "Sicherung", bakS: "alle Daten dieses Geräts", rest: "Wiederherst.", restS: "aus gespeicherter Sicherung", hExp: "Export", stat: "Jahresstatistik", statS: "für Excel oder Druck", maps: "Google Maps", mapsS: "Anlagen auf die Karte",
       more: "⋯ Weitere Optionen", link: "Kalender-Link (iCal)", linkS: "bleibt nur auf diesem Gerät", linkSave: "Speichern und testen", linkDel: "Entfernen", clear: "Importierte Termine entfernen", clearS: "manuell importierte Outlook-Termine", reset: "Automatische Liste zurück", resetS: "Liste aus dem Update",
-      skip: "Überspringen", skipped: "übersprungen – 7 Tage keine Erinnerung", due: "überfällig", ago: "vor {n} Tagen", never: "noch nie", today: "heute", listDue: "neue Liste noch nicht importiert", calDue: "Termine nicht aktualisiert", bakDue: "älter als 7 Tage", statDue: "Zeit zum Speichern",
+      skip: "Überspringen", skipped: "übersprungen – 7 Tage keine Erinnerung", off: "Nicht auf diesem Gerät", offOn: "auf diesem Gerät keine Erinnerung", offUndo: "Erinnerung wieder ein", due: "überfällig", ago: "vor {n} Tagen", never: "noch nie", today: "heute", listDue: "neue Liste noch nicht importiert", calDue: "Termine nicht aktualisiert", bakDue: "älter als 7 Tage", statDue: "Zeit zum Speichern",
       yDone: "Erledigt", yFail: "Klärungsbedarf", yWork: "Arbeitstage", of: "von", inYear: "im Jahr", failBy: "⛔ Klärungsbedarf nach Gründen", none: "Keine Einträge.", where: "Downloads", share: "Teilen"},
     en: {hList: "List and calendar", list: "Service tickets", listS: "Friday list (Excel or PDF) – replaces the old one", cal: "Appointments", calS: "Outlook appointments (.ics or link)",
       hRep: "Reports", rep: "Import reports (Gutachten)", repS: "statistics, stops, defects", hSync: "Transfer between devices", send: "Send", sendS: "state to another device", recv: "Receive", recvS: "state from another device",
       hBak: "Backup", bak: "Backup", bakS: "all data on this device", rest: "Restore", restS: "from a saved backup", hExp: "Export", stat: "Year statistics", statS: "for Excel or printing", maps: "Google Maps", mapsS: "devices on the map",
       more: "⋯ More options", link: "Calendar link (iCal)", linkS: "stays only on this device", linkSave: "Save and test", linkDel: "Remove", clear: "Remove imported appointments", clearS: "manually imported Outlook appointments", reset: "Restore automatic list", resetS: "list from the update",
-      skip: "Skip", skipped: "skipped – no reminder for 7 days", due: "overdue", ago: "{n} days ago", never: "never", today: "today", listDue: "new list not imported yet", calDue: "appointments not refreshed", bakDue: "older than 7 days", statDue: "time to save",
+      skip: "Skip", skipped: "skipped – no reminder for 7 days", off: "Not on this device", offOn: "no reminder on this device", offUndo: "Turn reminder back on", due: "overdue", ago: "{n} days ago", never: "never", today: "today", listDue: "new list not imported yet", calDue: "appointments not refreshed", bakDue: "older than 7 days", statDue: "time to save",
       yDone: "Done", yFail: "Clarifications", yWork: "Working days", of: "of", inYear: "this year", failBy: "⛔ Clarifications by reason", none: "No entries.", where: "Downloads", share: "Share"},
     hr: {hList: "Lista i kalendar", list: "Servisni nalozi", listS: "petkova lista (Excel ili PDF) – zamjenjuje staru", cal: "Termini", calS: "Outlook termini (.ics ili link)",
       hRep: "Izvještaji", rep: "Uvezi izvještaje (Gutachten)", repS: "statistika, stanice, Mängel", hSync: "Prijenos između uređaja", send: "Pošalji", sendS: "stanje na drugi uređaj", recv: "Preuzmi", recvS: "stanje s drugog uređaja",
       hBak: "Sigurnosna kopija", bak: "Kopija", bakS: "svi podaci ovog uređaja", rest: "Vrati", restS: "iz spremljene kopije", hExp: "Izvoz", stat: "Statistika godine", statS: "za Excel ili ispis", maps: "Google Maps", mapsS: "uređaji na karti",
       more: "⋯ Više opcija", link: "Link kalendara (iCal)", linkS: "ostaje samo na ovom uređaju", linkSave: "Spremi i testiraj", linkDel: "Ukloni", clear: "Ukloni uvezene termine", clearS: "ručno uvezene Outlook termine", reset: "Vrati automatski spisak", resetS: "spisak iz ažuriranja",
-      skip: "Preskoči", skipped: "preskočeno – 7 dana bez podsjetnika", due: "kasni", ago: "prije {n} dana", never: "još nikad", today: "danas", listDue: "nova lista još nije uvezena", calDue: "termini nisu osvježeni", bakDue: "starija od 7 dana", statDue: "vrijeme za spremanje",
+      skip: "Preskoči", skipped: "preskočeno – 7 dana bez podsjetnika", off: "Ne na ovom uređaju", offOn: "na ovom uređaju bez podsjetnika", offUndo: "Ponovo uključi podsjetnik", due: "kasni", ago: "prije {n} dana", never: "još nikad", today: "danas", listDue: "nova lista još nije uvezena", calDue: "termini nisu osvježeni", bakDue: "starija od 7 dana", statDue: "vrijeme za spremanje",
       yDone: "Obavljeno", yFail: "Pojašnjenja", yWork: "Radni dani", of: "od", inYear: "u godini", failBy: "⛔ Pojašnjenja po razlozima", none: "Nema unosa.", where: "Preuzimanja", share: "Podijeli"}}[lang()];
 }
 // zadnje shranjene datoteke (za petkovo polje): {backup: {n, at}, send: {n, at}}
@@ -17827,7 +17829,10 @@ function noteLastFile(kind, name) { const f = lastFiles(); f[kind] = {n: name, a
 // 11.12.2026: »ni poročil za uvoz« – ✕ utiša opomnik za uvoz poročil za 7 dni (nič ne utripa, če ni česa uvoziti)
 const GUTSKIP_KEY = "inspectionPlanner_gutSkip";
 function gutSkipAt() { try { return localStorage.getItem(GUTSKIP_KEY) || ""; } catch (e) { return ""; } }
-function gutSkipped() { const a = gutSkipAt(); return !!a && (new Date(localDateStr(new Date()) + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5 < 7; }
+// 11.12.2026: »Ne na tej napravi« – trajno brez opomnika (npr. telefon, poročila so na iPadu)
+function gutOff() { try { return localStorage.getItem("inspectionPlanner_gutOff") === "1"; } catch (e) { return false; } }
+function setGutOff(on) { try { on ? localStorage.setItem("inspectionPlanner_gutOff", "1") : localStorage.removeItem("inspectionPlanner_gutOff"); } catch (e) {} renderWeekCard(); updateArchDot(); if (awOpen) renderArchWin(); }
+function gutSkipped() { if (gutOff()) return true; const a = gutSkipAt(); return !!a && (new Date(localDateStr(new Date()) + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5 < 7; }
 function setGutSkip(on) { try { on ? localStorage.setItem(GUTSKIP_KEY, localDateStr(new Date())) : localStorage.removeItem(GUTSKIP_KEY); } catch (e) {} renderWeekCard(); updateArchDot(); if (awOpen) renderArchWin(); }
 function ioDue() {
   const g = (() => { try { return gutDaysSince(gutState()); } catch (e) { return null; } })();
@@ -17837,14 +17842,16 @@ function ioDue() {
 function ioAgo(n) { const W = ioWords(); return n === null || n === undefined ? W.never : n === 0 ? W.today : W.ago.replace("{n}", n); }
 function awIoHTML(year) {
   const W = ioWords(), D = ioDue();
-  const act = (id, ic, cls, title, sub, warn, file) => `<button type="button" class="io-act ${warn ? "warn" : ""}" ${id}><span class="io-ic ${cls}">${ic}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small>${file ? `<small class="io-file">${/^⏭/.test(file) ? "" : "📁 "}${esc(file)}</small>` : ""}${warn ? `<small class="io-w">⚠ ${esc(warn)}</small>` : ""}</span></button>`;
+  const act = (id, ic, cls, title, sub, warn, file) => `<button type="button" class="io-act ${warn ? "warn" : ""}" ${id}><span class="io-ic ${cls}">${ic}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small>${file ? `<small class="io-file">${/^(⏭|🚫)/u.test(file) ? "" : "📁 "}${esc(file)}</small>` : ""}${warn ? `<small class="io-w">⚠ ${esc(warn)}</small>` : ""}</span></button>`;
   // 11.12.2026: zadnja shranjena datoteka (ime · Prenosi) pod gumbom
   const LF = lastFiles(), fileOf = k => LF[k] ? `${LF[k].n} · ${W.where}` : "";
   const bkA = bkAt(), bkN = bkA ? Math.round((new Date(localDateStr(new Date()) + "T12:00:00") - new Date(bkA + "T12:00:00")) / 864e5) : null;
   const sec = s => `<div class="io-h">${esc(s)}</div>`;
   // Lista in koledar: samo na glavni strani (📊 Servicetickets, 📅 Termini) – tukaj bi bila podvojena
-  return sec(W.hRep) + `<div class="io-stat">${act('data-awio="gutFile"', "📥", "pdf", W.rep, `${W.repS} · ${ioAgo(D.gutDays)}`, D.gut ? W.due : "", gutSkipped() ? "⏭ " + W.skipped : "")}` +
-      (D.gut ? `<button type="button" class="io-skip" data-gutskip="1">⏭ ${esc(W.skip)}</button>` : gutSkipped() ? `<button type="button" class="io-skip" data-gutskip="0">↶</button>` : "") + `</div>` +
+  return sec(W.hRep) + `<div class="io-stat">${act('data-awio="gutFile"', "📥", "pdf", W.rep, `${W.repS} · ${ioAgo(D.gutDays)}`, D.gut ? W.due : "", gutOff() ? "🚫 " + W.offOn : gutSkipped() ? "⏭ " + W.skipped : "")}` +
+      (gutOff() ? `<button type="button" class="io-skip" data-gutoff="0">↶ ${esc(W.offUndo)}</button>`
+        : D.gut ? `<span class="io-skips"><button type="button" class="io-skip" data-gutskip="1">⏭ ${esc(W.skip)}</button><button type="button" class="io-skip" data-gutoff="1">🚫 ${esc(W.off)}</button></span>`
+        : gutSkipped() ? `<span class="io-skips"><button type="button" class="io-skip" data-gutskip="0">↶</button><button type="button" class="io-skip" data-gutoff="1">🚫 ${esc(W.off)}</button></span>` : "") + `</div>` +
     sec(W.hSync) + `<div class="io-two">` + act('data-awio="syncExport"', "⇪", "snd", W.send, W.sendS, "", fileOf("send")) + act('data-awio="syncImport"', "⇩", "snd", W.recv, W.recvS) + `</div>` +
     sec(W.hBak) + `<div class="io-two">` + act('data-awio="backupBtn"', "💾", "bak", W.bak, `${W.bakS} · ${ioAgo(bkN)}`, D.bak ? W.bakDue : "", fileOf("backup")) + act('data-awio="restoreBtn"', "♻", "bak", W.rest, W.restS) + `</div>` +
     sec(W.hExp) + `<div class="io-two">` + `<div class="io-stat">${act(`id="awSave" data-year="${esc(year)}"`, "⬇", "stx", W.stat, W.statS, D.stat ? W.statDue : "")}` +
@@ -17887,6 +17894,8 @@ document.addEventListener("click", event => {
     return;
   }
   // 📤 v petkovem polju: sveža kopija → meni za deljenje (iPad/telefon)
+  const go = event.target.closest("[data-gutoff]");
+  if (go) { event.preventDefault(); event.stopPropagation(); setGutOff(go.dataset.gutoff === "1"); return; }
   const gs = event.target.closest("[data-gutskip]");
   if (gs) { event.preventDefault(); event.stopPropagation(); setGutSkip(gs.dataset.gutskip === "1"); return; }
   const sh = event.target.closest("[data-wkshare]");
