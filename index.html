@@ -1442,7 +1442,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 19:50 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 19:58 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -12016,6 +12016,10 @@ try {
     listSource = {name: imported.name, at: imported.at, manual: true};
   }
 } catch (e) {}
+// 13.12.2026: »Nach frist« / »Nach-frist« iz liste → »Nachfrist« (tudi Wiederholungs-/Mängel-frist ostane, samo Nach…)
+function fixListText(s) { return typeof s === "string" ? s.replace(/\b(N|n)ach[\s\u00ad-]+(F|f)rist/g, (m, n) => n + "achfrist") : s; }
+function fixListTexts() { TICKETS.forEach(x => { if (x) { x.note = fixListText(x.note); x.info = fixListText(x.info); } }); }
+fixListTexts();
 
 // Sosednja območja (Bezirk / kraj), po vrstnem redu bližine.
 const NEIGHBORS = {
@@ -16803,6 +16807,7 @@ function applyTickets(list, name) {
   try { localStorage.setItem(IMPORT_KEY, JSON.stringify({name, at, tickets: list})); } catch (e) {}
   TICKETS.length = 0;
   list.forEach(x => TICKETS.push(x));
+  fixListTexts();
   markEscalators();
   listSource = {name, at, manual: true};
   Object.keys(DISTRICT_PLZ).forEach(k => delete DISTRICT_PLZ[k]);
