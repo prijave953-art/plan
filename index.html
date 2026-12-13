@@ -1037,7 +1037,7 @@
   .dev-mg .dm-h { color: #666; font-size: .78rem; margin-top: 2px; }
   .dev-mg ol { margin: 3px 0 4px; padding-left: 20px; }
   .dev-mg .dm-ok { color: #2a7a2a; margin: 2px 0 4px; }
-  .dev-mg ol li::marker { color: #c62828; font-weight: 700; }
+  .dev-mg ol li::marker { color: #212528; font-weight: 700; }
   .dev-mg .dm-nf { color: #c62828; font-weight: 700; white-space: nowrap; }
   .ot-row.ot-old { opacity: .55; }
   .cd-stats { margin: 4px 0 6px; font-size: .9rem; }
@@ -17948,7 +17948,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "13.12.2026 20:17";
+const APP_VER = "13.12.2026 20:27";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
