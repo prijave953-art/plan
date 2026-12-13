@@ -1442,7 +1442,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 19:58 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 20:04 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -17184,6 +17184,15 @@ function devAddrKey(a, plz) {
   if (!r) return "";
   return `${pz}|${r[1].replace(/strasse|str\./g, "str").replace(/[^a-z]/g, "")}${r[2]}`;
 }
+// 13.12.2026: rok pri Mangel – »… Nach · Frist: 3 Monate senkrechte …« (stolpec »Nach-frist« se v PDF prelomi)
+// → besedilo brez roka + na koncu » · Nachfrist: 3 Monate«; velja tudi za že uvožena poročila (ob prikazu)
+function fixMangel(s) {
+  s = String(s || "");
+  const re = /\s*·?\s*(?:\bNach[\s\u00ad-]*(?:·\s*)?)?Frist:\s*(unverzüglich|umgehend|sofort|bis\s+[\d.]+|\d+\s*(?:Monat\w*|Woche\w*|Tag\w*|Jahr\w*)|\S+)\s*/i;
+  const m = s.match(re); if (!m) return s.replace(/\s+/g, " ").trim();
+  const rest = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s+Nach[\s\u00ad-]*$/i, "").replace(/\s+/g, " ").trim();
+  return `${rest} · Nachfrist: ${m[1]}`;
+}
 // Mängel iz besedila poročila: razdelek "Mängel" / "Festgestellte Mängel" do naslednjega razdelka
 function gutMaengel(lines) {
   // 10.12.2026: obrazec »Ergebnis der Prüfung: Es wurden folgende/keine Mängel festgestellt[, welche …]:«
@@ -17204,7 +17213,7 @@ function gutMaengel(lines) {
       if (b) out.push(b[2]);
       else if (out.length) out[out.length - 1] += " " + l;
     }
-    return out.map(x => x.replace(/\s+/g, " ").replace(/\s*Frist:\s*/i, " · Frist: ").trim()).filter(Boolean).slice(0, 15).map(x => x.slice(0, 300));
+    return out.map(x => fixMangel(x)).filter(Boolean).slice(0, 15).map(x => x.slice(0, 300));
   }
   const START = /^\s*(?:\d{1,2}[.)]?\s*)?(?:festgestellte\s+|folgende\s+)?m(?:ä|ae)ngel(?:liste)?(?:\s+und\s+hinweise)?\s*(?::\s*(.*))?$/i;
   const END = /^\s*(?:\d{1,2}[.)]?\s*)?(?:hinweis|empfehlung|anmerkung|bemerkung|gutachten\b|prüfergebnis|prüfungsergebnis|ergebnis|beurteilung|nächste\s+(?:prüfung|wiederkehrende)|der\s+sachverständige|die\s+sachverständige|sachverständige[rn]?\b|unterschrift|wien\s*[,/])/i;
@@ -17274,7 +17283,7 @@ function toggleDevMg(btn, ev) {
   box.className = "dev-mg";
   box.innerHTML = e.slice().sort((a, b) => (b.d || "").localeCompare(a.d || "")).map(x =>
     `<div class="dm-h">${esc(L.last)} ${esc(dt(x.d))}${x.hs && lift ? ` · ${x.hs} ${esc(L.stops)}` : ""}${e.length > 1 ? ` · ${esc(x.stg ? "STG " + x.stg : x.an)}` : ""}</div>` +
-    (x.mg === null || x.mg === undefined ? `<div class="dm-h">${esc(L.re)}</div>` : x.mg.length ? `<ol>${x.mg.map(m => `<li>${esc(m)}</li>`).join("")}</ol>` : `<div class="dm-ok">✓ Keine Mängel</div>`)).join("");
+    (x.mg === null || x.mg === undefined ? `<div class="dm-h">${esc(L.re)}</div>` : x.mg.length ? `<ol>${x.mg.map(m => `<li>${esc(fixMangel(m))}</li>`).join("")}</ol>` : `<div class="dm-ok">✓ Keine Mängel</div>`)).join("");
   info.appendChild(box);
   btn.classList.add("open");
 }
