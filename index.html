@@ -1438,7 +1438,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 11.12.2026 21:46 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 13:49 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -1578,7 +1578,7 @@
   </section>
 
   <section>
-    <div class="sug-sticky"><h2 id="suggestionsTitle">Predlogi</h2><span class="sug-bat zero" id="sugCount"></span></div>
+    <div class="sug-sticky"><h2 id="suggestionsTitle">Naprave</h2><span class="sug-bat zero" id="sugCount"></span></div>
     <p class="muted" id="suggestionsHint"></p>
     <!-- 11.12.2026: ko še ni predloga – izbira, kako naj ga sestavim (namesto rdečega opozorila in sivega »Potrdi«) -->
     <div class="sug-pick" id="sugPick" hidden><p id="sugPickQ"></p><div class="sug-chips"><button type="button" class="sp-auto" data-sp="auto"></button><details class="dropdown sp-dd" data-spd="district"><summary></summary><div class="dropdown-panel"><div class="checklist sp-list"></div></div></details><details class="dropdown sp-dd" data-spd="customers"><summary></summary><div class="dropdown-panel"><div class="checklist sp-list"></div></div></details><details class="dropdown sp-dd" data-spd="month"><summary></summary><div class="dropdown-panel"><div class="checklist sp-list sp-mp"></div></div></details><details class="dropdown sp-dd" data-spd="radius"><summary></summary><div class="dropdown-panel"><div class="checklist sp-list"></div></div></details></div></div>
@@ -12102,7 +12102,7 @@ const TEXT = {
     deviceCount:"Broj uređaja dnevno (do 30)", deviceCountAuto:"7 (petak 3)",
     radius:"Radijus od polazišta (km)", radiusAll:"— bez radijusa —",
     gps:"Koristi trenutnu GPS lokaciju", default:"Polazište: 2560 Berndorf",
-    suggestions:"Prijedlozi", confirm:"Potvrdi prijedlog i dodaj u dnevni plan",
+    suggestions:"Uređaji", confirm:"Potvrdi prijedlog i dodaj u dnevni plan",
     coordination:"Potrebno usklađivanje", plan:"Dnevni plan",
     maps:"Otvori dnevnu rutu u Google Maps",routeShort:"Ruta",mapAll:"Sve",mapUrgent:"Hitno",mapFiltered:"Po filtrima",mapNear:"Otvorenih uređaja u krugu 1 km",mapGpsErr:"Lokacija nije dostupna (dozvoli lokaciju u pretraživaču).",mapMe:"Moja lokacija",planJumpTip:"Prikaži u prijedlozima",showInList:"Prikaži na spisku", clear:"Isprazni plan",
     statsTitle:"Statistika", statsOpen:"Otvoreno", statsDone:"Obavljeno", statsPlan:"U dnevnom planu",
@@ -12148,7 +12148,7 @@ const TEXT = {
     deviceCount:"Število naprav na dan (do 30)", deviceCountAuto:"7 (petek 3)",
     radius:"Radij od izvora (km)", radiusAll:"— brez radija —",
     gps:"Uporabi trenutno GPS-lokacijo", default:"Izvor: 2560 Berndorf",
-    suggestions:"Predlogi", confirm:"Potrdi predlog in dodaj v dnevni plan",
+    suggestions:"Naprave", confirm:"Potrdi predlog in dodaj v dnevni plan",
     coordination:"Potrebna uskladitev", plan:"Dnevni plan",
     maps:"Odpri dnevno pot v Google Maps",routeShort:"Pot",mapAll:"Vse",mapUrgent:"Nujne",mapFiltered:"Po filtrih",mapNear:"Odprtih naprav v krogu 1 km",mapGpsErr:"Lokacija ni na voljo (dovoli lokacijo v brskalniku).",mapMe:"Moja lokacija",planJumpTip:"Pokaži v predlogih",showInList:"Pokaži na seznamu", clear:"Izprazni plan",
     statsTitle:"Statistika", statsOpen:"Odprto", statsDone:"Opravljeno", statsPlan:"V dnevnem planu",
@@ -12194,7 +12194,7 @@ const TEXT = {
     deviceCount:"Anzahl Geräte pro Tag (bis 30)", deviceCountAuto:"7 (Freitag 3)",
     radius:"Radius vom Start (km)", radiusAll:"— ohne Radius —",
     gps:"Aktuellen GPS-Standort verwenden", default:"Start: 2560 Berndorf",
-    suggestions:"Vorschläge", confirm:"Vorschlag bestätigen und zum Tagesplan hinzufügen",
+    suggestions:"Geräte", confirm:"Vorschlag bestätigen und zum Tagesplan hinzufügen",
     coordination:"Abstimmung erforderlich", plan:"Tagesplan",
     maps:"Tagesroute in Google Maps öffnen",routeShort:"Route",mapAll:"Alle",mapUrgent:"Dringend",mapFiltered:"Nach Filter",mapNear:"Offene Anlagen im Umkreis von 1 km",mapGpsErr:"Standort nicht verfügbar (Standort im Browser erlauben).",mapMe:"Mein Standort",planJumpTip:"In den Vorschlägen zeigen",showInList:"In der Liste zeigen", clear:"Plan leeren",
     statsTitle:"Statistik", statsOpen:"Offen", statsDone:"Erledigt", statsPlan:"Im Tagesplan",
@@ -12240,7 +12240,7 @@ const TEXT = {
     deviceCount:"Devices per day (up to 30)", deviceCountAuto:"7 (Friday 3)",
     radius:"Radius from origin (km)", radiusAll:"— no radius —",
     gps:"Use current GPS location", default:"Origin: 2560 Berndorf",
-    suggestions:"Suggestions", confirm:"Confirm suggestion and add to daily plan",
+    suggestions:"Devices", confirm:"Confirm suggestion and add to daily plan",
     coordination:"Coordination Required", plan:"Daily plan",
     maps:"Open daily route in Google Maps",routeShort:"Route",mapAll:"All",mapUrgent:"Urgent",mapFiltered:"By filters",mapNear:"Open devices within 1 km",mapGpsErr:"Location unavailable (allow location in the browser).",mapMe:"My location",planJumpTip:"Show in suggestions",showInList:"Show in list", clear:"Clear plan",
     statsTitle:"Statistics", statsOpen:"Open", statsDone:"Done", statsPlan:"In daily plan",
