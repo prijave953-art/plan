@@ -589,7 +589,10 @@
   .sug-chips .sp-dd .checklist { max-height: 300px; }
   .sug-chips .sp-dd .checklist label { display: flex; align-items: center; gap: 6px; padding: 5px 4px; cursor: pointer; font-weight: 400; }
   .sug-chips [hidden] { display: none !important; }
-  .top-filter, #mobSum { display: none !important; }   /* 11.12.2026: filtri samo še v Predlogih */
+  .top-filter, #mobSum { display: none !important; }
+  /* 13.12.2026: odprt meni (⛔, Kasneje, Prevzem …) nad pripeto glavo »Naprave«, a pod zgornjo vrstico */
+  .filters .dropdown[open] { z-index: 18; }
+  body:has(.filters .dropdown[open]) .sug-sticky { z-index: 15; }   /* 11.12.2026: filtri samo še v Predlogih */
   #confirm[hidden], #autoPick[hidden], #urgLegend[hidden], #suggestionsHint[hidden] { display: none !important; }
   .io-skips { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
   .io-skips .io-skip { position: static; }
@@ -1438,7 +1441,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 13:49 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 13:58 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
