@@ -589,6 +589,7 @@
   .sug-chips .sp-dd .checklist { max-height: 300px; }
   .sug-chips .sp-dd .checklist label { display: flex; align-items: center; gap: 6px; padding: 5px 4px; cursor: pointer; font-weight: 400; }
   .sug-chips [hidden] { display: none !important; }
+  .sug-chips .sp-n { margin-left: auto; padding: 0 8px; border-radius: 999px; background: #eef2f6; color: #12345a; font-size: .8rem; }
   .top-filter, #mobSum { display: none !important; }
   /* 13.12.2026: odprt meni (⛔, Kasneje, Prevzem …) nad pripeto glavo »Naprave«, a pod zgornjo vrstico */
   .filters .dropdown[open] { z-index: 18; }
@@ -1441,7 +1442,7 @@
               <div class="imp-row2">
                 <button type="button" id="backupBtn"><span class="ext ext-bak">💾</span><span id="backupLabel">Kopija</span></button>
                 <button type="button" id="restoreBtn"><span class="ext ext-bak">♻</span><span id="restoreLabel">Obnovi</span></button>
-                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 13:58 · © 2026 prijave953-art. Vse pravice pridržane.</small>
+                <button type="button" id="logoBtn"><span class="ext ext-bak">🖼</span><span>Logotip</span></button><input type="file" id="logoFile" accept="image/*" style="display:none"><small id="appVer" style="display:block;width:100%;margin-top:4px;color:#667;font-size:.72rem">Verzija 13.12.2026 19:50 · © 2026 prijave953-art. Vse pravice pridržane.</small>
               </div>
               <div class="imp-h" id="impHExport">Izvoz</div>
               <button type="button" id="mapsExport"><span class="ext ext-map">MAP</span><span>Izvoz za Google Maps</span></button>
@@ -14638,10 +14639,10 @@ function renderSuggestions() {
   $("suggestionsHint").classList.toggle("filter-needed", needFilter);
   // 11.12.2026: brez predloga – vprašanje + gumbi namesto opozorila; lestvica in »Potrdi« šele, ko je kaj predlagano
   {
-    const SP = {sl: ["Kako naj sestavim predlog?", "Predlagaj sam", "po Bezirku", "po stranki", "po mesecu", "Dodaj {n} v dnevni plan", "radij"],
+    const SP = {sl: ["Kako naj sestavim predlog?", "Predlagaj sam", "po okrožju", "po stranki", "po mesecu", "Dodaj {n} v dnevni plan", "radij"],
       de: ["Wie soll ich den Vorschlag erstellen?", "Selbst vorschlagen", "nach Bezirk", "nach Kunde", "nach Monat", "{n} in den Tagesplan", "Radius"],
       en: ["How should I build the proposal?", "Suggest for me", "by district", "by customer", "by month", "Add {n} to the daily plan", "radius"],
-      hr: ["Kako da složim prijedlog?", "Predloži sam", "po Bezirku", "po stranci", "po mjesecu", "Dodaj {n} u dnevni plan", "radijus"]}[lang()];
+      hr: ["Kako da složim prijedlog?", "Predloži sam", "po okrugu", "po stranci", "po mjesecu", "Dodaj {n} u dnevni plan", "radijus"]}[lang()];
     // spustni meniji = isti filtri kot zgoraj (Okrožje, Kunde, Mesec) – sprememba tu velja tudi tam
     const showPick = true;   // 11.12.2026: filtri so samo še tukaj (zgornji Okrožje/Radij/Kunde/Mesec skriti)
     const pick = $("sugPick"); pick.hidden = !showPick;
@@ -14810,7 +14811,10 @@ function spFill(SP) {
     if (id === "district" || id === "radius") {
       const sel = $(id), v = sel.value;
       chosen = v && sel.selectedOptions[0] ? sel.selectedOptions[0].text : "";
-      list.innerHTML = [...sel.options].map(o => `<label><input type="radio" name="sp_${id}" value="${esc(o.value)}" ${o.value === v ? "checked" : ""}> <span>${esc(o.text)}</span></label>`).join("");
+      // 13.12.2026: pri okrožju število odprtih naprav (z vsako kljukico se zmanjša)
+      const nOpen = {}; if (id === "district") TICKETS.forEach(x => { if (!completed[x.id] && !isLater(x)) nOpen[x.district] = (nOpen[x.district] || 0) + 1; });
+      list.innerHTML = [...sel.options].map(o => `<label><input type="radio" name="sp_${id}" value="${esc(o.value)}" ${o.value === v ? "checked" : ""}> <span>${esc(o.text)}</span>` +
+        (id === "district" && o.value ? `<b class="sp-n">${nOpen[o.value] || 0}</b>` : "") + `</label>`).join("");
     } else {
       chosen = multi[id].size ? $(id + "Summary").textContent.trim() : "";
       list.innerHTML = $(id + "Panel").innerHTML;
