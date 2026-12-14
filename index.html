@@ -710,6 +710,10 @@
   .dw-day.today { border-color: #2e7d32; }
   .dw-day.on { background: #2e7d32; color: #fff; }
   .dw-day.on i { color: #fff; }
+  .dw-day i.dw-pl { color: #12345a; font-weight: 600; }   /* 14.12.2026: planirano na ta dan */
+  .termin-later .tl-when { margin: 8px 2px 2px; font-size: .82rem; font-weight: 700; color: #12345a; }
+  .ot-stmt-prev { grid-column: 1 / -1; display: block; margin-top: 4px; font-size: .8rem; color: #1f5f22; font-weight: 600; }
+  .dw-day.on i.dw-pl { color: #fff; }
   .dw-block { border: 1px solid #cfe3d0; border-radius: 7px; margin-top: 4px; background: #fff; }
   .dw-block.open { border-color: #2e7d32; }
   .dw-head { display: flex; width: 100%; gap: 6px; justify-content: space-between; align-items: center; background: transparent; border: 0; padding: 5px 7px !important; min-height: 0 !important; font-size: .74rem; font-weight: 600; color: #1d2733; text-align: left; }
@@ -1744,6 +1748,7 @@
       <div class="leave-grid">
         <label for="lvOtHours" id="lvOtHoursL">Nadure po izpisku (h)</label><input type="number" id="lvOtHours" step="0.1" inputmode="decimal">
         <label for="lvOtAsOf" id="lvOtAsOfL">Datum izpiska</label><input type="date" id="lvOtAsOf">
+        <small id="otStmtPrev" class="ot-stmt-prev"></small>
       </div>
     </details>
   </div>
@@ -12157,7 +12162,7 @@ const TEXT = {
     maps:"Otvori dnevnu rutu u Google Maps",routeShort:"Ruta",mapAll:"Sve",mapUrgent:"Hitno",mapFiltered:"Po filtrima",mapNear:"Otvorenih uređaja u krugu 1 km",mapGpsErr:"Lokacija nije dostupna (dozvoli lokaciju u pretraživaču).",mapMe:"Moja lokacija",planJumpTip:"Prikaži u prijedlozima",showInList:"Prikaži na spisku", clear:"Isprazni plan",
     statsTitle:"Statistika", statsOpen:"Otvoreno", statsDone:"Obavljeno", statsPlan:"U dnevnom planu",
     statsAddr:"adresa", statsDonePct:"obavljenih uređaja",
-    clearDone:"Zaključi dan", dayClosedMsg:"Dan zaključen:", carriedOver:"neobavljeno ostaje u planu", planAutoReset:"Novi dan – dnevni plan je automatski ispražnjen",
+    clearDone:"Zaključi dan", dayClosedMsg:"Dan zaključen:", carriedOver:"neobavljeno nazad na listu", planAutoReset:"Novi dan – dnevni plan je automatski ispražnjen",
     icsOld:"⚠ Kalendar nije osvježen od {time} – dodirnite 📅 Osvježi.",
     calOnClose:"Izaberite svježu .ics datoteku kalendara za sljedeći dan.", icsRefresh:"Termini", icsLinkTitle:"Link na kalendar (iCal)", icsLinkSave:"Sačuvaj i isprobaj", icsLinkDel:"Ukloni", icsLinkHint:"Zalijepite ili upišite link .ics – ostaje samo na ovom uređaju.", icsLinkStored:"Link je sačuvan na ovom uređaju; »📅 Osvježi« preuzima termine s njega.", icsLinkLoading:"Preuzimam kalendar …", icsLinkOk:"Termini preuzeti s linka", icsLinkMatched:"povezano s uređajima", icsLinkBusy:"kalendar možda sadrži samo »slobodno/zauzeto« (bez adresa)", icsLinkFail:"Link nije uspio – server ne dozvoljava ili nema interneta; uvezite .ics ručno", icsLinkInvalid:"Link mora početi s https:// ili webcal://", icsLinkRemoved:"Link uklonjen.", listRefresh:"Servisni nalozi", listRefreshTip:"Lista »Offene Servicetickets« – stiže petkom mailom; izaberite Excel ili PDF.", terminiMenu:"Termini", noTermini:"Nema budućih termina.",
     failBtn:"Potrebno pojašnjenje – pregled nije moguć", failTitle:"Potrebno pojašnjenje", failNote:"Napomena (nije obavezno)", failRemove:"Ukloni oznaku",
@@ -12203,7 +12208,7 @@ const TEXT = {
     maps:"Odpri dnevno pot v Google Maps",routeShort:"Pot",mapAll:"Vse",mapUrgent:"Nujne",mapFiltered:"Po filtrih",mapNear:"Odprtih naprav v krogu 1 km",mapGpsErr:"Lokacija ni na voljo (dovoli lokacijo v brskalniku).",mapMe:"Moja lokacija",planJumpTip:"Pokaži v predlogih",showInList:"Pokaži na seznamu", clear:"Izprazni plan",
     statsTitle:"Statistika", statsOpen:"Odprto", statsDone:"Opravljeno", statsPlan:"V dnevnem planu",
     statsAddr:"naslovov", statsDonePct:"opravljenih naprav",
-    clearDone:"Zaključi dan", dayClosedMsg:"Dan zaključen:", carriedOver:"neopravljene ostanejo v planu", planAutoReset:"Nov dan – dnevni plan je samodejno izpraznjen",
+    clearDone:"Zaključi dan", dayClosedMsg:"Dan zaključen:", carriedOver:"neopravljene nazaj na listo", planAutoReset:"Nov dan – dnevni plan je samodejno izpraznjen",
     icsOld:"⚠ Koledar ni osvežen od {time} – tapnite 📅 Osveži.",
     calOnClose:"Izberite svežo .ics datoteko koledarja za naslednji dan.", icsRefresh:"Termini", icsLinkTitle:"Povezava do koledarja (iCal)", icsLinkSave:"Shrani in preizkusi", icsLinkDel:"Odstrani", icsLinkHint:"Prilepite ali vpišite povezavo .ics – ostane samo v tej napravi.", icsLinkStored:"Povezava je shranjena v tej napravi; »📅 Osveži« prenese termine z nje.", icsLinkLoading:"Prenašam koledar …", icsLinkOk:"Termini preneseni s povezave", icsLinkMatched:"povezanih z napravami", icsLinkBusy:"koledar morda vsebuje samo »prost/zaseden« (brez naslovov)", icsLinkFail:"Povezava ni uspela – strežnik ne dovoli ali ni interneta; uvozite .ics ročno", icsLinkInvalid:"Povezava se mora začeti s https:// ali webcal://", icsLinkRemoved:"Povezava odstranjena.", listRefresh:"Servisni nalogi", listRefreshTip:"Lista »Offene Servicetickets« – pride ob petkih po mailu; izberite Excel ali PDF.", terminiMenu:"Termini", noTermini:"Ni prihodnjih terminov.",
     failBtn:"Potrebna razjasnitev – pregled ni bil mogoč", failTitle:"Potrebna razjasnitev", failNote:"Opomba (ni obvezno)", failRemove:"Odstrani oznako",
@@ -12249,7 +12254,7 @@ const TEXT = {
     maps:"Tagesroute in Google Maps öffnen",routeShort:"Route",mapAll:"Alle",mapUrgent:"Dringend",mapFiltered:"Nach Filter",mapNear:"Offene Anlagen im Umkreis von 1 km",mapGpsErr:"Standort nicht verfügbar (Standort im Browser erlauben).",mapMe:"Mein Standort",planJumpTip:"In den Vorschlägen zeigen",showInList:"In der Liste zeigen", clear:"Plan leeren",
     statsTitle:"Statistik", statsOpen:"Offen", statsDone:"Erledigt", statsPlan:"Im Tagesplan",
     statsAddr:"Adressen", statsDonePct:"der Geräte erledigt",
-    clearDone:"Tag abschließen", dayClosedMsg:"Tag abgeschlossen:", carriedOver:"Offene bleiben im Plan", planAutoReset:"Neuer Tag – Tagesplan automatisch geleert",
+    clearDone:"Tag abschließen", dayClosedMsg:"Tag abgeschlossen:", carriedOver:"Offene zurück auf die Liste", planAutoReset:"Neuer Tag – Tagesplan automatisch geleert",
     icsOld:"⚠ Kalender seit {time} Uhr nicht aktualisiert – 📅 Aktualisieren tippen.",
     calOnClose:"Aktuelle .ics-Kalenderdatei für den nächsten Tag wählen.", icsRefresh:"Termine", icsLinkTitle:"Kalender-Link (iCal)", icsLinkSave:"Speichern und testen", icsLinkDel:"Entfernen", icsLinkHint:".ics-Link einfügen oder eintippen – bleibt nur auf diesem Gerät.", icsLinkStored:"Link ist auf diesem Gerät gespeichert; »📅 Aktualisieren« lädt die Termine davon.", icsLinkLoading:"Kalender wird geladen …", icsLinkOk:"Termine vom Link geladen", icsLinkMatched:"mit Geräten verknüpft", icsLinkBusy:"Kalender enthält evtl. nur »frei/gebucht« (ohne Adressen)", icsLinkFail:"Link fehlgeschlagen – Server erlaubt es nicht oder kein Internet; .ics manuell importieren", icsLinkInvalid:"Link muss mit https:// oder webcal:// beginnen", icsLinkRemoved:"Link entfernt.", listRefresh:"Servicetickets", listRefreshTip:"Liste »Offene Servicetickets« – kommt freitags per Mail; Excel oder PDF wählen.", terminiMenu:"Termine", noTermini:"Keine kommenden Termine.",
     failBtn:"Klärungsbedarf – Prüfung nicht möglich", failTitle:"Klärungsbedarf", failNote:"Notiz (optional)", failRemove:"Markierung entfernen",
@@ -12295,7 +12300,7 @@ const TEXT = {
     maps:"Open daily route in Google Maps",routeShort:"Route",mapAll:"All",mapUrgent:"Urgent",mapFiltered:"By filters",mapNear:"Open devices within 1 km",mapGpsErr:"Location unavailable (allow location in the browser).",mapMe:"My location",planJumpTip:"Show in suggestions",showInList:"Show in list", clear:"Clear plan",
     statsTitle:"Statistics", statsOpen:"Open", statsDone:"Done", statsPlan:"In daily plan",
     statsAddr:"addresses", statsDonePct:"of devices done",
-    clearDone:"Close the day", dayClosedMsg:"Day closed:", carriedOver:"open ones stay in the plan", planAutoReset:"New day – daily plan cleared automatically",
+    clearDone:"Close the day", dayClosedMsg:"Day closed:", carriedOver:"open ones back to the list", planAutoReset:"New day – daily plan cleared automatically",
     icsOld:"⚠ Calendar not refreshed since {time} – tap 📅 Refresh.",
     calOnClose:"Pick a fresh .ics calendar file for the next day.", icsRefresh:"Appointments", icsLinkTitle:"Calendar link (iCal)", icsLinkSave:"Save and test", icsLinkDel:"Remove", icsLinkHint:"Paste or type the .ics link – it stays on this device only.", icsLinkStored:"Link saved on this device; »📅 Refresh« loads appointments from it.", icsLinkLoading:"Loading calendar …", icsLinkOk:"Appointments loaded from link", icsLinkMatched:"matched to devices", icsLinkBusy:"the calendar may only contain »free/busy« (no addresses)", icsLinkFail:"Link failed – the server does not allow it or there is no internet; import the .ics manually", icsLinkInvalid:"The link must start with https:// or webcal://", icsLinkRemoved:"Link removed.", listRefresh:"Service tickets", listRefreshTip:"»Offene Servicetickets« list – arrives by e-mail on Fridays; pick the Excel or PDF.", terminiMenu:"Appointments", noTermini:"No upcoming appointments.",
     failBtn:"Clarification needed – inspection not possible", failTitle:"Clarification needed", failNote:"Note (optional)", failRemove:"Remove mark",
@@ -12344,6 +12349,20 @@ let plan = saved.plan || [];
 let completed = saved.completed || {};
 // Plan osvežimo s trenutnimi podatki; naprav, ki jih v novem seznamu ni več, ne prikažemo.
 plan = plan.map(p => TICKETS.find(t => t.id === p.id)).filter(Boolean);
+// 14.12.2026: tedenski plan – vsak dan ima svoj plan {datum: [id]}; »plan« = plan izbranega dne (◀ ▶)
+let plans = saved.plans && typeof saved.plans === "object" ? saved.plans : null;
+let curPD = null;
+const idsToPlan = ids => (ids || []).map(id => TICKETS.find(t => t.id === id)).filter(Boolean);
+function stashPlan() { if (curPD === null || !plans) return; const ids = plan.map(x => x.id); if (ids.length) plans[curPD] = ids; else delete plans[curPD]; }
+function syncPlanDate() {
+  const d = $("date") && $("date").value;
+  if (!d) return;
+  if (curPD === null) { if (!plans) { plans = {}; if (plan.length) plans[d] = plan.map(x => x.id); } curPD = d; plan = idsToPlan(plans[d]); return; }
+  if (d === curPD) return;
+  stashPlan(); curPD = d; plan = idsToPlan(plans[d]);
+}
+function otherPlanned() { const m = new Map(); Object.entries(plans || {}).forEach(([d, ids]) => { if (d !== curPD) (ids || []).forEach(id => m.set(id, d)); }); return m; }
+function plannedCount(d) { return (d === curPD ? plan.map(x => x.id) : (plans && plans[d]) || []).filter(id => !completed[id]).length; }
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -12398,7 +12417,7 @@ function touchLocal() {
 }
 function save() {
   // planDay = dan, na katerega se plan nanaša; naslednji dan se plan samodejno izprazni (checkPlanDay)
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({origin, originGeo, plan, completed, dayClosed, doneInfo, failed, planDay: localDateStr(new Date())})); } catch (e) {}
+  try { stashPlan(); localStorage.setItem(STORAGE_KEY, JSON.stringify({origin, originGeo, plan, plans, completed, dayClosed, doneInfo, failed, planDay: localDateStr(new Date())})); } catch (e) {}
   try { syncYearLog(); } catch (e) {}   // med zagonom strani je lahko še kaj nenaloženo
   touchLocal();
 }
@@ -12493,7 +12512,7 @@ function openLeaveDialog(mode) {
   $("lvSave").textContent = t.leaveSave;
   $("lvClose").textContent = t.syncClose;
   $("lvVacBal").value = s.vacBalance; $("lvVacAsOf").value = s.vacAsOf; $("lvVacYear").value = s.vacPerYear;
-  $("lvOtHours").value = s.otHours; $("lvOtAsOf").value = s.otAsOf;
+  $("lvOtHours").value = s.otHours; $("lvOtAsOf").value = s.otAsOf; otStmtPreview();
   $("vacStmtSum").textContent = t.vacNewState;
   $("leaveTitle").hidden = true;
   if (ot) renderOtList(); else renderVacList();
@@ -12631,6 +12650,22 @@ document.addEventListener("click", event => {
   $("otManH").value = ""; $("otManN").value = ""; hint.textContent = M.hint;
   renderOtList(); renderLeaveTop();
 });
+// 14.12.2026: nov izpisek – v živo pokaže, kaj se prišteje (vse vpisano PO datumu izpiska) in novo stanje
+function otStmtPreview() {
+  const el = $("otStmtPrev"); if (!el) return;
+  const h = parseFloat(String($("lvOtHours").value).replace(",", ".")), asOf = $("lvOtAsOf").value, todayStr = localDateStr(new Date());
+  if (isNaN(h) || !asOf) { el.textContent = ""; return; }
+  const log = otLog(), ot = leaveDays(LEAVE_OT_RE), man = otManual();
+  const ld = Object.keys(log).filter(d => d > asOf), md = man.filter(m => m.d > asOf), zd = [...ot].filter(d => d > asOf && d <= todayStr);
+  const plus = ld.reduce((s, d) => s + Number(log[d] || 0), 0) + md.reduce((s, m) => s + Number(m.h || 0), 0);
+  const minus = zd.reduce((s, d) => s + zaHours(d, ot), 0);
+  const W = {sl: ["Po", "že vpisano", "vpisov", "Üst-Abbau", "dni", "novo stanje"], de: ["Nach", "bereits eingetragen", "Einträge", "ÜSt-Abbau", "Tage", "neuer Stand"],
+    en: ["After", "already entered", "entries", "OT time off", "days", "new balance"], hr: ["Nakon", "već upisano", "upisa", "Üst-Abbau", "dana", "novo stanje"]}[lang()] || [];
+  const sg = n => (n >= 0 ? "+" : "−") + fmtNum(Math.abs(Math.round(n * 100) / 100));
+  el.textContent = `${W[0]} ${formatDateShort(asOf)}: ${W[1]} ${sg(plus)} h (${ld.length + md.length} ${W[2]})` + (zd.length ? ` · ${W[3]} ${sg(-minus)} h (${zd.length} ${W[4]})` : "") +
+    ` → ${W[5]}: ${fmtNum(Math.round((h + plus - minus) * 100) / 100)} h`;
+}
+["lvOtHours", "lvOtAsOf"].forEach(id => $(id).addEventListener("input", otStmtPreview));
 ["otManD", "otManH"].forEach(id => $(id).addEventListener("input", () => { const h = $("otManHint"); if (h.classList.contains("err")) { h.classList.remove("err"); h.textContent = manWords().hint; } }));
 document.addEventListener("click", event => {
   if (event.target.closest("#vacTop")) { openLeaveDialog("vac"); return; }
@@ -13632,11 +13667,13 @@ function matchesCustomers(ticket) {
   return !chosen.length || chosen.includes(ticket.customer);
 }
 function candidates() {
+  const op = otherPlanned();   // 14.12.2026: že planirano na drug dan → ni med predlogi (iskanje jo najde)
   return TICKETS
     .filter(ticket =>
       matchesCustomers(ticket) &&
       !completed[ticket.id] &&
       !plan.some(item => item.id === ticket.id) &&
+      (!op.has(ticket.id) || $("search").value.trim()) &&
       // "⛔ Ni šlo" v zadnjih 14 dneh: ne predlagamo (iskanje jo še vedno najde)
       (!failActive(ticket) || $("search").value.trim()) &&
       // rok se še ni začel (pregled kasneje / naslednje leto): ne predlagamo
@@ -14779,6 +14816,20 @@ function renderSuggestions() {
     });
     terminHTML += `</div>`;
   }
+  // 14.12.2026: 📅 Termini naslednjih dni (do 14 dni) – na vrhu; »+« doda v plan dneva termina
+  const laterOf = x => (EVENT_MATCH.get(x.id) || []).filter(e => e.date > today).sort((p, q) => (p.date + (p.time || "")).localeCompare(q.date + (q.time || "")))[0];
+  const lim14 = addDaysStr(today, 14), opl = otherPlanned();
+  const terminLater = TICKETS.filter(x => !x.fromCal && !completed[x.id] && !inPlan(x) && !opl.has(x.id) && !terminTopIds.has(x.id) && !outlookOn(x, today).length && laterOf(x) && laterOf(x).date <= lim14)
+    .sort((p, q) => (laterOf(p).date + (laterOf(p).time || "")).localeCompare(laterOf(q).date + (laterOf(q).time || "")) || compareTickets(p, q));
+  if (terminLater.length) {
+    terminHTML += `<div class="termin-top termin-later"><div class="termin-top-title"><span>📅 ${esc({sl: "Termini naslednjih dni", de: "Termine der nächsten Tage", en: "Upcoming appointments", hr: "Termini narednih dana"}[lang()] || "Termini naslednjih dni")}</span><span class="count">${terminLater.length}</span></div>`;
+    groupTickets(terminLater, proposedIds).forEach(group => {
+      const e = laterOf(group[0]);
+      terminHTML += `<div class="tl-when">📅 ${esc(dayHeadingText(e.date))}${e.time ? " · " + esc(e.time) : ""}</div>` + groupHTML(group, {proposed: false, action: "add", full});
+    });
+    terminHTML += `</div>`;
+    terminLater.forEach(x => terminTopIds.add(x.id));
+  }
   // Vnaprej: termini NASLEDNJEGA delovnega dne, ki jih ni na listi → že danes poklicati pisarno (Stammblatt)
   const nextDay = nextWorkday(today);
   calendar.filter(e => e.date === nextDay && ((e.evTicket && !completed[e.evTicket]) || unmatchedEvents().includes(e)))
@@ -14999,7 +15050,7 @@ function renderPlan() {
   $("maps").hidden = !plan.length;
   $("planBox").classList.toggle("plan-empty", !plan.length);   // utripa, dokler je plan prazen
   // 14.12.2026: zaključen dan → zeleno polje + trak »✓ Dan zaključen · datum« (do naslednjega koledarskega dne)
-  const dc = !!dayClosed && dayClosed >= localDateStr(new Date());
+  const dc = !!dayClosed && dayClosed === $("date").value;   // 14.12.2026: zeleno samo zaključeni dan
   $("planBox").classList.toggle("day-closed", dc);
   let cb = $("planClosed");
   if (!cb) { cb = document.createElement("div"); cb.id = "planClosed"; cb.className = "plan-closed"; $("planBox").querySelector(".plan-box-head").after(cb); }
@@ -15152,7 +15203,7 @@ function renderDone() {
   const strip = `<div class="dw-strip">` + days.map(d => {
     const n = byDay(d).filter(e => e.kind === "d").length, f = byDay(d).filter(e => e.kind === "f").length;
     return `<button type="button" class="dw-day ${n ? "has" : ""} ${d === today ? "today" : ""} ${isOpen(d) ? "on" : ""}" data-dwday="${d}" title="${esc(dayHeadingText(d))}">` +
-      `<small>${esc(wd.format(new Date(d + "T12:00:00")))}</small><b>${n || "–"}</b>${f ? `<i>⛔${f}</i>` : ""}</button>`;
+      `<small>${esc(wd.format(new Date(d + "T12:00:00")))}</small><b>${n || "–"}</b>${f ? `<i>⛔${f}</i>` : ""}${d >= today && plannedCount(d) ? `<i class="dw-pl">📋${plannedCount(d)}</i>` : ""}</button>`;
   }).join("") + `</div>`;
   const row = e => e.kind === "d"
     ? `<div class="done-row"><span class="done-ico">${typeIconInline(e.type)}</span><span class="done-addr" title="${esc(e.a)}${e.u ? " – " + esc(e.u) : ""}">${esc(e.a)}${e.u ? " – " + esc(e.u) : ""}</span>` +
@@ -15646,6 +15697,7 @@ function renderMap() {
 
 
 function renderAll() {
+  syncPlanDate();   // 14.12.2026: plan izbranega dne
   pruneStaleDone();
   quotaSnapshot();
   fillDistricts();
@@ -15667,7 +15719,7 @@ function renderAll() {
 // Pred vsako spremembo plana ali "opravljeno" shranimo prejšnje stanje.
 const undoStack = [];
 function remember() {
-  undoStack.push(JSON.stringify({plan, completed, failed, dueMap, yearLog, dayClosed, date: $("date").value}));
+  undoStack.push(JSON.stringify({plan, pd: curPD, completed, failed, dueMap, yearLog, dayClosed, date: $("date").value}));
   if (undoStack.length > 50) undoStack.shift();
   updateUndo();
 }
@@ -15675,7 +15727,9 @@ function updateUndo() { $("undo").disabled = undoStack.length === 0; }
 function undo() {
   if (!undoStack.length) return;
   const previous = JSON.parse(undoStack.pop());
-  plan = previous.plan;
+  // 14.12.2026: tedenski plan – razveljavi na dnevu, kjer je bila sprememba
+  if (previous.pd && previous.pd !== curPD) { stashPlan(); curPD = previous.pd; $("date").value = previous.pd; }
+  plan = idsToPlan((previous.plan || []).map(x => x.id));
   completed = previous.completed;
   if (previous.failed) failed = previous.failed;
   if (previous.dueMap) { dueMap = previous.dueMap; saveDue(); }
@@ -15741,16 +15795,25 @@ window.addTicket = async ids => {
     if (!yes) return;
   }
   remember();
-  let added = 0;
+  let added = 0, toDay = "", toTime = "";
+  if (!plans) plans = {};
+  const now0 = localDateStr(new Date());
   ids.split(",").forEach(id => {
     // 9.12.2026: brez omejitve – na terenu lahko vedno dodaš
     const ticket = TICKETS.find(x => x.id === id);
-    if (ticket && !plan.some(x => x.id === id)) { plan.push(ticket); justAdded.add(id); added++; }
+    if (!ticket) return;
+    // 14.12.2026: naprava s terminom → v plan dneva termina (ne izbranega dne); z drugih dni se umakne
+    const ev = (EVENT_MATCH.get(id) || []).filter(e => e.date >= now0).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")))[0];
+    const target = ev && ev.date !== curPD && !outlookOn(ticket, curPD).length ? ev.date : curPD;
+    Object.keys(plans).forEach(d => { if (d === target || d === curPD) return; plans[d] = plans[d].filter(x => x !== id); if (!plans[d].length) delete plans[d]; });
+    if (target !== curPD) { plan = plan.filter(x => x.id !== id); plans[target] = (plans[target] || []).filter(x => x !== id).concat(id); toDay = target; toTime = ev.time || ""; added++; return; }
+    if (!plan.some(x => x.id === id)) { plan.push(ticket); justAdded.add(id); added++; }
   });
   $("notice").textContent = "";
   save();
   renderAll();
-  if (added) showToast(`+ ${words().toastAdded}: ${shortName(ids)}${added > 1 ? ` (${added})` : ""}`);
+  if (toDay) showToast(`📅 ${({sl: "V plan za", de: "In den Plan für", en: "Planned for", hr: "U plan za"})[lang()] || "V plan za"} ${dayHeadingText(toDay)}${toTime ? " · " + toTime : ""}: ${shortName(ids)}`);
+  else if (added) showToast(`+ ${words().toastAdded}: ${shortName(ids)}${added > 1 ? ` (${added})` : ""}`);
 };
 window.removeTicket = ids => {
   const remove = new Set(ids.split(","));
@@ -15790,15 +15853,12 @@ $("confirm").addEventListener("click", () => {
 let planDay = saved.planDay || "";
 function checkPlanDay(atLoad) {
   const now = localDateStr(new Date());
-  if (planDay && planDay < now && plan.length) {
-    if (!atLoad) remember();
-    plan = [];
-    planDay = now;
-    save();
-    if (!atLoad) renderAll();
-    $("notice").textContent = `🗓️ ${words().planAutoReset}`;
-    showToast(`🗓️ ${words().planAutoReset}`);
-  } else if (planDay !== now) { planDay = now; }
+  // 14.12.2026: tedenski plan – pretekli dnevi: neopravljene naprave gredo nazaj na listo (plan dne se izbriše)
+  if (!plans) { if (planDay && planDay < now && plan.length) plan = []; planDay = now; return; }
+  let n = 0;
+  Object.keys(plans).forEach(d => { if (d < now && d !== curPD) { delete plans[d]; n++; } });
+  planDay = now;
+  if (n) { save(); if (!atLoad) renderAll(); }
 }
 checkPlanDay(true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkPlanDay(false); });
@@ -15822,14 +15882,15 @@ function closeDayNow() {
   const t = words(), from = $("date").value;
   const done = plan.filter(x => completed[x.id]);
   remember();
-  plan = plan.filter(x => !completed[x.id]);
+  // 14.12.2026: zaključi samo ta dan – neopravljene gredo nazaj na listo, datum ostane (ne skoči na jutri)
+  const left = plan.filter(x => !completed[x.id]).length;
+  plan = [];
   dayClosed = from;
-  $("date").value = nextWorkday(from);
   $("dateNote").textContent = "";
   save();
   renderAll();
   $("notice").textContent = `✓ ${t.dayClosedMsg} ${formatDateShort(from)} · ${t.removedDone}: ${done.length}` +
-    (plan.length ? ` · ${t.carriedOver}: ${plan.length}` : "") + ` → ${formatDateShort($("date").value)}`;
+    (left ? ` · ${t.carriedOver}: ${left}` : "");
   // Koledar osvežimo ob zaključku dneva: gumb "📅 Osveži" ob vrstici s termini se obarva.
   setCalDue(true);
 }
@@ -16450,7 +16511,7 @@ function transferPayload(days) {
   Object.entries(failed).forEach(([id, f]) => { if (f && recent(f.date)) fail[id] = f; });
   Object.entries(yearLog).forEach(([k, e]) => { if (e && recent(e.d)) log[k] = e; });
   const out = {app: "DnevniPlan", v: 1, at: nowStamp(), completed: comp, doneInfo: info, failed: fail,
-    plan: plan.map(x => x.id), planDay: localDateStr(new Date()), manualTermini, yearLog: log, yearLogIgnore: [...yearLogIgnore],
+    plan: plan.map(x => x.id), plans: (stashPlan(), plans || {}), planDay: localDateStr(new Date()), manualTermini, yearLog: log, yearLogIgnore: [...yearLogIgnore],
     leave: (() => { try { return JSON.parse(localStorage.getItem(LEAVE_KEY) || "null"); } catch (e) { return null; } })(),
     otlog: otLog(), dayKind: dayKinds(), due: dueMap, custDl: (() => { try { return JSON.parse(localStorage.getItem(CUSTDL_KEY) || "null"); } catch (e) { return null; } })()};
   if (!days) out.gutachten = gutState();
@@ -16629,7 +16690,18 @@ async function applyTransfer() {
     let local = null; try { local = JSON.parse(localStorage.getItem(LEAVE_KEY) || "null"); } catch (e) {}
     if (!local || (d.leave.savedAt || "") > (local.savedAt || "")) { try { localStorage.setItem(LEAVE_KEY, JSON.stringify(d.leave)); } catch (e) {} }
   }
-  if (Array.isArray(d.plan) && d.planDay === localDateStr(new Date())) {
+  // 14.12.2026: tedenski plan z druge naprave (dodamo, česar tu še ni; pretekli dnevi ne)
+  if (d.plans && typeof d.plans === "object") {
+    if (!plans) plans = {};
+    const now1 = localDateStr(new Date());
+    Object.entries(d.plans).forEach(([day, ids]) => {
+      if (day < now1 || !Array.isArray(ids)) return;
+      const cur = day === curPD ? plan.map(x => x.id) : (plans[day] || []).slice();
+      ids.forEach(id => { if (!cur.includes(id) && !completed[id] && TICKETS.some(y => y.id === id)) { cur.push(id); nPlan++; } });
+      if (day === curPD) plan = idsToPlan(cur); else if (cur.length) plans[day] = cur;
+    });
+  }
+  if (!d.plans && Array.isArray(d.plan) && d.planDay === localDateStr(new Date())) {
     d.plan.forEach(id => { const x = TICKETS.find(y => y.id === id); if (x && !plan.some(p => p.id === id)) { plan.push(x); nPlan++; } });
   }
   save(); saveYearLog(); saveLogIgnore(); saveManualTermini(); buildMatches(); renderAll();
@@ -18050,7 +18122,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 18:33";
+const APP_VER = "14.12.2026 19:05";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
