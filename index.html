@@ -209,9 +209,9 @@
   .plan-box .ticket { gap: 6px; padding: 4px 2px; font-size: .78rem; line-height: 1.25; }
   .plan-box .ticket > input { width: 15px; height: 15px; margin-top: 1px; }
   .plan-box .ticket-info > div, .plan-box .badge, .plan-box .info-note { display: none; }
-  .plan-box .ticket-info strong { display: block; font-weight: 500; font-size: .78rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }   /* 14.12.2026: cel naslov (2 vrstici) namesto »…« */
-  .plan-box .ticket { align-items: center; }
-  .plan-box .ticket-info { min-width: 0; }
+  .plan-box .ticket-info strong { display: block; font-weight: 500; font-size: .78rem; white-space: normal; overflow-wrap: break-word; line-height: 1.25; }   /* 14.12.2026: cel naslov (2 vrstici) namesto »…« */
+  .plan-box .ticket { align-items: center; flex-wrap: wrap; }   /* premalo prostora → gumbi gredo v novo vrstico */
+  .plan-box .ticket-info { min-width: 9em; flex: 1 1 9em; }   /* 14.12.2026: naslov ne sme biti ožji od ~9 znakov (iPad: postaje ⚠ so ga stisnile) */
   .plan-box .stg-group { margin: 2px 0; border: 0; }
   .plan-box .stg-head { padding: 2px 2px; font-size: .75rem; }
   .plan-box .stg-group .ticket { margin-left: 8px; }
@@ -877,7 +877,7 @@
   .done-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; margin-left: auto; }
   .done-col input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; }
   .fail-btn { width: auto !important; min-height: 28px !important; padding: 0 6px !important; font-size: .85rem !important; line-height: 1; border-color: var(--ca-line); }
-  .plan-box .done-col { flex-direction: row; gap: 4px; }
+  .plan-box .done-col { flex-direction: row; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
   .plan-box .fail-btn { min-height: 22px !important; font-size: .7rem !important; }
   .badge.fail-badge { color: #fff; background: #5b2a86; font-weight: 500; cursor: pointer; }
   .plan-box .badge.fail-badge { display: none; }
@@ -18039,7 +18039,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 17:35";
+const APP_VER = "14.12.2026 17:44";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
