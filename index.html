@@ -1307,6 +1307,22 @@
   #cdAdd { width: 100%; margin-top: 10px; }
   .cd-save { width: 100%; margin-top: 8px; }
   .checklist label.cust-dl { background: #fff4e5; border-radius: 6px; padding: 4px 6px; margin: 1px 0; }
+/* 14.12.2026: rok stranke – klik na ime, ime obarvano (zeleno > 14 dni, oranžno ≤ 14, rdeče ≤ 3) */
+.checklist label.cust-dl[class*="dl-"] { background: transparent; padding: 5px 4px; margin: 0; }
+.checklist .cust-nm { cursor: pointer; border-radius: 5px; padding: 1px 3px; margin: -1px -3px; }
+.checklist .cust-nm:hover { background: #eef2f7; text-decoration: underline dotted; }
+.checklist .cust-dt { margin-left: auto; padding-left: 8px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.checklist label.dl-g .cust-nm, .checklist label.dl-g .cust-dt { color: #1b5e20; font-weight: 700; }
+.checklist label.dl-o .cust-nm, .checklist label.dl-o .cust-dt { color: #b35c00; font-weight: 700; }
+.checklist label.dl-r .cust-nm, .checklist label.dl-r .cust-dt { color: #c62828; font-weight: 700; }
+.checklist label.dl-x .cust-nm { color: inherit; } .checklist label.dl-x .cust-dt { color: #889; font-weight: 400; }   /* na seznamu, pred 1.11.: samo ⏰ */
+.checklist .cust-ed { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 6px 8px 28px; background: #fbf7ef; border-top: 1px dashed #e6d9bf; border-bottom: 1px dashed #e6d9bf; font-size: .85rem; }
+.checklist .cust-ed input[type=date] { font: inherit; padding: 3px 6px; border: 1px solid #c9cfd6; border-radius: 7px; width: auto; }
+.checklist .cust-ed button { font: inherit; font-size: .8rem; padding: 3px 9px; border-radius: 7px; border: 1px solid #c9cfd6; background: #fff; color: #212528; cursor: pointer; min-height: 0; width: auto; }
+.checklist .cust-ed button.primary { background: #1f5fa8; color: #fff; border-color: #1f5fa8; }
+.checklist .cust-sep { border-top: 1px solid #e3e7ec; margin: 4px 0; }
+.checklist label.cust-foot { border-top: 1px solid #e3e7ec; margin-top: 4px; padding-top: 7px; font-size: .8rem; color: #667; }
+.checklist .cust-hint { display: block; font-size: .72rem; color: #889; padding: 0 4px 4px; }
   .checklist label.cust-dl small { color: #b23c00; font-weight: 500; white-space: nowrap; }
   .checklist label.cust-dl.over { background: #fde8ea; }
   .checklist label.cust-dl.over small { color: #b0001c; }
@@ -1497,7 +1513,7 @@
               <div id="doneOverview"></div>
               <div id="doneList"></div>
             </div>
-            <div class="plan-box-buttons"><button class="small" id="clearAllDone">Počisti seznam opravljenih</button></div>
+            <div class="plan-box-buttons"><button class="small" id="clearAllDone">🗂 Starejši tedni – arhiv</button></div>
           </details>
         </div>
     <!-- Začetni naslov je skrit (želja 30. 11. 2026). Za vrnitev odstranite "hidden";
@@ -12814,11 +12830,60 @@ function custDl() {
 }
 function saveCustDl(s) { s.at = nowStamp(); try { localStorage.setItem(CUSTDL_KEY, JSON.stringify(s)); } catch (e) {} }
 const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function customerDeadline(name) {
+// 14.12.2026: rok stranke se vpiše s klikom na ime v meniju »po stranki« (datum yyyy-mm-dd; stari zapis »04.12.« še velja)
+function custDlIndex(name) {
   const n = String(name || "").toLowerCase();
-  const hit = custDl().list.find(e => (e.k && e.k.length ? e.k : [String(e.l || "").toLowerCase()]).filter(Boolean)
+  return custDl().list.findIndex(e => (e.k && e.k.length ? e.k : [String(e.l || "").toLowerCase()]).filter(Boolean)
     .some(k => new RegExp(`(^|[^\\p{L}\\d])${reEsc(k)}($|[^\\p{L}\\d])`, "u").test(n)));
-  return hit ? {label: hit.l} : null;   // datum je samo za informacijo – ne prikazujemo ga v meniju
+}
+function dlIso(d) {
+  d = String(d || "").trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  const m = d.match(/^(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{4})?/); if (!m) return "";
+  return `${m[3] || new Date().getFullYear()}-${String(m[2]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`;
+}
+function dlCls(iso) {   // zeleno > 14 dni, oranžno ≤ 14, rdeče ≤ 3 ali potekel
+  if (!iso) return "o";
+  const g = Math.round((new Date(iso + "T12:00:00") - new Date(localDateStr(new Date()) + "T12:00:00")) / 864e5);
+  return g <= 3 ? "r" : g <= 14 ? "o" : "g";
+}
+const dlShort = (iso, raw) => iso ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.` : (raw || "");
+function customerDeadline(name) {
+  const s = custDl(), i = custDlIndex(name); if (i < 0) return null;
+  // stranka je na seznamu (v ozadju celo leto); od 1.11. obarvana – brez datuma velja rok 31.12.
+  const e = s.list[i], y = String(new Date().getFullYear()), iso0 = dlIso(e.d), iso = iso0 && iso0.slice(0, 4) < y ? "" : iso0, season = deadlineSeason();   // lanski datum ne velja več – stranka ostane na seznamu
+  const eff = iso || `${new Date().getFullYear()}-12-31`;
+  return {label: e.l, d: iso, raw: e.d || "", i, c: season ? dlCls(eff) : "x", show: iso ? dlShort(iso) : (season ? dlShort(eff) : "")};
+}
+let custEdit = null;   // stranka, ki ima odprt vpis roka
+function custEdW() { return {sl: ["Rok (neobvezno)", "odstrani s seznama", "zapri", "Klik na ime = na seznam rokov (od 1.11. obarvano) · datum lahko dodaš", "dodaj na seznam", "shrani"],
+  de: ["Frist (optional)", "von der Liste entfernen", "schließen", "Klick auf den Namen = auf die Fristenliste (ab 1.11. farbig) · Datum optional", "auf die Liste", "speichern"],
+  en: ["Deadline (optional)", "remove from list", "close", "Click a name = add to the deadline list (coloured from 1 Nov) · date optional", "add to list", "save"],
+  hr: ["Rok (neobavezno)", "ukloni s popisa", "zatvori", "Klik na ime = na popis rokova (od 1.11. obojeno) · datum po želji", "dodaj na popis", "spremi"]}[lang()] || ["Rok", "odstrani", "zapri", "", "dodaj", "shrani"]; }
+function custEdHTML(c) {
+  const W = custEdW(), dl = customerDeadline(c);
+  return `<div class="cust-ed" data-ced="${esc(c)}"><span>${esc(W[0])}:</span><input type="date" class="cust-ed-d" value="${esc((dl && dl.d) || "")}">` +
+    `<button type="button" class="primary" data-ced-ok>✓ ${esc(dl ? W[5] : W[4])}</button>${dl ? `<button type="button" data-ced-rm>✕ ${esc(W[1])}</button>` : ""}<button type="button" data-ced-cl>${esc(W[2])}</button></div>`;
+}
+function custFootHTML() {
+  const W = custEdW();
+  return `<label class="cust-foot"><input type="checkbox" data-cdon ${custDl().on !== false ? "checked" : ""}> <span>${esc(cdWords().on)}</span></label><small class="cust-hint">${esc(W[3])}</small>`;
+}
+document.addEventListener("click", event => {
+  const t = event.target, nm = t.closest && t.closest(".cust-nm[data-cust]"), ed = t.closest && t.closest(".cust-ed");
+  if (!nm && !(ed && t.closest("button"))) return;   // klik v datum: brskalnik odpre koledar
+  event.preventDefault(); event.stopPropagation();   // klik na ime NE izbere stranke (to naredi kvadratek)
+  if (nm) custEdit = custEdit === nm.dataset.cust ? null : nm.dataset.cust;
+  else {
+    const c = ed.dataset.ced, s = custDl(), i = custDlIndex(c);
+    if (t.closest("[data-ced-ok]")) { const v = ed.querySelector(".cust-ed-d").value; if (i >= 0) s.list[i].d = v; else s.list.push({l: c, d: v, k: [c.toLowerCase()]}); saveCustDl(s); custEdit = null; }
+    else if (t.closest("[data-ced-rm]")) { if (i >= 0) { s.list.splice(i, 1); saveCustDl(s); } custEdit = null; }
+    else custEdit = null;
+  }
+  fillMulti("customers"); renderAll();
+}, true);
+function custDlChange(box) {   // kljukica »Opomnik od 1.11.« v meniju
+  if (!box || !box.hasAttribute || !box.hasAttribute("data-cdon")) return false;
+  const s = custDl(); s.on = box.checked; saveCustDl(s); fillMulti("customers"); renderAll(); return true;
 }
 function deadlineSeason() { return custDl().on !== false && new Date().getMonth() >= 10; }   // od 1.11. do konca leta
 // ⚙ Okno »Roki strank«
@@ -12889,11 +12954,10 @@ document.addEventListener("change", event => {
 function customerOptions() {
   const cnt = {};
   TICKETS.forEach(x => { if (x.customer && !completed[x.id]) cnt[x.customer] = (cnt[x.customer] || 0) + 1; });
-  const season = deadlineSeason();
   return customers.filter(c => cnt[c] || multi.customers.has(c)).map(c => {
-    const dl = season ? customerDeadline(c) : null;
+    const dl = customerDeadline(c);   // 14.12.2026: barva imena vedno, utripanje samo od 1.11. (deadlineSeason)
     return {value: c, label: `${c} (${cnt[c] || 0})`, dl: dl && cnt[c] ? dl : null};
-  }).sort((a, b) => (a.dl ? 0 : 1) - (b.dl ? 0 : 1) || a.value.localeCompare(b.value));
+  }).sort((a, b) => (a.dl ? 0 : 1) - (b.dl ? 0 : 1) || (a.dl && b.dl ? (a.dl.d || "9").localeCompare(b.dl.d || "9") : 0) || a.value.localeCompare(b.value));
 }
 const multiOptions = {customers: customerOptions,
   month: () => MONTHS[lang()].map((name, i) => ({value: String(i + 1), label: name}))};
@@ -12908,21 +12972,25 @@ function fillMulti(id) {
   if (monthHTML) $(id + "Panel").innerHTML = monthHTML;
   else $(id + "Panel").innerHTML =
     `<label class="msel-all"><input type="checkbox" data-all ${set.size ? "" : "checked"}> ${esc(allLabel)}</label>` +
-    (isCust && !options.some(o => o.dl) ? cdBtn() : "") +   // brez strank z ⏰: gumb takoj pod »Vse stranke«
-    options.map((o, i) => `<label class="${o.dl ? "cust-dl" : ""}"><input type="checkbox" value="${esc(o.value)}" ${set.has(o.value) ? "checked" : ""}> ` +
-      `<span>${o.dl ? "⏰ " : ""}${esc(o.label)}</span></label>` + (isCust && o.dl && !(options[i + 1] && options[i + 1].dl) ? cdBtn() : "")).join("");
+    options.map((o, i) => `<label class="${o.dl ? "cust-dl dl-" + o.dl.c : ""}"><input type="checkbox" value="${esc(o.value)}" ${set.has(o.value) ? "checked" : ""}> ` +
+      (isCust ? `<span class="cust-nm" data-cust="${esc(o.value)}">${o.dl ? "⏰ " : ""}${esc(o.label)}</span>${o.dl && o.dl.show ? `<small class="cust-dt">${esc(o.dl.show)}</small>` : ""}`
+        : `<span>${esc(o.label)}</span>`) + `</label>` +
+      (isCust && custEdit === o.value ? custEdHTML(o.value) : "") +
+      (isCust && o.dl && !(options[i + 1] && options[i + 1].dl) ? `<div class="cust-sep"></div>` : "")).join("") +
+    (isCust ? custFootHTML() : "");
   const chosen = options.filter(o => set.has(o.value)).map(o => o.label);
   $(id + "Summary").textContent = !chosen.length ? allLabel
     : chosen.length <= 2 ? chosen.join(", ") : `${chosen.length} ${t.nSelected}`;
   $(id + "Summary").title = chosen.join(", ");
   $(id).classList.toggle("has-value", chosen.length > 0);
   // od 1.11.: stranke z rokom še imajo odprte naprave → polje obarvano in utripa
-  if (isCust) $(id).classList.toggle("cust-due", options.some(o => o.dl));
+  if (isCust) $(id).classList.toggle("cust-due", deadlineSeason() && options.some(o => o.dl));
   if (id === "month") $(id).classList.toggle("month-due", monthAlert());   // nova naprava v zaključenem mesecu
 }
 ["customers", "month"].forEach(id => {
   $(id + "Panel").addEventListener("change", event => {
     const box = event.target;
+    if (custDlChange(box) || (box.closest && box.closest(".cust-ed"))) return;
     if (box.hasAttribute("data-all")) multi[id].clear();
     else if (box.checked) multi[id].add(box.value);
     else multi[id].delete(box.value);
@@ -14840,6 +14908,7 @@ document.addEventListener("click", event => {
 document.addEventListener("change", event => {
   const dd = event.target.closest && event.target.closest("#sugPick [data-spd]"); if (!dd) return;
   const id = dd.dataset.spd, box = event.target;
+  if (custDlChange(box) || (box.closest && box.closest(".cust-ed"))) return;
   if (id === "district" || id === "radius") { $(id).value = box.value; dd.open = false; $(id).dispatchEvent(new Event("change", {bubbles: true})); return; }
   if (box.hasAttribute("data-all")) multi[id].clear();
   else if (box.checked) multi[id].add(box.value);
@@ -15040,7 +15109,7 @@ function renderDone() {
   const all = doneEntries(mon, sun), dones = all.filter(e => e.kind === "d");
   // naslov polja: število ta teden
   $("doneCount").textContent = `(${dones.length})`;
-  $("clearAllDone").disabled = !Object.keys(completed).length;
+  /* 14.12.2026: gumb je zdaj »Starejši tedni – arhiv« (vedno aktiven) */
   const byDay = d => all.filter(e => e.d === d);
   const days = [0, 1, 2, 3, 4].map(i => addDaysStr(mon, i));
   [5, 6].forEach(i => { const d = addDaysStr(mon, i); if (byDay(d).length) days.push(d); });   // sobota/nedelja samo, če je kaj
@@ -15916,15 +15985,8 @@ $("icsLinkDel").addEventListener("click", () => {
 // ob odprtju strani termine s povezave osvežimo tiho (če je povezava vpisana)
 setTimeout(() => { renderIcsLink(); if (icsUrl()) fetchIcsFromUrl(true); }, 0);
 
-// Počisti seznam opravljenih: vse naprave so spet "odprte" (npr. ob novem mesecu pregledov).
-$("clearAllDone").addEventListener("click", async () => {
-  if (!Object.keys(completed).some(id => completed[id])) return;
-  if (!(await askConfirm(words().confirmClearDone))) return;
-  remember();
-  completed = {};
-  save();
-  renderAll();
-});
+// 14.12.2026: namesto »Počisti seznam opravljenih« → »Starejši tedni – arhiv« (Arhiv → Opravljeno)
+$("clearAllDone").addEventListener("click", () => openArchWin("d"));
 
 // Urnik dneva: naslovi po vrsti, z začetno uro.
 // Outlook termini ostanejo ob svoji uri; vmes gremo vedno na najbližji naslednji naslov,
@@ -17043,11 +17105,19 @@ function gutAddrKey(a) {
   return (r ? r[1] : s.replace(/\s+(STG|Stiege|St\.|Aufzug|Lift|Trakt|Haus)\b.*$/i, "")).replace(/\s*-\s*/g, "-").toLowerCase();
 }
 // Tip iz "Anlagentype" v poročilu (razvrstitev ob prikazu → že uvožena poročila se ob dopolnitvi sama prerazporedijo)
-const GUT_TYPES = [["elevator", "Dvigala"], ["escalator", "Tekoče stopnice"], ["hebe", "Hebebühne"], ["stairlift", "Treppenlift"],
-  ["door", "Tore"], ["parker", "KFZ-Parker"], ["hoist", "Kettenzug"], ["unknown", "Neznano"]];
+// 14.12.2026: oznake v izbranem jeziku (getter → vsakič trenutni jezik)
+const GUT_TL = {
+  elevator: ["Dvigala", "Aufzüge", "Elevators", "Liftovi"], escalator: ["Tekoče stopnice", "Fahrtreppen", "Escalators", "Pokretne stepenice"],
+  hebe: ["Hebebühne", "Hebebühnen", "Lifting platforms", "Podizne platforme"], stairlift: ["Treppenlift", "Treppenlifte", "Stair lifts", "Stepenišni liftovi"],
+  door: ["Tore", "Tore", "Gates", "Kapije"], parker: ["KFZ-Parker", "KFZ-Parker", "Car parkers", "Auto-parkeri"], hoist: ["Kettenzug", "Kettenzüge", "Chain hoists", "Lančane dizalice"],
+  unknown: ["Neznano", "Unbekannt", "Unknown", "Nepoznato"],
+  regular: ["Redni pregled", "Regelmäßige Prüfung", "Regular inspection", "Redovni pregled"], ao: ["Izredni (AO)", "Außerordentliche (AO)", "Extraordinary (AO)", "Vanredni (AO)"],
+  unfall: ["Nesreča (Unfall)", "Unfall", "Accident (Unfall)", "Nesreća (Unfall)"], auwae: ["Prevzemi (AUWAE)", "Abnahme (AUWAE)", "Acceptance (AUWAE)", "Prijemi (AUWAE)"],
+  aw: ["Šolanje (AW)", "Schulung (AW)", "Training (AW)", "Obuka (AW)"], before: ["pred", "vor", "before", "prije"]};
+const gutTL = k => (GUT_TL[k] || [k])[Math.max(0, ["sl", "de", "en", "hr"].indexOf(lang()))] || GUT_TL[k][0];
+Object.defineProperty(window, "GUT_TYPES", {get: () => ["elevator", "escalator", "hebe", "stairlift", "door", "parker", "hoist", "unknown"].map(k => [k, gutTL(k)])});
 // Vrsta pregleda iz vrstice pod naslovom ("über die regelmäßige Prüfung der Anlage" …); Zeugnis = AW-šolanje
-const GUT_KINDS = [["regular", "Redni pregled"], ["ao", "Izredni (AO)"], ["unfall", "Nesreča (Unfall)"], ["auwae", "Prevzemi (AUWAE)"],
-  ["aw", "Šolanje (AW)"], ["unknown", "Neznano"]];
+Object.defineProperty(window, "GUT_KINDS", {get: () => ["regular", "ao", "unfall", "auwae", "aw", "unknown"].map(k => [k, gutTL(k)])});
 function gutKind(x) {
   if (x.k === "z") return "aw";
   const p = String(x.pk || "");
@@ -17526,7 +17596,7 @@ document.addEventListener("click", event => {
 // Razdelek "📄 Gutachten <leto>" (spustni meni pod Opravljeno; odprt/zaprt si zapomni naprava)
 // poročila leta brez dvojnikov (enaka vsebina se šteje enkrat)
 function gutYearItems(year) { return gutUnique(Object.values(gutState().items).filter(x => (x.d || "").startsWith(year))).uniq; }
-const GUT_YEARS = [["pred 1960", 0, 1959], ["1960–1979", 1960, 1979], ["1980–1999", 1980, 1999], ["2000–2009", 2000, 2009], ["2010–2019", 2010, 2019], ["2020+", 2020, 9999]];
+Object.defineProperty(window, "GUT_YEARS", {get: () => [[gutTL("before") + " 1960", 0, 1959], ["1960–1979", 1960, 1979], ["1980–1999", 1980, 1999], ["2000–2009", 2000, 2009], ["2010–2019", 2010, 2019], ["2020+", 2020, 9999]]});
 const GUT_STOPS = [["2–4", 0, 4], ["5–7", 5, 7], ["8–10", 8, 10], ["11+", 11, 999]];
 function gutGroups(list, key, groups) { return groups.map(([l, a, b]) => [l, list.filter(x => x[key] && x[key] >= a && x[key] <= b).length]); }
 // vrstica z grafom; 3. element (seznam poročil) → vrstica je spustna in pokaže, katera poročila so to (za "Neznano")
@@ -17948,7 +18018,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "13.12.2026 20:27";
+const APP_VER = "14.12.2026 17:12";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
@@ -18788,6 +18858,7 @@ function applyLanguage() {
   renderDoneMenu();
   $("toTop").title = ({sl: "Na vrh", de: "Nach oben", en: "To top", hr: "Na vrh"}[lang()] || "Na vrh");
   $("toTop").setAttribute("aria-label", $("toTop").title);
+  ["gpsTop", "gps"].forEach(id => { const e = $(id); if (e) { e.title = t.gps; if (id === "gps") e.setAttribute("aria-label", t.gps); } });
   $("resetFilters").innerHTML = TB_ICO.reset + "<span>" + ({sl: "Počisti filtre", de: "Filter zurücksetzen", en: "Clear filters", hr: "Očisti filtre"}[lang()] || "Počisti filtre") + "</span>";
   $("urgLegendStart").textContent = t.urgLegStart;
   $("urgLegendEnd").textContent = t.urgLegEnd;
@@ -18795,7 +18866,7 @@ function applyLanguage() {
   $("mapsExport").innerHTML = `${glassIcon("map")}<span>${esc(t.mapsExport)}</span>`;
   $("jumpDone").title = t.doneTitle;
   $("doneHint").textContent = t.doneHint;
-  $("clearAllDone").textContent = t.clearAllDone;
+  $("clearAllDone").textContent = "🗂 " + ({sl: "Starejši tedni – arhiv", de: "Ältere Wochen – Archiv", en: "Older weeks – archive", hr: "Starije sedmice – arhiva"}[lang()] || "Starejši tedni – arhiv");
   fillCustomers();
   $("undo").innerHTML = TB_ICO.undo + "<span>" + esc(t.undo) + "</span>";
   $("importSummary").textContent = "📥 " + t.importMenu;
@@ -18852,7 +18923,7 @@ const TIPS = {
     icsExport: "Ustvari .ics datoteko z urnikom dneva – ko jo odprete, se dogodki dodajo v Outlook (in na telefon).",
     clearDone: "Zaključi dan: odkljukane naprave gredo iz plana, neopravljene ostanejo, datum se premakne na naslednji delovni dan.",
     clearPlan: "Izprazni dnevni plan (z Razveljavi ga vrnete).",
-    clearAllDone: "Odstrani vse kljukice »opravljeno« – vse naprave bodo spet med predlogi.",
+    clearAllDone: "Odpre Arhiv → Opravljeno: vsi pretekli tedni.",
     add: "Dodaj to napravo v dnevni plan.",
     remove: "Odstrani to napravo iz dnevnega plana.",
     termin: "Vpiši termin (datum in uro) za to napravo – na ta dan gre prva v plan.",
@@ -18881,7 +18952,7 @@ const TIPS = {
     icsExport: ".ics-Datei mit dem Tagesablauf erstellen – beim Öffnen werden die Termine in Outlook (und am Handy) eingetragen.",
     clearDone: "Tag abschließen: abgehakte Geräte verlassen den Plan, offene bleiben, Datum springt auf den nächsten Arbeitstag.",
     clearPlan: "Tagesplan leeren (mit Rückgängig wiederherstellbar).",
-    clearAllDone: "Alle Haken »erledigt« entfernen – alle Geräte erscheinen wieder in den Vorschlägen.",
+    clearAllDone: "Öffnet Archiv → Erledigt: alle vergangenen Wochen.",
     add: "Dieses Gerät in den Tagesplan aufnehmen.",
     remove: "Dieses Gerät aus dem Tagesplan entfernen.",
     termin: "Termin (Datum und Uhrzeit) für dieses Gerät eintragen – an diesem Tag kommt es zuerst in den Plan.",
@@ -18910,7 +18981,7 @@ const TIPS = {
     icsExport: "Create an .ics file with the day's schedule – opening it adds the events to Outlook (and your phone).",
     clearDone: "Close the day: ticked devices leave the plan, open ones stay, the date moves to the next working day.",
     clearPlan: "Clear the daily plan (Undo brings it back).",
-    clearAllDone: "Remove all »done« ticks – all devices return to the suggestions.",
+    clearAllDone: "Opens Archive → Done: all past weeks.",
     add: "Add this device to the daily plan.",
     remove: "Remove this device from the daily plan.",
     termin: "Enter an appointment (date and time) for this device – on that day it goes first in the plan.",
@@ -18939,7 +19010,7 @@ const TIPS = {
     icsExport: "Izradi .ics datoteku s rasporedom dana – otvaranjem se događaji dodaju u Outlook (i na mobitel).",
     clearDone: "Zaključi dan: označeni uređaji izlaze iz plana, neobavljeni ostaju, datum prelazi na sljedeći radni dan.",
     clearPlan: "Isprazni dnevni plan (Poništi ga vraća).",
-    clearAllDone: "Ukloni sve kvačice »obavljeno« – svi uređaji ponovno su među prijedlozima.",
+    clearAllDone: "Otvara Arhiva → Obavljeno: sve prošle sedmice.",
     add: "Dodaj ovaj uređaj u dnevni plan.",
     remove: "Ukloni ovaj uređaj iz dnevnog plana.",
     termin: "Upiši termin (datum i vrijeme) za ovaj uređaj – tog dana ide prvi u plan.",
