@@ -1513,7 +1513,7 @@
               <div id="doneOverview"></div>
               <div id="doneList"></div>
             </div>
-            <div class="plan-box-buttons"><button class="small" id="clearAllDone">🗂 Starejši tedni – arhiv</button></div>
+            <div class="plan-box-buttons" style="display:none"><button class="small" id="clearAllDone">🗂 Starejši tedni – arhiv</button></div><!-- 14.12.2026: skrito – »Starejši tedni → 🗄 Arhiv« je že v pregledu -->
           </details>
         </div>
     <!-- Začetni naslov je skrit (želja 30. 11. 2026). Za vrnitev odstranite "hidden";
@@ -18018,7 +18018,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 17:12";
+const APP_VER = "14.12.2026 17:17";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
