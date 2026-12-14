@@ -485,7 +485,7 @@
   /* vidnih do ~7 naprav, ostalo se drsi */
   .done-box .done-scroll { max-height: 252px; overflow-y: auto; overscroll-behavior: contain; }
   .done-box .done-day-head { font-size: .7rem !important; }
-  .done-row .done-addr { flex: 1; min-width: 0; white-space: normal; overflow-wrap: break-word; line-height: 1.25; }   /* 14.12.2026: cel naslov (prej »…«) */
+  .done-row .done-addr { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .done-row.fail .done-addr { color: #5b2a86; }
   .done-row .done-undo { width: 24px !important; height: 24px; min-height: 24px !important; font-size: .75rem !important; padding: 0 !important; flex: none;
     border: 0 !important; border-radius: 8px !important; background: #e8edf5 !important; color: #1f2a44 !important; font-weight: 600; }
@@ -1072,7 +1072,7 @@
   }
   /* 14.12.2026: iPad/PC – Dnevni plan čez 2 stolpca, v višini »Opravljeno – tedenski pregled« */
   @media (min-width: 761px) {
-    .filters { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-rows: auto 1fr; align-items: start; }   /* 1fr: višek levega stolpca gre v 2. vrstico → plan takoj pod statistiko */
+    .filters { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; align-items: start; }
     .filters > .stack { display: contents; }
     .filters > :first-child { grid-column: 1; grid-row: 1 / span 2; }
     .filters .side-tools { grid-column: 2; grid-row: 1; }
@@ -1159,9 +1159,7 @@
   @media (prefers-reduced-motion: reduce) { #planBox.plan-empty { animation: none; border-color: #d6001c; } }
   /* 14.12.2026: po »Zaključi dan« je polje zeleno (do naslednjega dne), brez utripanja */
   #planBox.day-closed, #planBox.day-closed.plan-empty { border-color: #2e7d32; background: #eef8ef; animation: none; box-shadow: none; }
-  .plan-closed { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 6px; padding: 4px 8px; border-radius: 8px; background: #2e7d32; color: #fff; font-weight: 700; font-size: .8rem; text-align: center; }
-  .plan-closed[hidden] { display: none; }
-  .plan-closed .pc-open { width: auto !important; min-height: 0 !important; padding: 1px 9px !important; border-radius: 999px !important; border: 1px solid #fff !important; background: transparent !important; color: #fff !important; font-size: .72rem !important; font-weight: 600; cursor: pointer; }
+  .plan-closed { margin: 2px 0 6px; padding: 4px 8px; border-radius: 8px; background: #2e7d32; color: #fff; font-weight: 700; font-size: .8rem; text-align: center; }
   /* prostor pod zadnjo vrstico, da plavajoča ⬆ in 🗺️ ne prekrijeta zadnje kljukice (3.12.) */
   main { padding-bottom: calc(140px + env(safe-area-inset-bottom)) !important; }
   /* obvestilo z »Razveljavi« ne dviguje več plavajočih gumbov (3.12.): ⬆ in 🗺️ ostaneta na mestu,
@@ -15006,7 +15004,7 @@ function renderPlan() {
   let cb = $("planClosed");
   if (!cb) { cb = document.createElement("div"); cb.id = "planClosed"; cb.className = "plan-closed"; $("planBox").querySelector(".plan-box-head").after(cb); }
   cb.hidden = !dc;
-  if (dc) cb.innerHTML = `<span>✓ ${esc(t.dayClosedMsg.replace(/:\s*$/, ""))} · ${esc(formatDateShort(dayClosed))}</span><button type="button" class="pc-open" id="reopenDay">↶ ${esc({sl: "Odpri dan", de: "Tag wieder öffnen", en: "Reopen day", hr: "Otvori dan"}[lang()] || "Odpri dan")}</button>`;
+  if (dc) cb.textContent = `✓ ${t.dayClosedMsg.replace(/:\s*$/, "")} · ${formatDateShort(dayClosed)}`;
   $("planTotal").textContent = plan.length
     ? `${t.total}: ${formatTime(total)} · ${plan.length} ${t.devices}`
     : "";
@@ -15717,8 +15715,7 @@ function shortName(ids) {
 window.toggleDone = (ids, value) => {
   remember();
   // shranimo datum (izbrani dan plana), da lahko pokažemo dnevni pregled opravljenih
-  // 14.12.2026: kljukica nikoli ne dobi prihodnjega datuma (po »Zaključi dan« je izbran že jutrišnji dan)
-  const today0 = localDateStr(new Date()), day = ($("date").value && $("date").value < today0) ? $("date").value : today0;
+  const day = $("date").value || localDateStr(new Date());
   ids.split(",").forEach(id => {
     if (value) { completed[id] = day; yearLogIgnore.delete(`d|${id}|${day}`); saveLogIgnore(); }   // nova kljukica vedno šteje
     else { delete yearLog[`d|${id}|${completed[id]}`]; delete completed[id]; }   // odkljukano po pomoti → tudi iz letnega dnevnika
@@ -15821,8 +15818,6 @@ $("clearPlan").addEventListener("click", () => {
 // "🏁 Zaključi dan" najprej odpre okno za delovni čas (začetek fiksno 07:00, konec ± 30 min);
 // nadure dneva se zapišejo v dnevnik nadur in sproti popravijo ⏱. Šele "Shrani in zaključi" zaključi dan.
 $("clearDone").addEventListener("click", () => openCloseDay());
-// 14.12.2026: ↶ Odpri dan – zaključen dan spet odpre (datum nazaj na ta dan; nadure ostanejo, ob ponovnem zaključku se prepišejo)
-document.addEventListener("click", e => { if (!e.target.closest("#reopenDay") || !dayClosed) return; remember(); const d = dayClosed; dayClosed = ""; $("date").value = d; save(); renderAll(); });
 function closeDayNow() {
   const t = words(), from = $("date").value;
   const done = plan.filter(x => completed[x.id]);
@@ -18055,7 +18050,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 18:21";
+const APP_VER = "14.12.2026 18:28";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
