@@ -203,13 +203,13 @@
   .plan-box-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin-bottom: 4px; }
   .plan-box h2 { margin: 0; font-size: .92rem; }
   .plan-box .total { font-size: .75rem; font-weight: 500; color: var(--ca-navy); }
-  .plan-box #plan { max-height: 340px; overflow-y: auto; }
+  .plan-box #plan { max-height: 440px; overflow-y: auto; }
   .plan-box #plan > p { margin: 4px 0; }
   .plan-box .time-slot { margin: 6px 0 1px; padding: 1px 6px; font-size: .72rem; }
   .plan-box .ticket { gap: 6px; padding: 4px 2px; font-size: .78rem; line-height: 1.25; }
   .plan-box .ticket > input { width: 15px; height: 15px; margin-top: 1px; }
   .plan-box .ticket-info > div, .plan-box .badge, .plan-box .info-note { display: none; }
-  .plan-box .ticket-info strong { display: block; font-weight: 500; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plan-box .ticket-info strong { display: block; font-weight: 500; font-size: .78rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }   /* 14.12.2026: cel naslov (2 vrstici) namesto »…« */
   .plan-box .ticket { align-items: center; }
   .plan-box .ticket-info { min-width: 0; }
   .plan-box .stg-group { margin: 2px 0; border: 0; }
@@ -602,6 +602,10 @@
   .io-act small.io-file { color: #0b4f8a; overflow-wrap: anywhere; }
   .io-act small.io-w { color: #8a4f00; font-weight: 600; }
   .io-act.warn { border-color: #e2a23b !important; background: #fff7ea !important; }
+/* 14.12.2026: polje, zaradi katerega ima Uvoz/Izvoz piko, utripa */
+.io-act.warn { animation: ioWarn 1.6s ease-in-out infinite; }
+@keyframes ioWarn { 0%, 100% { box-shadow: 0 0 0 0 rgba(226, 162, 59, 0); } 50% { box-shadow: 0 0 0 4px rgba(226, 162, 59, .45); } }
+@media (prefers-reduced-motion: reduce) { .io-act.warn { animation: none; } }
   .io-ic { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex: none; color: #fff; }
   .io-ic.xls { background: #1e7a46; } .io-ic.ics { background: #6d5bd0; } .io-ic.pdf { background: #c0392b; } .io-ic.snd { background: #0b4f8a; } .io-ic.bak { background: #5d6b7a; } .io-ic.stx { background: #12345a; } .io-ic.map { background: #2e86c1; }
   .io-more > summary { cursor: pointer; color: #0b4f8a; font-size: .84rem; margin: 10px 0 6px; }
@@ -1139,6 +1143,9 @@
   @keyframes planPulse { 0%, 100% { border-color: #e08080; box-shadow: 0 0 0 0 rgba(214,0,28,0); }
     50% { border-color: #d6001c; box-shadow: 0 0 0 5px rgba(214,0,28,.18); } }
   @media (prefers-reduced-motion: reduce) { #planBox.plan-empty { animation: none; border-color: #d6001c; } }
+  /* 14.12.2026: po »Zaključi dan« je polje zeleno (do naslednjega dne), brez utripanja */
+  #planBox.day-closed, #planBox.day-closed.plan-empty { border-color: #2e7d32; background: #eef8ef; animation: none; box-shadow: none; }
+  .plan-closed { margin: 2px 0 6px; padding: 4px 8px; border-radius: 8px; background: #2e7d32; color: #fff; font-weight: 700; font-size: .8rem; text-align: center; }
   /* prostor pod zadnjo vrstico, da plavajoča ⬆ in 🗺️ ne prekrijeta zadnje kljukice (3.12.) */
   main { padding-bottom: calc(140px + env(safe-area-inset-bottom)) !important; }
   /* obvestilo z »Razveljavi« ne dviguje več plavajočih gumbov (3.12.): ⬆ in 🗺️ ostaneta na mestu,
@@ -14336,7 +14343,7 @@ function addrHTML(group, options = {}) {
   const a = group[0].address;
   if (options.action !== "remove") return mapsLink(a, esc(a));
   const ids = esc(group.map(x => x.id).join(","));
-  return `<a class="plan-jump" href="#" title="${esc(words().planJumpTip)}" onclick="planJump('${ids}');return false">${esc(a)}</a>` +
+  return `<a class="plan-jump" href="#" title="${esc(words().planJumpTip)}" onclick="planJump('${ids}');return false">${a.includes(", ") ? esc(a.slice(0, a.indexOf(", ") + 1)) + '<br class="pa-br">' + esc(a.slice(a.indexOf(", ") + 2)) : esc(a)}</a>` +   /* 14.12.2026: ulica | PLZ kraj v dveh vrsticah */
     mapsLink(a, "📍").replace('class="maps-link"', 'class="maps-link pin-link"');
 }
 // Skok iz plana v Predloge: kartica ostane tam zatemnjena z ↶ (kot takoj po dodajanju)
@@ -14975,6 +14982,13 @@ function renderPlan() {
   const total = plan.reduce((sum, ticket) => sum + minutesOf(ticket), 0);
   $("maps").hidden = !plan.length;
   $("planBox").classList.toggle("plan-empty", !plan.length);   // utripa, dokler je plan prazen
+  // 14.12.2026: zaključen dan → zeleno polje + trak »✓ Dan zaključen · datum« (do naslednjega koledarskega dne)
+  const dc = !!dayClosed && dayClosed >= localDateStr(new Date());
+  $("planBox").classList.toggle("day-closed", dc);
+  let cb = $("planClosed");
+  if (!cb) { cb = document.createElement("div"); cb.id = "planClosed"; cb.className = "plan-closed"; $("planBox").querySelector(".plan-box-head").after(cb); }
+  cb.hidden = !dc;
+  if (dc) cb.textContent = `✓ ${t.dayClosedMsg.replace(/:\s*$/, "")} · ${formatDateShort(dayClosed)}`;
   $("planTotal").textContent = plan.length
     ? `${t.total}: ${formatTime(total)} · ${plan.length} ${t.devices}`
     : "";
@@ -17942,7 +17956,9 @@ function awIoHTML(year) {
   const bkA = bkAt(), bkN = bkA ? Math.round((new Date(localDateStr(new Date()) + "T12:00:00") - new Date(bkA + "T12:00:00")) / 864e5) : null;
   const sec = s => `<div class="io-h">${esc(s)}</div>`;
   // Lista in koledar: samo na glavni strani (📊 Servicetickets, 📅 Termini) – tukaj bi bila podvojena
-  return sec(W.hRep) + `<div class="io-stat">${act('data-awio="gutFile"', "📥", "pdf", W.rep, `${W.repS} · ${ioAgo(D.gutDays)}`, D.gut ? W.due : "", gutOff() ? "🚫 " + W.offOn : gutSkipped() ? "⏭ " + W.skipped : "")}` +
+  // 14.12.2026: lista/termini se tu pokažeta SAMO, ko zamujata (pika na gumbu je takrat zaradi njiju) – utripata
+  const lc = (D.list ? act('data-awio="listRefresh"', "📊", "xls", W.list, W.listS, W.listDue) : "") + (D.cal ? act('data-awio="icsRefresh"', "📅", "ics", W.cal, W.calS, W.calDue) : "");
+  return (lc ? sec(W.hList) + `<div class="io-two">${lc}</div>` : "") + sec(W.hRep) + `<div class="io-stat">${act('data-awio="gutFile"', "📥", "pdf", W.rep, `${W.repS} · ${ioAgo(D.gutDays)}`, D.gut ? W.due : "", gutOff() ? "🚫 " + W.offOn : gutSkipped() ? "⏭ " + W.skipped : "")}` +
       (gutOff() ? `<button type="button" class="io-skip" data-gutoff="0">↶ ${esc(W.offUndo)}</button>`
         : D.gut ? `<span class="io-skips"><button type="button" class="io-skip" data-gutskip="1">⏭ ${esc(W.skip)}</button><button type="button" class="io-skip" data-gutoff="1">🚫 ${esc(W.off)}</button></span>`
         : gutSkipped() ? `<span class="io-skips"><button type="button" class="io-skip" data-gutskip="0">↶</button><button type="button" class="io-skip" data-gutoff="1">🚫 ${esc(W.off)}</button></span>` : "") + `</div>` +
@@ -18018,7 +18034,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 17:17";
+const APP_VER = "14.12.2026 17:28";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
