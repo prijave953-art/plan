@@ -12066,7 +12066,20 @@ try {
 } catch (e) {}
 // 13.12.2026: »Nach frist« / »Nach-frist« iz liste → »Nachfrist« (tudi Wiederholungs-/Mängel-frist ostane, samo Nach…)
 function fixListText(s) { return typeof s === "string" ? s.replace(/\b(N|n)ach[\s\u00ad-]+(F|f)rist/g, (m, n) => n + "achfrist") : s; }
-function fixListTexts() { TICKETS.forEach(x => { if (x) { x.note = fixListText(x.note); x.info = fixListText(x.info); } }); }
+function fixListTexts() { TICKETS.forEach(x => { if (x) { x.note = fixListText(x.note); x.info = fixListText(x.info); } }); mergeSides(); }
+// 14.12.2026: levi / desni / srednji dvigalo (linker/rechter/mittlerer Aufzug) na isti hišni številki z ali brez črke
+// (npr. Primerweg 28 in Primerweg 28a) = en naslov, kot Stiege (skupaj v predlogu in planu). Črka ostane v enoti: »linker Aufzug (28a)«.
+function isSide(x) { return /\b(link|recht|mittl|mitte)/i.test((x && x.unit) || ""); }
+function sideRank(x) { const u = (x.unit || "").toLowerCase(); return /link/.test(u) ? 1 : /mitt/.test(u) ? 2 : /recht/.test(u) ? 3 : 4; }
+function mergeSides() {
+  const parts = x => { const [s, ...r] = String(x.address || "").split(","); const m = s.trim().match(/^(.*?\d+)\s*([a-z])?$/i); return m ? {base: m[1], suf: m[2] || "", rest: r.join(",")} : null; };
+  const groups = new Map();
+  TICKETS.forEach(x => { if (!x || !isSide(x)) return; const q = parts(x); if (!q) return; const k = q.base.toLowerCase() + "|" + (x.plz || ""); if (!groups.has(k)) groups.set(k, []); groups.get(k).push([x, q]); });
+  groups.forEach(g => {
+    if (g.length < 2 || new Set(g.map(([x]) => x.address)).size < 2) return;
+    g.forEach(([x, q]) => { if (!q.suf) return; x.addrOrig = x.address; x.address = q.base + (q.rest ? "," + q.rest : ""); if (!/\(/.test(x.unit)) x.unit += ` (${(q.base.match(/\d+$/) || [""])[0]}${q.suf})`; });
+  });
+}
 fixListTexts();
 
 // Sosednja območja (Bezirk / kraj), po vrstnem redu bližine.
@@ -13313,6 +13326,7 @@ TICKETS.forEach(t => {
   if (isStiege(t)) STIEGEN_AT_ADDRESS[t.address] = (STIEGEN_AT_ADDRESS[t.address] || 0) + 1;
 });
 function unitNumber(ticket) {
+  if (isSide(ticket)) return sideRank(ticket);   // levi, srednji, desni
   const m = (ticket.unit || "").match(/\d+/);
   return m ? Number(m[0]) : 0;
 }
@@ -13877,7 +13891,7 @@ function groupTickets(list, proposedIds = new Set()) {
   const groups = [];
   list.forEach(ticket => {
     const last = groups[groups.length - 1];
-    if (last && isStiege(ticket) && isStiege(last[0]) &&
+    if (last && ((isStiege(ticket) && isStiege(last[0])) || (isSide(ticket) && isSide(last[0]))) &&
         last[0].address === ticket.address &&
         proposedIds.has(last[0].id) === proposedIds.has(ticket.id) &&
         inPlan(last[0]) === inPlan(ticket)) {
@@ -13890,6 +13904,7 @@ function groupTickets(list, proposedIds = new Set()) {
 }
 function unique(values) { return [...new Set(values.filter(v => v !== "" && v != null))]; }
 function stiegenLabel(group) {
+  if (isSide(group[0])) return group.map(x => x.unit).join(" / ");
   const nums = group.map(x => String(unitNumber(x)).padStart(2, "0"));
   const extra = unique(group.map(x => (x.unit || "").replace(/^STG\s*\d+\s*/i, "").trim()));
   return "STG " + nums.join(", ") + (extra.length ? " " + extra.join(" / ") : "");
@@ -13917,7 +13932,7 @@ function groupHTML(group, options = {}) {
   const u = urgencyOf(group, $("date").value);
   return `<div class="stg-group ${options.proposed ? "proposed" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="stg-head">
-      <span class="stg-title"><strong>${addrHTML(group, options)}</strong> · ${group.length} ${t.stiegenMerged} · ${formatTime(minutes)} ${urgencyBadge(u)}${dueBadge(group)}${terminBtn}</span>
+      <span class="stg-title"><strong>${addrHTML(group, options)}</strong> · ${group.length} ${isSide(group[0]) ? ({sl: "dvigala", de: "Aufzüge", en: "lifts", hr: "dizala"}[lang()] || "dvigala") : t.stiegenMerged} · ${formatTime(minutes)} ${urgencyBadge(u)}${dueBadge(group)}${terminBtn}</span>
       ${action}
     </div>
     ${group.map(x => ticketHTML([x], options)).join("")}
@@ -18126,7 +18141,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 19:18";
+const APP_VER = "14.12.2026 19:27";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
