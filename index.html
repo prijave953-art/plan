@@ -576,6 +576,7 @@
   .aw-bk { width: auto !important; min-height: 0 !important; padding: 5px 10px !important; border-radius: 999px !important; border: 1px solid #c9d6e3 !important; background: #f3f6fa !important; color: #12345a !important; font-size: .8rem !important; font-weight: 600 !important; white-space: nowrap; }
   .aw-bk.on, .aw-bk.on.due { background: #12345a !important; border-color: #12345a !important; color: #fff !important; }
   .aw-bk.due { background: #fff4e0 !important; border-color: #e0a040 !important; color: #8a4f00 !important; }
+  .aw-bk.ok:not(.on) { border-color: #2e7d32 !important; box-shadow: inset 0 0 0 1px #2e7d32; }
   .io-stat { position: relative; }
   .sug-pick { margin: 6px 0 4px; }
   .sug-pick p { margin: 0 0 8px; color: #4a5866; font-weight: 600; }
@@ -602,6 +603,8 @@
   .io-act small.io-file { color: #0b4f8a; overflow-wrap: anywhere; }
   .io-act small.io-w { color: #8a4f00; font-weight: 600; }
   .io-act.warn { border-color: #e2a23b !important; background: #fff7ea !important; }
+/* 14.12.2026: urejeno (uvoženo/shranjeno) = zelena obroba */
+.io-act.ok { border-color: #2e7d32 !important; box-shadow: inset 0 0 0 1px #2e7d32; }
 /* 14.12.2026: polje, zaradi katerega ima Uvoz/Izvoz piko, utripa */
 .io-act.warn { animation: ioWarn 1.6s ease-in-out infinite; }
 @keyframes ioWarn { 0%, 100% { box-shadow: 0 0 0 0 rgba(226, 162, 59, 0); } 50% { box-shadow: 0 0 0 4px rgba(226, 162, 59, .45); } }
@@ -1342,6 +1345,8 @@
   .ics-refresh.due { color: #fff !important; background: var(--ca-red) !important; border-color: var(--ca-red) !important; animation: icsPulse 1.6s ease-in-out infinite; }
   @keyframes icsPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(214, 0, 28, .45); } 50% { box-shadow: 0 0 0 6px rgba(214, 0, 28, 0); } }
   @media (prefers-reduced-motion: reduce) { .ics-refresh.due { animation: none; } }
+  /* 14.12.2026: lista/termini osveženi = zelena obroba */
+  #listRefresh:not(.due), #icsRefresh:not(.due) { border-color: #2e7d32 !important; box-shadow: inset 0 0 0 1px #2e7d32; }
   #icsInfo.ics-old { color: #9c3e00; font-weight: 500; }
   /* Pozdravno okno (prazen seznam), sporočila, potrditev */
   .welcome { margin: 8px 0; padding: 16px; border: 1px dashed var(--ca-red); border-radius: 12px; background: var(--ca-red-soft); }
@@ -17950,7 +17955,7 @@ function ioDue() {
 function ioAgo(n) { const W = ioWords(); return n === null || n === undefined ? W.never : n === 0 ? W.today : W.ago.replace("{n}", n); }
 function awIoHTML(year) {
   const W = ioWords(), D = ioDue();
-  const act = (id, ic, cls, title, sub, warn, file) => `<button type="button" class="io-act ${warn ? "warn" : ""}" ${id}><span class="io-ic ${cls}">${ic}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small>${file ? `<small class="io-file">${/^(⏭|🚫)/u.test(file) ? "" : "📁 "}${esc(file)}</small>` : ""}${warn ? `<small class="io-w">⚠ ${esc(warn)}</small>` : ""}</span></button>`;
+  const act = (id, ic, cls, title, sub, warn, file, ok) => `<button type="button" class="io-act ${warn ? "warn" : ok ? "ok" : ""}" ${id}><span class="io-ic ${cls}">${ic}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small>${file ? `<small class="io-file">${/^(⏭|🚫)/u.test(file) ? "" : "📁 "}${esc(file)}</small>` : ""}${warn ? `<small class="io-w">⚠ ${esc(warn)}</small>` : ""}</span></button>`;
   // 11.12.2026: zadnja shranjena datoteka (ime · Prenosi) pod gumbom
   const LF = lastFiles(), fileOf = k => LF[k] ? `${LF[k].n} · ${W.where}` : "";
   const bkA = bkAt(), bkN = bkA ? Math.round((new Date(localDateStr(new Date()) + "T12:00:00") - new Date(bkA + "T12:00:00")) / 864e5) : null;
@@ -17958,13 +17963,13 @@ function awIoHTML(year) {
   // Lista in koledar: samo na glavni strani (📊 Servicetickets, 📅 Termini) – tukaj bi bila podvojena
   // 14.12.2026: lista/termini se tu pokažeta SAMO, ko zamujata (pika na gumbu je takrat zaradi njiju) – utripata
   const lc = (D.list ? act('data-awio="listRefresh"', "📊", "xls", W.list, W.listS, W.listDue) : "") + (D.cal ? act('data-awio="icsRefresh"', "📅", "ics", W.cal, W.calS, W.calDue) : "");
-  return (lc ? sec(W.hList) + `<div class="io-two">${lc}</div>` : "") + sec(W.hRep) + `<div class="io-stat">${act('data-awio="gutFile"', "📥", "pdf", W.rep, `${W.repS} · ${ioAgo(D.gutDays)}`, D.gut ? W.due : "", gutOff() ? "🚫 " + W.offOn : gutSkipped() ? "⏭ " + W.skipped : "")}` +
+  return (lc ? sec(W.hList) + `<div class="io-two">${lc}</div>` : "") + sec(W.hRep) + `<div class="io-stat">${act('data-awio="gutFile"', "📥", "pdf", W.rep, `${W.repS} · ${ioAgo(D.gutDays)}`, D.gut ? W.due : "", gutOff() ? "🚫 " + W.offOn : gutSkipped() ? "⏭ " + W.skipped : "", !D.gut && !gutSkipped())}` +
       (gutOff() ? `<button type="button" class="io-skip" data-gutoff="0">↶ ${esc(W.offUndo)}</button>`
         : D.gut ? `<span class="io-skips"><button type="button" class="io-skip" data-gutskip="1">⏭ ${esc(W.skip)}</button><button type="button" class="io-skip" data-gutoff="1">🚫 ${esc(W.off)}</button></span>`
         : gutSkipped() ? `<span class="io-skips"><button type="button" class="io-skip" data-gutskip="0">↶</button><button type="button" class="io-skip" data-gutoff="1">🚫 ${esc(W.off)}</button></span>` : "") + `</div>` +
     sec(W.hSync) + `<div class="io-two">` + act('data-awio="syncExport"', "⇪", "snd", W.send, W.sendS, "", fileOf("send")) + act('data-awio="syncImport"', "⇩", "snd", W.recv, W.recvS) + `</div>` +
-    sec(W.hBak) + `<div class="io-two">` + act('data-awio="backupBtn"', "💾", "bak", W.bak, `${W.bakS} · ${ioAgo(bkN)}`, D.bak ? W.bakDue : "", fileOf("backup")) + act('data-awio="restoreBtn"', "♻", "bak", W.rest, W.restS) + `</div>` +
-    sec(W.hExp) + `<div class="io-two">` + `<div class="io-stat">${act(`id="awSave" data-year="${esc(year)}"`, "⬇", "stx", W.stat, W.statS, D.stat ? W.statDue : "")}` +
+    sec(W.hBak) + `<div class="io-two">` + act('data-awio="backupBtn"', "💾", "bak", W.bak, `${W.bakS} · ${ioAgo(bkN)}`, D.bak ? W.bakDue : "", fileOf("backup"), !D.bak) + act('data-awio="restoreBtn"', "♻", "bak", W.rest, W.restS) + `</div>` +
+    sec(W.hExp) + `<div class="io-two">` + `<div class="io-stat">${act(`id="awSave" data-year="${esc(year)}"`, "⬇", "stx", W.stat, W.statS, D.stat ? W.statDue : "", "", !!statsSavedMap()[year])}` +
       // 11.12.2026: izbira leta za izvoz statistike (privzeto leto okna)
       `<select id="awStatYear" aria-label="${esc(W.stat)}">${awYears().map(y => `<option ${String(y) === String(year) ? "selected" : ""}>${y}</option>`).join("")}</select></div>` + act('data-awio="mapsExport"', "🗺", "map", W.maps, W.mapsS) + `</div>` +
     `<details class="io-more"><summary>${esc(W.more)}</summary>` +
@@ -18034,7 +18039,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 17:28";
+const APP_VER = "14.12.2026 17:35";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
@@ -18162,7 +18167,7 @@ function renderArchWin() {
   $("awHead").innerHTML = `<span class="aw-ico" aria-hidden="true">📚</span><h2 id="awTitle">${esc(W.title)}${APP_VER ? `<small class="aw-ver">${esc(appVerText())}</small>` : ""}</h2>` +
     `<select id="awYear" aria-label="${esc(W.title)}">${yrs.map(y => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>` +
     // 11.12.2026: »📥 Uvoz/Izvoz« je gumb v glavi (rdeča pika, ko je kaj zamujeno); ponoven klik vrne na prejšnji zavihek
-    `<button type="button" class="aw-bk ${awTab === "i" ? "on" : ""} ${ioDot ? "due" : ""}" data-awtab="${awTab === "i" ? awPrevTab : "i"}"><span class="${ioDot ? "aw-dot" : ""}">${esc(W.tabs[0])}</span></button>` +
+    `<button type="button" class="aw-bk ${awTab === "i" ? "on" : ""} ${ioDot ? "due" : "ok"}" data-awtab="${awTab === "i" ? awPrevTab : "i"}"><span class="${ioDot ? "aw-dot" : ""}">${esc(W.tabs[0])}</span></button>` +
     `<button type="button" id="awClose" aria-label="${esc(W.close)}">✕</button>` +
     `<div class="aw-tabs">${W.tabs.slice(1).map((t, i) => `<button type="button" class="${awTab === keys[i] ? "on" : ""}" data-awtab="${keys[i]}"><span>${esc(t)}</span>${keys[i] === "t" && nMiss ? ` <small class="aw-tw">⚠ ${nMiss}</small>` : ""}</button>`).join("")}</div>`;
   const b = $("awBody"), keep = awLastTab === awTab ? b.scrollTop : 0;
