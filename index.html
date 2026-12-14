@@ -714,6 +714,7 @@
   .termin-later .tl-when { margin: 8px 2px 2px; font-size: .82rem; font-weight: 700; color: #12345a; }
   .ot-stmt-prev { grid-column: 1 / -1; display: block; margin-top: 4px; font-size: .8rem; color: #1f5f22; font-weight: 600; }
   .dw-day.on i.dw-pl { color: #fff; }
+  .stats-row .open-pl { font-weight: 500; font-size: .75rem; color: #12345a; }
   .dw-block { border: 1px solid #cfe3d0; border-radius: 7px; margin-top: 4px; background: #fff; }
   .dw-block.open { border-color: #2e7d32; }
   .dw-head { display: flex; width: 100%; gap: 6px; justify-content: space-between; align-items: center; background: transparent; border: 0; padding: 5px 7px !important; min-height: 0 !important; font-size: .74rem; font-weight: 600; color: #1d2733; text-align: left; }
@@ -12362,6 +12363,8 @@ function syncPlanDate() {
   stashPlan(); curPD = d; plan = idsToPlan(plans[d]);
 }
 function otherPlanned() { const m = new Map(); Object.entries(plans || {}).forEach(([d, ids]) => { if (d !== curPD) (ids || []).forEach(id => m.set(id, d)); }); return m; }
+// 14.12.2026: vse planirane (neopravljene) naprave na vseh dneh – števec »Odprto« jih odšteje
+function plannedAll() { const s = new Set(plan.map(x => x.id)); Object.entries(plans || {}).forEach(([d, ids]) => { if (d !== curPD) (ids || []).forEach(id => s.add(id)); }); return s; }
 function plannedCount(d) { return (d === curPD ? plan.map(x => x.id) : (plans && plans[d]) || []).filter(id => !completed[id]).length; }
 
 function esc(value) {
@@ -15541,6 +15544,7 @@ function renderStats() {
   const addresses = arr => new Set(arr.map(x => x.address)).size;
   // naslov je opravljen, ko so opravljene vse naprave na njem
   const openAddr = addresses(open);
+  const pAll = plannedAll(), openNP = open.filter(x => !pAll.has(x.id));   // 14.12.2026: brez planiranih
   const doneAddr = addresses(list.filter(x => !later.includes(x))) - openAddr;
   const base = list.length - later.length;
   const pct = base ? Math.round(done.length / base * 100) : 0;
@@ -15589,7 +15593,7 @@ function renderStats() {
   const customer = chosen.length === 1 ? chosen[0] : chosen.length > 1 ? `${chosen.length} ${t.nSelected}` : "";
   $("stats").innerHTML = `
     <div class="stats-title">${esc(t.statsTitle)}${customer ? " – " + esc(customer) : ""}</div>
-    <div class="stats-row open"><span>${esc(t.statsOpen)}</span><b>${open.length} ${esc(t.devices)} · ${openAddr} ${esc(t.statsAddr)}</b></div>
+    <div class="stats-row open"><span>${esc(t.statsOpen)}</span><b>${openNP.length} ${esc(t.devices)} · ${addresses(openNP)} ${esc(t.statsAddr)}${openNP.length < open.length ? ` <small class="open-pl">📋${open.length - openNP.length}</small>` : ""}</b></div>
     <details class="overdue-stat" id="overdueStat" ${overdueOpen ? "open" : ""}>
       <summary class="stats-row open ${overdue ? "od-alert" : "od-ok"} ${odPulse ? "od-pulse" : ""}" style="${odStyle}"><span>${overdue ? "⚠" : "✓"} ${esc(t.overdueStat)} ▾</span><b>${odRight}</b></summary>
       <div class="overdue-stat-list">${overdueHTML}</div>
@@ -15647,7 +15651,7 @@ function renderChips() {
   if ($("deviceCount").value) add("deviceCount", `${$("deviceCount").value} ${t.devices}`);
   if ($("search").value.trim()) add("search", `🔍 ${$("search").value.trim()}`);
   $("filterChips").innerHTML = chips.join("");
-  const open = TICKETS.filter(x => matchesCustomers(x) && !completed[x.id]).length;
+  const pAll = plannedAll(), open = TICKETS.filter(x => matchesCustomers(x) && !completed[x.id] && !pAll.has(x.id)).length;
   const done = TICKETS.filter(x => matchesCustomers(x) && completed[x.id]).length;
   $("chipStats").textContent = `${t.statsOpen} ${open} · ${t.statsDone.toLowerCase()} ${done}`;
 }
@@ -18122,7 +18126,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 19:05";
+const APP_VER = "14.12.2026 19:18";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
