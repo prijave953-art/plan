@@ -1039,6 +1039,7 @@
   .badge.dev-hs .dev-ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
   .badge.dev-hs.has-mg { border-color: #e0a54a; background: #fff; color: #7a4a06; }
   .badge.dev-hs.open { outline: 2px solid currentColor; outline-offset: 1px; }
+  .plan-box .badge.dev-hs { display: none; }   /* 14.12.2026: v Dnevnem planu ne (klik na naslov pelje do naprave s postajami) */
   .badge.dev-new { font-size: .78rem; background: #fff; color: #7a5a00; border: 1px dashed #d9b84a; white-space: nowrap; align-self: center; }
   .dev-mg { margin: 6px 0 2px; padding: 6px 9px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fafafa; font-size: .85rem; }
   .dev-mg .dm-h { color: #666; font-size: .78rem; margin-top: 2px; }
@@ -18049,7 +18050,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 17:54";
+const APP_VER = "14.12.2026 18:01";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
