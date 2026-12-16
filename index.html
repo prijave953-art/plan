@@ -67,6 +67,8 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .dropdown summary::-webkit-details-marker { display: none; }
+  /* 16.12.2026: daljša imena menijev (nemščina, hrvaščina na iPadu) gredo v 2 vrstici namesto »…« */
+  .termini-menu > summary, .fail-menu > summary, .later-menu > summary, .manual-menu > summary, .abnahme-menu > summary { white-space: normal; line-height: 1.2; text-overflow: clip; }
   .dropdown summary::after { content: "▾"; margin-left: 8px; color: #5d6b7a; }
   .dropdown[open] summary::after { content: "▴"; }
   .dropdown-panel {
@@ -203,7 +205,7 @@
   .plan-box-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin-bottom: 4px; }
   .plan-box h2 { margin: 0; font-size: .92rem; }
   .plan-box .total { font-size: .75rem; font-weight: 500; color: var(--ca-navy); }
-  .plan-box #plan { max-height: 440px; overflow-y: auto; }
+  .plan-box #plan { max-height: none; overflow-y: auto; }   /* 16.12.2026: raste z vsebino; nad 7 napravami drsnik (alignPlanBox) */
   .plan-box #plan > p { margin: 4px 0; }
   .plan-box .time-slot { margin: 6px 0 1px; padding: 1px 6px; font-size: .72rem; }
   .plan-box .ticket { gap: 6px; padding: 4px 2px; font-size: .78rem; line-height: 1.25; }
@@ -712,6 +714,49 @@
   .dw-day.on i { color: #fff; }
   .dw-day i.dw-pl { color: #12345a; font-weight: 600; }   /* 14.12.2026: planirano na ta dan */
   .termin-later .tl-when { margin: 8px 2px 2px; font-size: .82rem; font-weight: 700; color: #12345a; }
+  .badge.termin-date { background: #12345a; color: #fff; font-weight: 600; }   /* 16.12.2026 */
+  .badge.py-badge { background: #e65100; color: #fff; font-weight: 600; }
+  .badge.fail-multi { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; line-height: 1.25; padding-top: 3px; padding-bottom: 3px; }
+  .badge.fail-multi .fv { display: block; font-weight: 400; font-size: .92em; }
+  .q-row .q-x[data-qx] { cursor: pointer; text-decoration: underline dotted; border-radius: 4px; }
+  .q-row .q-x.on { background: #e3ebf6; }
+  .q-row .q-minus { color: #7c8a99; }
+  .qx-stat summary.qx-plus { border: 1.5px solid #5b2a86; border-radius: 8px; padding: 5px 8px !important; margin: 3px 0; background: #fff; }
+  .qx-stat summary.qx-plus span, .qx-stat summary.qx-plus b { color: #5b2a86 !important; }
+  .qx-stat summary.qx-minus { border: 1px dashed #b8c2cc; border-radius: 8px; padding: 4px 8px !important; margin: 3px 0; background: #fff; }
+  .qx-stat summary.qx-minus span, .qx-stat summary.qx-minus b { color: #7c8a99 !important; font-weight: 500; }
+  .qx-list { padding: 4px 6px; border-color: #e3dcef !important; max-height: 200px; overflow-y: auto; }
+  .qx-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; }
+  .qx-chips span { font-size: .72rem; padding: 1px 8px; border-radius: 999px; background: #f1ecf8; color: #3c1f5e; }
+  .qx-item { display: flex; align-items: center; gap: 6px; font-size: .76rem; padding: 3px 2px; border-bottom: 1px solid #f0f2f5; }
+  .qx-item[data-goto] { cursor: pointer; }
+  .qx-item .qx-k { min-width: 2.2em; font-size: .72rem; }
+  .qx-item .qx-a { flex: 1; min-width: 0; }
+  .qx-item small { color: #7c8a99; }
+  .manual-menu summary { font-weight: 500; color: #12345a; }
+  .manual-menu .dropdown-panel { max-height: 75vh; overflow-y: auto; min-width: 300px; }
+  .md-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; padding: 4px 2px 10px; border-bottom: 1px solid #e3ebf3; margin-bottom: 6px; }
+  .md-form label { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: .74rem; font-weight: 600; color: #12345a; }
+  .md-form input, .md-form select { width: 100%; min-width: 0; padding: 5px 7px; font-size: .85rem; font-weight: 400; border: 1px solid #c9d3de; border-radius: 6px; box-sizing: border-box; }
+  .md-form .md-wide { grid-column: 1 / -1; }
+  .md-range { display: flex; align-items: center; gap: 4px; font-weight: 400; }
+  .md-range input { flex: 1 1 0; }
+  .md-btns { display: flex; gap: 8px; }
+  .md-btns #mdAdd { background: #2e7d32; color: #fff; border-color: #2e7d32; font-weight: 600; flex: 1; }
+  .md-msg { font-size: .76rem; color: #5d6b7a; }
+  .md-msg.err { color: #b71c1c; font-weight: 600; }
+  .md-row { display: flex; align-items: center; gap: 4px; }
+  .md-row > button:first-child { flex: 1 1 auto !important; width: auto !important; min-width: 0; text-align: left; }
+  .md-row > button.small { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding: 4px 8px !important; }
+  .md-row small { display: block; color: var(--muted, #5d6b7a); }
+  .md-row small.md-dup { color: #b71c1c; font-weight: 600; }
+  .badge.manual-badge { background: #fff4e0; color: #8a4b00; border: 1px solid #f0c27a; }
+  .stb-chk { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; padding: 3px 10px; border: 1px solid #c62828; border-radius: 999px; font-size: .8rem; font-weight: 600; color: #8e1b1b; background: #fff; cursor: pointer; }
+  .stb-chk input { width: 16px; height: 16px; margin: 0; }
+  .stb-chk.on { border-color: #2e7d32; color: #1f5f22; background: #e3f1e4; }
+  .termin-free.stb-done { border-color: #2e7d32 !important; background: #eef8ef !important; animation: none !important; }
+  .tl-inplan { font-weight: 500; color: #1f5f22; }
+  .termin-top .ticket { cursor: pointer; }
   .ot-stmt-prev { grid-column: 1 / -1; display: block; margin-top: 4px; font-size: .8rem; color: #1f5f22; font-weight: 600; }
   .dw-day.on i.dw-pl { color: #fff; }
   .stats-row .open-pl { font-weight: 500; font-size: .75rem; color: #12345a; }
@@ -856,7 +901,7 @@
     .plan-box { font-size: .95rem; padding: 10px 12px; }
     .plan-box h2 { font-size: 1.1rem; }
     .plan-box .total { font-size: .88rem; }
-    .plan-box #plan { max-height: 60vh; }
+    .plan-box #plan { max-height: none; }
     .plan-box .time-slot { font-size: .85rem; padding: 2px 8px; }
     .plan-box .ticket { font-size: .95rem; padding: 7px 2px; }
     .plan-box .ticket-info strong { font-size: .95rem; white-space: normal; }
@@ -1122,7 +1167,7 @@
   .dropdown.month-due > summary { background: #fcebeb !important; border-color: #a32d2d !important; color: #791f1f !important; animation: custPulse 1.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .dropdown.month-due > summary { animation: none; } }
   .quota-stat { min-width: 0; max-width: 100%; overflow: hidden; }
-  .q-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 50px)); gap: 4px; align-items: center; font-size: .8rem; padding: 3px 0; border-bottom: 1px solid #eef1f4; }
+  .q-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, minmax(0, 46px)); gap: 4px; align-items: center; font-size: .8rem; padding: 3px 0; border-bottom: 1px solid #eef1f4; }
   .q-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .q-row .q-extra { color: #5b2a86; }
   .q-note { margin: 4px 0 0; font-size: .68rem; color: #8a96a3; line-height: 1.3; }
@@ -1574,6 +1619,32 @@
         <div class="side-tools">
           <!-- Opravljeno (N): odstranjeno na željo uporabnika (element ostane skrit, da koda deluje) -->
           <button type="button" class="done-jump" id="jumpDone" style="display:none">✓ Opravljeno</button>
+          <!-- 16.12.2026: »😇 Prevzete naprave« – ročno dodane naprave (na listo, ne v plan); uradna lista jih prepiše -->
+          <details class="dropdown manual-menu" id="manualMenu">
+            <summary id="manualSummary">😇 Dobrodelno delo</summary>
+            <div class="dropdown-panel">
+              <div class="md-form">
+                <label class="md-wide"><span id="mdStreetL">Naslov</span><input id="mdStreet" list="mdStreets" autocomplete="off"></label>
+                <datalist id="mdStreets"></datalist>
+                <label><span id="mdPlzL">PLZ</span><input id="mdPlz" inputmode="numeric" maxlength="4"></label>
+                <label><span id="mdOrtL">Ort</span><input id="mdOrt"></label>
+                <label class="md-wide"><span id="mdBezirkL">Bezirk</span><input id="mdBezirk"></label>
+                <label><span id="mdTypeL">Typ</span><select id="mdType"><option value="elevator"></option><option value="escalator"></option><option value="hebe"></option><option value="treppenlift"></option><option value="door"></option><option value="parker"></option><option value="hoist"></option></select></label>
+                <label class="md-wide"><span id="mdKindL">Vrsta pregleda</span><select id="mdKind"><option value="regular"></option><option value="ao"></option><option value="unfall"></option><option value="auwae"></option><option value="aw"></option></select></label>
+                <label><span id="mdStgL">Stiege od – do</span><span class="md-range"><input id="mdStgFrom" inputmode="numeric" maxlength="3"> – <input id="mdStgTo" inputmode="numeric" maxlength="3"></span></label>
+                <label class="md-wide"><span id="mdUnitL">Zusatz</span><input id="mdUnit"></label>
+                <label class="md-wide"><span id="mdKundeL">Kunde</span><input id="mdKunde" list="mdKunden" autocomplete="off"></label>
+                <datalist id="mdKunden"></datalist>
+                <label><span id="mdMonthL">Prüfmonat</span><select id="mdMonth"></select></label>
+                <label><span id="mdFabL">Tov. št.</span><input id="mdFab"></label>
+                <label class="md-wide"><span id="mdTermL">Termin</span><span class="md-range"><input type="date" id="mdTermD"> <input type="time" id="mdTermT"></span></label>
+                <input type="hidden" id="mdEditId">
+                <small class="md-wide md-msg" id="mdMsg"></small>
+                <div class="md-wide md-btns"><button type="button" class="small" id="mdAdd">＋</button><button type="button" class="small" id="mdClear"></button></div>
+              </div>
+              <div class="termini-list" id="mdList"></div>
+            </div>
+          </details>
           <details class="dropdown fail-menu" id="failMenu">
             <summary id="failSummary">⛔ Trenutno ni mogoče</summary>
             <div class="dropdown-panel"><div class="termini-list" id="failList"></div></div>
@@ -12066,7 +12137,40 @@ try {
 } catch (e) {}
 // 13.12.2026: »Nach frist« / »Nach-frist« iz liste → »Nachfrist« (tudi Wiederholungs-/Mängel-frist ostane, samo Nach…)
 function fixListText(s) { return typeof s === "string" ? s.replace(/\b(N|n)ach[\s\u00ad-]+(F|f)rist/g, (m, n) => n + "achfrist") : s; }
-function fixListTexts() { TICKETS.forEach(x => { if (x) { x.note = fixListText(x.note); x.info = fixListText(x.info); } }); mergeSides(); }
+function fixListTexts() { TICKETS.forEach(x => { if (x) { x.note = fixListText(x.note); x.info = fixListText(x.info); } }); mergeManualDevices(); mergeSides(); }
+// 16.12.2026: »😇 Prevzete naprave« – ročno dodane naprave (shranjene samo na tej napravi, v varnostni kopiji; ne v Pošlji/Prevzemi).
+// Oznaka (id) po istem pravilu kot uradna lista (F-tov.št. ali A-ulica+Zusatz) → ko pride uradna, kljukice, plan in termin ostanejo.
+// Ko je naprava na uradni listi (ista oznaka, tov. št. ali naslov + Zusatz), uradna prepiše ročno dodano.
+function mdLoad() { try { return JSON.parse(localStorage.getItem("inspectionPlanner_manualDevices") || "[]") || []; } catch (e) { return []; } }
+function mdSave(list) { try { localStorage.setItem("inspectionPlanner_manualDevices", JSON.stringify(list)); } catch (e) {} }
+const mdNorm = s => String(s || "").toLowerCase().replace(/ß/g, "ss").replace(/strasse|str\./g, "str").replace(/[^a-z0-9äöü]/g, "");
+function mergeManualDevices() {
+  for (let i = TICKETS.length - 1; i >= 0; i--) if (TICKETS[i] && TICKETS[i].manual) TICKETS.splice(i, 1);
+  const list = mdLoad(); if (!list.length) return;
+  const off = TICKETS.filter(x => x && !x.fromCal);
+  const keep = [], remap = {};
+  list.forEach(m => {
+    const o = off.find(x => x.id === m.id || (m.factory && String(x.factory) === String(m.factory)) ||
+      (x.plz === m.plz && mdNorm(x.address.split(",")[0]) === mdNorm(m.address.split(",")[0]) && mdNorm(x.unit) === mdNorm(m.unit)));
+    if (o) { if (o.id !== m.id) remap[m.id] = o.id; } else keep.push(m);
+  });
+  if (keep.length !== list.length) mdSave(keep);
+  keep.forEach(m => {
+    const n = Object.assign({}, m, {manual: true});
+    const c = off.find(x => typeof x.lat === "number" && (x.address === n.address || (x.plz === n.plz && mdNorm(x.address.split(",")[0]) === mdNorm(n.address.split(",")[0]))));
+    if (c && typeof n.lat !== "number") { n.lat = c.lat; n.lon = c.lon; }
+    TICKETS.push(n);
+  });
+  // uradna naprava ima drugo oznako (npr. brez tov. št. ročno, s tov. št. uradno): kljukice/plan/termin prenesemo nanjo
+  if (Object.keys(remap).length) {
+    const fix = () => Object.keys(localStorage).filter(k => k.startsWith("inspectionPlanner") && k !== "inspectionPlanner_import").forEach(k => {
+      let v = localStorage.getItem(k), v0 = v;
+      Object.entries(remap).forEach(([a, b]) => { v = v.split(`"${a}"`).join(`"${b}"`).split(`|${a}|`).join(`|${b}|`); });
+      if (v !== v0) localStorage.setItem(k, v);
+    });
+    if (window.__mdLive) setTimeout(() => { fix(); location.reload(); }, 400); else fix();
+  }
+}
 // 14.12.2026: levi / desni / srednji dvigalo (linker/rechter/mittlerer Aufzug) na isti hišni številki z ali brez črke
 // (npr. Primerweg 28 in Primerweg 28a) = en naslov, kot Stiege (skupaj v predlogu in planu). Črka ostane v enoti: »linker Aufzug (28a)«.
 function isSide(x) { return /\b(link|recht|mittl|mitte)/i.test((x && x.unit) || ""); }
@@ -12125,7 +12229,7 @@ const MONTHS = {
 };
 
 // Ikone vrst naprav (izbira uporabnika 1.12.2026); dvigalo še brez – izbira sledi.
-const TYPE_ICON = {elevator: "", door: "⛩️", treppenlift: "♿", parker: "🚙", other: "⚙️"};
+const TYPE_ICON = {elevator: "", door: "⛩️", treppenlift: "♿", parker: "🚙", hebe: "⏫", hoist: "⛓️", other: "⚙️"};
 // Dvigalo: lastna ikona "kabina" (modra značka z vrati kabine in puščicama ▲▼)
 const ELEVATOR_SVG = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="5" fill="#185FA5"/><rect x="5" y="4.5" width="9" height="15" rx="1" fill="none" stroke="#fff" stroke-width="1.6"/><line x1="9.5" y1="4.5" x2="9.5" y2="19.5" stroke="#fff" stroke-width="1.2"/><path d="M18 5.5 L20.5 9 H15.5 Z" fill="#fff"/><path d="M18 18.5 L20.5 15 H15.5 Z" fill="#fff"/></svg>`;
 // Tekoče stopnice: ista oblika značke, turkizna, s profilom stopnic in ročajem
@@ -12157,10 +12261,10 @@ function typeIconsHTML(group) {
   }).join("")}</div>`;
 }
 const TYPE_NAMES = {
-  sl: {elevator:"dvigalo", door:"vrata", treppenlift:"Treppenlift", parker:"Parker", escalator:"tekoče stopnice", other:"drugo"},
-  de: {elevator:"Aufzug", door:"Tor", treppenlift:"Treppenlift", parker:"Parker", escalator:"Fahrtreppe", other:"Sonstiges"},
-  en: {elevator:"elevator", door:"door", treppenlift:"stair lift", parker:"parker", escalator:"escalator", other:"other"},
-  hr: {elevator:"dizalo", door:"vrata", treppenlift:"Treppenlift", parker:"Parker", escalator:"pokretne stepenice", other:"ostalo"}
+  sl: {elevator:"dvigalo", door:"vrata", treppenlift:"Treppenlift", parker:"Parker", escalator:"tekoče stopnice", hebe:"Hebebühne", hoist:"Kettenzug", other:"drugo"},
+  de: {elevator:"Aufzug", door:"Tor", treppenlift:"Treppenlift", parker:"Parker", escalator:"Fahrtreppe", hebe:"Hebebühne", hoist:"Kettenzug", other:"Sonstiges"},
+  en: {elevator:"elevator", door:"door", treppenlift:"stair lift", parker:"parker", escalator:"escalator", hebe:"lifting platform", hoist:"chain hoist", other:"other"},
+  hr: {elevator:"dizalo", door:"vrata", treppenlift:"Treppenlift", parker:"Parker", escalator:"pokretne stepenice", hebe:"Hebebühne", hoist:"Kettenzug", other:"ostalo"}
 };
 
 const TEXT = {
@@ -12171,7 +12275,7 @@ const TEXT = {
     deviceCount:"Broj uređaja dnevno (do 30)", deviceCountAuto:"7 (petak 3)",
     radius:"Radijus od polazišta (km)", radiusAll:"— bez radijusa —",
     gps:"Koristi trenutnu GPS lokaciju", default:"Polazište: 2560 Berndorf",
-    suggestions:"Uređaji", confirm:"Potvrdi prijedlog i dodaj u dnevni plan",
+    suggestions:"Odabrani uređaji", confirm:"Potvrdi prijedlog i dodaj u dnevni plan",
     coordination:"Potrebno usklađivanje", plan:"Dnevni plan",
     maps:"Otvori dnevnu rutu u Google Maps",routeShort:"Ruta",mapAll:"Sve",mapUrgent:"Hitno",mapFiltered:"Po filtrima",mapNear:"Otvorenih uređaja u krugu 1 km",mapGpsErr:"Lokacija nije dostupna (dozvoli lokaciju u pretraživaču).",mapMe:"Moja lokacija",planJumpTip:"Prikaži u prijedlozima",showInList:"Prikaži na spisku", clear:"Isprazni plan",
     statsTitle:"Statistika", statsOpen:"Otvoreno", statsDone:"Obavljeno", statsPlan:"U dnevnom planu",
@@ -12217,7 +12321,7 @@ const TEXT = {
     deviceCount:"Število naprav na dan (do 30)", deviceCountAuto:"7 (petek 3)",
     radius:"Radij od izvora (km)", radiusAll:"— brez radija —",
     gps:"Uporabi trenutno GPS-lokacijo", default:"Izvor: 2560 Berndorf",
-    suggestions:"Naprave", confirm:"Potrdi predlog in dodaj v dnevni plan",
+    suggestions:"Izbrane naprave", confirm:"Potrdi predlog in dodaj v dnevni plan",
     coordination:"Potrebna uskladitev", plan:"Dnevni plan",
     maps:"Odpri dnevno pot v Google Maps",routeShort:"Pot",mapAll:"Vse",mapUrgent:"Nujne",mapFiltered:"Po filtrih",mapNear:"Odprtih naprav v krogu 1 km",mapGpsErr:"Lokacija ni na voljo (dovoli lokacijo v brskalniku).",mapMe:"Moja lokacija",planJumpTip:"Pokaži v predlogih",showInList:"Pokaži na seznamu", clear:"Izprazni plan",
     statsTitle:"Statistika", statsOpen:"Odprto", statsDone:"Opravljeno", statsPlan:"V dnevnem planu",
@@ -12263,7 +12367,7 @@ const TEXT = {
     deviceCount:"Anzahl Geräte pro Tag (bis 30)", deviceCountAuto:"7 (Freitag 3)",
     radius:"Radius vom Start (km)", radiusAll:"— ohne Radius —",
     gps:"Aktuellen GPS-Standort verwenden", default:"Start: 2560 Berndorf",
-    suggestions:"Geräte", confirm:"Vorschlag bestätigen und zum Tagesplan hinzufügen",
+    suggestions:"Ausgewählte Geräte", confirm:"Vorschlag bestätigen und zum Tagesplan hinzufügen",
     coordination:"Abstimmung erforderlich", plan:"Tagesplan",
     maps:"Tagesroute in Google Maps öffnen",routeShort:"Route",mapAll:"Alle",mapUrgent:"Dringend",mapFiltered:"Nach Filter",mapNear:"Offene Anlagen im Umkreis von 1 km",mapGpsErr:"Standort nicht verfügbar (Standort im Browser erlauben).",mapMe:"Mein Standort",planJumpTip:"In den Vorschlägen zeigen",showInList:"In der Liste zeigen", clear:"Plan leeren",
     statsTitle:"Statistik", statsOpen:"Offen", statsDone:"Erledigt", statsPlan:"Im Tagesplan",
@@ -12309,7 +12413,7 @@ const TEXT = {
     deviceCount:"Devices per day (up to 30)", deviceCountAuto:"7 (Friday 3)",
     radius:"Radius from origin (km)", radiusAll:"— no radius —",
     gps:"Use current GPS location", default:"Origin: 2560 Berndorf",
-    suggestions:"Devices", confirm:"Confirm suggestion and add to daily plan",
+    suggestions:"Selected devices", confirm:"Confirm suggestion and add to daily plan",
     coordination:"Coordination Required", plan:"Daily plan",
     maps:"Open daily route in Google Maps",routeShort:"Route",mapAll:"All",mapUrgent:"Urgent",mapFiltered:"By filters",mapNear:"Open devices within 1 km",mapGpsErr:"Location unavailable (allow location in the browser).",mapMe:"My location",planJumpTip:"Show in suggestions",showInList:"Show in list", clear:"Clear plan",
     statsTitle:"Statistics", statsOpen:"Open", statsDone:"Done", statsPlan:"In daily plan",
@@ -12410,7 +12514,7 @@ function syncYearLog() {
     const d = completed[id];
     if (typeof d !== "string" || yearLog[`d|${id}|${d}`] || yearLogIgnore.has(`d|${id}|${d}`)) return;
     const x = logInfo(id);
-    yearLog[`d|${id}|${d}`] = {t: "d", d, a: x ? x.address : "", u: x ? x.unit || "" : "", f: x ? x.factory || "" : "", m: x ? minutesOf(x) : 60, pm: x ? quotaMonth(x) : 0};
+    yearLog[`d|${id}|${d}`] = {t: "d", d, a: x ? x.address : "", u: x ? x.unit || "" : "", f: x ? x.factory || "" : "", m: x ? minutesOf(x) : 60, pm: x ? quotaMonth(x) : 0, k: x ? kindTag(x) : ""};
   });
   Object.keys(failed).forEach(id => {
     const f = failed[id];
@@ -13441,6 +13545,13 @@ function buildMatches() {
         return new RegExp("(^|\\D)" + m[2].toLowerCase() + "(?![\\da-z])").test(text);
       });
     }
+    // 16.12.2026: več naprav na naslovu, termin pa omenja Stiege (»Stg 2«) ali stran (links/rechts) → samo ta naprava
+    if (matched.length > 1) {
+      const nums = [...text.matchAll(/\b(?:stg|stiege)\.?\s*0*(\d+)\b(?!\s*(?:\d|bis\b|und\b|u\b))/g)].map(m => Number(m[1]));
+      const side = /\blink/.test(text) ? 1 : /\bmitt/.test(text) ? 2 : /\brecht/.test(text) ? 3 : 0;
+      const f = nums.length ? matched.filter(x => isStiege(x) && nums.includes(unitNumber(x))) : side ? matched.filter(x => isSide(x) && sideRank(x) === side) : [];
+      if (f.length) matched = f;
+    }
     e.matched = matched.length;
     e.evTicket = "";
     matched.forEach(t => {
@@ -13595,6 +13706,34 @@ loadCalendar();
 buildMatches();
 function outlookOn(ticket, date) { return (EVENT_MATCH.get(ticket.id) || []).filter(e => e.date === date); }
 function outlookTime(ticket, date) { return (outlookOn(ticket, date)[0] || {}).time || "99:99"; }
+// 16.12.2026: najbližji termin od danes naprej (za značko 📅, samodejni plan, okvir »Termini naslednjih dni«)
+function nextTermin(ticket) { const now = localDateStr(new Date()); return (EVENT_MATCH.get(ticket.id) || []).filter(e => e.date >= now).sort((p, q) => (p.date + (p.time || "")).localeCompare(q.date + (q.time || "")))[0] || null; }
+function termKey(ticket, date) { const ev = outlookOn(ticket, date).map(e => e.time || "").sort()[0]; return ev === undefined ? "" : `${ticket.id}|${date}|${ev}`; }
+// samodejno dodani termin, ki ga je uporabnik odstranil (✕ / ↶ / Izprazni) – na isti termin se ne doda znova
+let autoSkip = new Set();
+try { autoSkip = new Set(JSON.parse(localStorage.getItem("inspectionPlanner_autoSkip") || "[]")); } catch (e) {}
+function saveAutoSkip() { const now = localDateStr(new Date()); try { localStorage.setItem("inspectionPlanner_autoSkip", JSON.stringify([...autoSkip].filter(k => (k.split("|")[1] || "") >= now))); } catch (e) {} }
+function skipTermin(ids) { let n = 0; ids.forEach(id => { const x = TICKETS.find(y => y.id === id); const k = x && termKey(x, curPD); if (k && !autoSkip.has(k)) { autoSkip.add(k); n++; } }); if (n) saveAutoSkip(); }
+// na dan termina naprava sama v dnevni plan (ob uri termina); zaključen dan in odstranjeni termini ne
+function autoTerminPlan() {
+  if (!plans || curPD === null) return;
+  let ch = false;
+  TICKETS.forEach(x => {
+    if (completed[x.id]) return;
+    const e = nextTermin(x); if (!e || e.date === dayClosed) return;
+    const k = termKey(x, e.date); if (!k || autoSkip.has(k)) return;
+    if (e.date === curPD) { if (!plan.some(p => p.id === x.id)) { plan.push(x); ch = true; } }
+    else if (!(plans[e.date] || []).includes(x.id)) { plans[e.date] = (plans[e.date] || []).concat(x.id); ch = true; }
+  });
+  if (ch) save();
+}
+// značka: naprava s terminom kaže datum termina namesto roka
+function termBadge(group, u) {
+  const e = group.map(nextTermin).filter(Boolean).sort((p, q) => (p.date + (p.time || "")).localeCompare(q.date + (q.time || "")))[0];
+  if (!e) return urgencyBadge(u);
+  const wd = new Intl.DateTimeFormat(LOCALES[lang()] || "sl-SI", {weekday: "short"}).format(new Date(e.date + "T12:00:00"));
+  return `<span class="badge termin-date">📅 ${esc(wd)} ${esc(formatDateShort(e.date))}${e.time ? " " + esc(e.time) : ""}</span>`;
+}
 // Ima termin v Outlooku na poznejši dan (in ne na izbrani dan) → tega dne ga ne predlagamo.
 function bookedLater(ticket, date) {
   const evs = EVENT_MATCH.get(ticket.id) || [];
@@ -13690,9 +13829,9 @@ function candidates() {
       matchesCustomers(ticket) &&
       !completed[ticket.id] &&
       !plan.some(item => item.id === ticket.id) &&
-      (!op.has(ticket.id) || $("search").value.trim()) &&
+      (!op.has(ticket.id) || $("search").value.trim() || !!nextTermin(ticket)) &&
       // "⛔ Ni šlo" v zadnjih 14 dneh: ne predlagamo (iskanje jo še vedno najde)
-      (!failActive(ticket) || $("search").value.trim()) &&
+      // 16.12.2026: »⛔ Potrebna razjasnitev« ostane normalno na listi (z oznako in datumom); v predlog ne gre (proposal)
       // rok se še ni začel (pregled kasneje / naslednje leto): ne predlagamo
       (!isLater(ticket) || $("search").value.trim()) &&
       // termin iz koledarja, ki ni na listi: šele na svoj dan (zgoraj med »📌 Termini«), ne že prej med ostalimi napravami
@@ -13788,7 +13927,7 @@ function proposal() {
   const chosen = () => plan.concat(out);
   const date = $("date").value;
   // Naprave, ki imajo v Outlooku termin na drug (poznejši) dan, ta dan ne predlagamo.
-  const list = candidates().filter(t => !bookedLater(t, date) && !isNextYear(t, date));
+  const list = candidates().filter(t => !bookedLater(t, date) && !isNextYear(t, date) && !failed[t.id]);   // ⛔: ne v predlog, dokler ni urejeno
   // Termin na izbrani dan (Outlook ali vpisan) – tudi če je naprava že v planu.
   const planTermin = plan.find(t => outlookOn(t, date).length);
   const hasTerminToday = !!planTermin || list.some(t => outlookOn(t, date).length);
@@ -13932,7 +14071,7 @@ function groupHTML(group, options = {}) {
   const u = urgencyOf(group, $("date").value);
   return `<div class="stg-group ${options.proposed ? "proposed" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="stg-head">
-      <span class="stg-title"><strong>${addrHTML(group, options)}</strong> · ${group.length} ${isSide(group[0]) ? ({sl: "dvigala", de: "Aufzüge", en: "lifts", hr: "dizala"}[lang()] || "dvigala") : t.stiegenMerged} · ${formatTime(minutes)} ${urgencyBadge(u)}${dueBadge(group)}${terminBtn}</span>
+      <span class="stg-title"><strong>${addrHTML(group, options)}</strong> · ${group.length} ${isSide(group[0]) ? ({sl: "dvigala", de: "Aufzüge", en: "lifts", hr: "dizala"}[lang()] || "dvigala") : t.stiegenMerged} · ${formatTime(minutes)} ${termBadge(group, u)}${dueBadge(group)}${terminBtn}</span>
       ${action}
     </div>
     ${group.map(x => ticketHTML([x], options)).join("")}
@@ -13993,8 +14132,8 @@ function ticketHTML(group, options = {}) {
   return `<div class="ticket ${doneClass} ${proposedClass} ${fromCal ? "from-cal" : ""} ${nyYear ? "next-year" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""} ${options.action === "pick" && group.every(x => proposalSkip.has(x.id)) ? "skipped" : ""}" data-tid="${ids}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="ticket-actions">${typeIconsHTML(group)}</div>
     <div class="ticket-info">
-      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : urgencyBadge(u)} ${failBadge(group)}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
-      ${fromCal ? `<div class="tf-alert cal-alert">⚠ ${esc(t.notOnListLong)}</div>` : ""}
+      ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => x.manual) ? ` <span class="badge manual-badge">😇 ${esc(mdWords().badge)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
+      ${fromCal ? calAlertHTML(calEv(group.find(x => x.fromCal)), t.notOnListLong) : ""}
       <div>${customerText} · ${districtText} · ${esc(typeName)} · ${count}</div>
       <div class="muted">${t.factory}: ${esc(group.map(x => x.factory).join(", "))} · ${t.monthShort}: <span class="urg-month">${monthText}</span>${specialOrder ? ` · ${esc(specialOrder)}` : ""}${distanceKm(first) !== null ? ` · ~${Math.round(distanceKm(first))} km` : ""}</div>
       ${options.action === "undoAdd" ? `<span class="badge in-plan">✓ ${t.inPlanBadge}</span>` : ""}
@@ -14056,6 +14195,22 @@ function inspYear(ticket, refDate = $("date").value) {
   const w = inspectionWindow(ticket, refDate);
   if (!w) return 0;
   return new Date(w.start.getFullYear(), w.start.getMonth() + 1, 1).getFullYear();   // mesec pregleda = začetek roka + 1
+}
+// 16.12.2026: pregled še za prejšnje leto (npr. v 2027 naprava za 2026) → opomnik: v poročilo dodati opombo
+function pyWords() {
+  return {sl: {for: "za", ok: "Razumem, dodaj", tip: "Pregled je še za prejšnje leto – v poročilo dodaj opombo",
+      msg: "📆 Ta pregled je še za leto {y} (rok je potekel).\n\nNe pozabi: v poročilo dodaj opombo, da današnji pregled ne nadomesti rednega pregleda {n}, ampak velja za {y}."},
+    de: {for: "für", ok: "Verstanden, hinzufügen", tip: "Prüfung gilt noch für das Vorjahr – Vermerk im Gutachten",
+      msg: "📆 Diese Prüfung ist noch für {y} (Frist abgelaufen).\n\nNicht vergessen: im Gutachten vermerken, dass die heutige Prüfung nicht die reguläre Prüfung {n} ersetzt, sondern für {y} gilt."},
+    en: {for: "for", ok: "Got it, add", tip: "Inspection is still for the previous year – add a note to the report",
+      msg: "📆 This inspection is still for {y} (deadline passed).\n\nRemember: add a note to the report that today's inspection does not replace the regular inspection {n} but counts for {y}."},
+    hr: {for: "za", ok: "Razumijem, dodaj", tip: "Pregled je još za prošlu godinu – u izvještaj dodaj napomenu",
+      msg: "📆 Ovaj pregled je još za {y}. (rok je istekao).\n\nNe zaboravi: u izvještaj dodaj napomenu da današnji pregled ne zamjenjuje redovni pregled {n}, nego vrijedi za {y}."}}[lang()];
+}
+function isPrevYear(ticket, refDate = $("date").value) {
+  if (!ticket || ticket.fromCal || completed[ticket.id]) return false;
+  const y = inspYear(ticket, refDate);
+  return y > 0 && y < Number(String(refDate).slice(0, 4));
 }
 function isNextYear(ticket, refDate = $("date").value) {
   return !ticket.fromCal && inspYear(ticket, refDate) > Number(String(refDate).slice(0, 4));
@@ -14128,10 +14283,15 @@ function failText(f) {
   return `${FAIL_ICON[f.reason] || "⛔"} ${f.reason === "other" && f.note ? f.note : reason}` +
     (f.note && f.reason !== "other" ? ` – ${f.note}` : "");
 }
+function failVisits(f) { return (f.hist || []).concat([{date: f.date, reason: f.reason, note: f.note}]); }
+function failDates(f) { return failVisits(f).map(v => formatDateShort(v.date)).join(", "); }
 function failBadge(group) {
   const x = group.find(g => failed[g.id]);
   if (!x) return "";
   const f = failed[x.id], ids = esc(group.filter(g => failed[g.id]).map(g => g.id).join(","));
+  const vis = failVisits(f);
+  if (vis.length > 1) return `<span class="badge fail-badge fail-multi" role="button" tabindex="0" onclick="openFail('${ids}')"><b>⛔ ${vis.length}×</b>` +
+    vis.map(v => `<span class="fv">${formatDateShort(v.date)} · ${esc(failText(v))}</span>`).join("") + `</span>`;
   return `<span class="badge fail-badge" role="button" tabindex="0" onclick="openFail('${ids}')">${esc(failText(f))} · ${formatDateShort(f.date)}</span>`;
 }
 let failIds = [];
@@ -14220,11 +14380,17 @@ function applyFail(action) {
     }
     failIds.forEach(id => {
       if (dueMap[id]) { delete dueMap[id]; saveDue(); }
+      // 16.12.2026: nov obisk na poznejši dan → prejšnji obisk ostane (zgodovina + letni dnevnik); isti dan = popravek
+      const prev = failed[id], day = $("date").value;
+      if (prev && prev.date && prev.date < day) {
+        failed[id] = {date: day, reason, note, hist: (prev.hist || []).concat([{date: prev.date, reason: prev.reason, note: prev.note || ""}])};
+        return;
+      }
       // urejanje obstoječe oznake ohrani njen datum; zapis v letnem dnevniku se posodobi
       const date = (failed[id] && failed[id].date) || $("date").value;
       delete yearLog[`f|${id}|${date}`];
       yearLogIgnore.delete(`f|${id}|${date}`); saveLogIgnore();
-      failed[id] = {date, reason, note};
+      failed[id] = prev && prev.hist ? {date, reason, note, hist: prev.hist} : {date, reason, note};
     });
     plan = plan.filter(x => !failIds.includes(x.id));   // gre iz dnevnega plana
     // brez skoka strani (3.12.): naprava gre samo v meni »⛔ Potrebna razjasnitev«, sporočilo spodaj z »Razveljavi«
@@ -14237,6 +14403,134 @@ function applyFail(action) {
   save();
   renderAll();
 }
+// ---------- 😇 Prevzete naprave: meni z obrazcem (16.12.2026) ----------
+const MD_WORDS = {
+  sl: {title: "😇 Dobrodelno delo", street: "Naslov (ulica in hišna št.)", plz: "PLZ", ort: "Ort", bezirk: "Bezirk", type: "Typ", stg: "Stiege od – do", unit: "Zusatz (npr. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (neobvezno)", fab: "Tov. št. (neobvezno)",
+    add: "＋ Dodaj napravo", save: "✓ Shrani spremembe", clear: "Počisti", none: "Ni ročno dodanih naprav.", need: "Vpišite naslov, PLZ, Ort in Prüfmonat.", confirmN: "Dodam {n} naprav na listo:\n{a}\n{u}", added: "Dodano na listo", exists: "Naprava je že na listi", dup: "⚠ Na listi je že naprava na tem naslovu – preveri, ali je ista", del: "Izbrišem ročno dodano napravo?", badge: "dobrodelno", fabHint: "Tov. št. velja samo za eno napravo (ne za razpon Stiegen).", edit: "Uredi", rm: "Izbriši", types: {elevator: "dvigalo", door: "vrata", escalator: "tekoče stopnice"}},
+  de: {title: "😇 Ehrenamt", street: "Adresse (Straße und Hausnr.)", plz: "PLZ", ort: "Ort", bezirk: "Bezirk", type: "Typ", stg: "Stiege von – bis", unit: "Zusatz (z. B. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (optional)", fab: "Fabriksnr. (optional)",
+    add: "＋ Gerät hinzufügen", save: "✓ Änderungen speichern", clear: "Leeren", none: "Keine manuell hinzugefügten Geräte.", need: "Bitte Adresse, PLZ, Ort und Prüfmonat eingeben.", confirmN: "{n} Geräte zur Liste hinzufügen:\n{a}\n{u}", added: "Zur Liste hinzugefügt", exists: "Gerät ist schon auf der Liste", dup: "⚠ An dieser Adresse gibt es schon ein Gerät auf der Liste – prüfen, ob es dasselbe ist", del: "Manuell hinzugefügtes Gerät löschen?", badge: "Ehrenamt", fabHint: "Fabriksnr. nur für ein Gerät (nicht für einen Stiegen-Bereich).", edit: "Bearbeiten", rm: "Löschen", types: {elevator: "Aufzug", door: "Tor", escalator: "Fahrtreppe"}},
+  en: {title: "😇 Charity work", street: "Address (street and no.)", plz: "Postcode", ort: "Town", bezirk: "District", type: "Type", stg: "Stair from – to", unit: "Extra (e.g. left lift, garage door)", kunde: "Customer", month: "Inspection month", termin: "Appointment (optional)", fab: "Factory no. (optional)",
+    add: "＋ Add device", save: "✓ Save changes", clear: "Clear", none: "No manually added devices.", need: "Enter address, postcode, town and inspection month.", confirmN: "Add {n} devices to the list:\n{a}\n{u}", added: "Added to the list", exists: "Device is already on the list", dup: "⚠ There is already a device at this address on the list – check if it is the same", del: "Delete the manually added device?", badge: "charity", fabHint: "Factory no. only for a single device (not for a stair range).", edit: "Edit", rm: "Delete", types: {elevator: "lift", door: "door", escalator: "escalator"}},
+  hr: {title: "😇 Dobrotvorni rad", street: "Adresa (ulica i kućni br.)", plz: "PLZ", ort: "Mjesto", bezirk: "Bezirk", type: "Tip", stg: "Stiege od – do", unit: "Zusatz (npr. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (neobavezno)", fab: "Tvor. br. (neobavezno)",
+    add: "＋ Dodaj uređaj", save: "✓ Spremi promjene", clear: "Očisti", none: "Nema ručno dodanih uređaja.", need: "Upišite adresu, PLZ, mjesto i Prüfmonat.", confirmN: "Dodati {n} uređaja na listu:\n{a}\n{u}", added: "Dodano na listu", exists: "Uređaj je već na listi", dup: "⚠ Na listi već postoji uređaj na ovoj adresi – provjerite je li isti", del: "Izbrisati ručno dodani uređaj?", badge: "dobrotvorno", fabHint: "Tvor. br. samo za jedan uređaj (ne za raspon Stiegen).", edit: "Uredi", rm: "Izbriši", types: {elevator: "dizalo", door: "vrata", escalator: "pokretne stepenice"}}
+};
+function mdWords() { return MD_WORDS[lang()] || MD_WORDS.sl; }
+function mdId(street, unit, fab) { return fab ? "F-" + fab.replace(/[^\w/.\-]/g, "_") : "A-" + (street + " " + unit).replace(/[^\w/.\-]/g, "_"); }
+function refreshTicketIndexes() {
+  markEscalators();
+  Object.keys(DISTRICT_PLZ).forEach(k => delete DISTRICT_PLZ[k]);
+  TICKETS.forEach(x => (DISTRICT_PLZ[x.district] = DISTRICT_PLZ[x.district] || new Set()).add(x.plz));
+  districts.length = 0;
+  Object.keys(DISTRICT_PLZ).sort((a, b) => districtLabel(a).localeCompare(districtLabel(b), undefined, {numeric: true})).forEach(d => districts.push(d));
+  customers.length = 0;
+  [...new Set(TICKETS.map(x => x.customer).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(c => customers.push(c));
+  Object.keys(LOCATION_COUNT).forEach(k => delete LOCATION_COUNT[k]);
+  TICKETS.forEach(x => { LOCATION_COUNT[locationKey(x)] = (LOCATION_COUNT[locationKey(x)] || 0) + 1; });
+  Object.keys(STIEGEN_AT_ADDRESS).forEach(k => delete STIEGEN_AT_ADDRESS[k]);
+  TICKETS.forEach(x => { if (isStiege(x)) STIEGEN_AT_ADDRESS[x.address] = (STIEGEN_AT_ADDRESS[x.address] || 0) + 1; });
+  plan = plan.map(p => TICKETS.find(x => x.id === p.id)).filter(Boolean);
+  buildMatches(); save(); fillDistricts(); fillCustomers(); fillMonths(); renderAll();
+}
+function renderManualMenu() {
+  const W = mdWords(), list = mdLoad();
+  $("manualSummary").textContent = `${W.title} (${list.length})`;
+  [["mdStreetL", "street"], ["mdPlzL", "plz"], ["mdOrtL", "ort"], ["mdBezirkL", "bezirk"], ["mdTypeL", "type"], ["mdStgL", "stg"], ["mdUnitL", "unit"], ["mdKundeL", "kunde"], ["mdMonthL", "month"], ["mdFabL", "fab"], ["mdTermL", "termin"]]
+    .forEach(([id, k]) => { $(id).textContent = W[k]; });
+  [...$("mdType").options].forEach(o => { o.textContent = (TYPE_NAMES[lang()] || TYPE_NAMES.sl)[o.value] || o.value; });
+  $("mdKindL").textContent = {sl: "Vrsta pregleda", de: "Prüfungsart", en: "Inspection kind", hr: "Vrsta pregleda"}[lang()];
+  [...$("mdKind").options].forEach(o => { o.textContent = gutTL(o.value); });
+  if ($("mdMonth").options.length !== 13) $("mdMonth").innerHTML = `<option value=""></option>` + MONTHS[lang()].map((m, i) => `<option value="${i + 1}">${i + 1} · ${esc(m)}</option>`).join("");
+  else [...$("mdMonth").options].slice(1).forEach((o, i) => { o.textContent = `${i + 1} · ${MONTHS[lang()][i]}`; });
+  $("mdAdd").textContent = $("mdEditId").value ? W.save : W.add;
+  $("mdClear").textContent = W.clear;
+  const off = TICKETS.filter(x => !x.manual && !x.fromCal);
+  const streets = [...new Set(off.map(x => x.address.split(",")[0].trim()))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+  $("mdStreets").innerHTML = streets.map(s => `<option value="${esc(s)}">`).join("");
+  $("mdKunden").innerHTML = customers.map(c => `<option value="${esc(c)}">`).join("");
+  $("mdList").innerHTML = !list.length ? `<p class="muted">${esc(W.none)}</p>` : list.slice().sort((a, b) => a.address.localeCompare(b.address, undefined, {numeric: true}) || unitNumber(a) - unitNumber(b)).map(m => {
+    const dup = off.some(x => x.plz === m.plz && mdNorm(x.address.split(",")[0]) === mdNorm(m.address.split(",")[0]));
+    return `<div class="md-row"><button type="button" data-mdfind="${esc(m.id)}"><b>${esc(m.address.split(",")[0])}${m.unit ? " – " + esc(m.unit) : ""}</b>` +
+      `<small>${esc(m.customer || "–")} · ${esc(m.plz)} ${esc(m.district)} · ${esc(mdWords().month)}: ${esc(m.month)}${m.factory ? " · " + esc(m.factory) : ""}${m.kind && m.kind !== "regular" ? " · " + esc(gutTL(m.kind)) : ""}</small>${dup ? `<small class="md-dup">${esc(W.dup)}</small>` : ""}</button>` +
+      `<button type="button" class="small" data-mdedit="${esc(m.id)}" title="${esc(W.edit)}">✎</button><button type="button" class="small" data-mddel="${esc(m.id)}" title="${esc(W.rm)}">🗑</button></div>`;
+  }).join("");
+}
+function mdFill(m) {
+  const street = m ? m.address.split(",")[0].trim() : "", rest = m ? m.address.split(",").slice(1).join(",").trim() : "";
+  const stg = m && isStiege(m) ? unitNumber(m) : "";
+  $("mdStreet").value = street; $("mdPlz").value = m ? m.plz : ""; $("mdOrt").value = m ? rest.replace(/^\d{4}\s*/, "") : "";
+  $("mdBezirk").value = m ? m.district : ""; $("mdType").value = m ? m.type : "elevator"; $("mdKind").value = m ? m.kind || "regular" : "regular";
+  $("mdStgFrom").value = stg; $("mdStgTo").value = "";
+  $("mdUnit").value = m ? (isStiege(m) ? m.unit.replace(/^STG\s*\d+\s*/i, "") : m.unit) : "";
+  $("mdKunde").value = m ? m.customer : ""; $("mdMonth").value = m ? String(m.month) : ""; $("mdFab").value = m ? m.factory : "";
+  const mt = m && manualTermini[m.id]; $("mdTermD").value = mt ? mt.date : ""; $("mdTermT").value = mt ? mt.time || "" : "";
+  $("mdEditId").value = m ? m.id : ""; $("mdMsg").textContent = ""; $("mdMsg").classList.remove("err");
+  renderManualMenu();
+}
+// znana ulica → PLZ, Ort in Bezirk iz lastnih podatkov (nič se ne pošilja navzven)
+$("mdStreet").addEventListener("change", () => {
+  const s = mdNorm($("mdStreet").value); if (!s) return;
+  const x = TICKETS.find(y => !y.fromCal && mdNorm(y.address.split(",")[0]) === s) || TICKETS.find(y => !y.fromCal && mdNorm(y.address.split(",")[0]).replace(/\d.*$/, "") === s.replace(/\d.*$/, ""));
+  if (!x) return;
+  if (!$("mdPlz").value) $("mdPlz").value = x.plz;
+  if (!$("mdOrt").value) $("mdOrt").value = x.address.split(",").slice(1).join(",").trim().replace(/^\d{4}\s*/, "");
+  if (!$("mdBezirk").value) $("mdBezirk").value = x.district;
+});
+$("mdPlz").addEventListener("change", () => {
+  const plz = $("mdPlz").value.trim();
+  if (!$("mdBezirk").value && VIENNA_DISTRICTS[plz]) { $("mdBezirk").value = VIENNA_DISTRICTS[plz]; if (!$("mdOrt").value) $("mdOrt").value = "Wien"; }
+  else if (!$("mdBezirk").value) { const x = TICKETS.find(y => y.plz === plz && !y.fromCal); if (x) $("mdBezirk").value = x.district; }
+});
+$("mdClear").addEventListener("click", () => mdFill(null));
+$("mdAdd").addEventListener("click", async () => {
+  const W = mdWords(), msg = $("mdMsg");
+  const street = $("mdStreet").value.trim().replace(/\s+/g, " "), plz = $("mdPlz").value.trim(), ort = $("mdOrt").value.trim();
+  const month = Number($("mdMonth").value) || 0, type = $("mdType").value, extra = $("mdUnit").value.trim();
+  const from = parseInt($("mdStgFrom").value, 10), to = parseInt($("mdStgTo").value, 10);
+  if (!street || !/^\d{4}$/.test(plz) || !ort || !month) { msg.textContent = W.need; msg.classList.add("err"); return; }
+  const units = [];
+  if (from > 0 && to >= from) { if (to - from > 39) { msg.textContent = W.need; msg.classList.add("err"); return; } for (let i = from; i <= to; i++) units.push(`STG ${String(i).padStart(2, "0")}${extra ? " " + extra : ""}`); }
+  else if (from > 0) units.push(`STG ${String(from).padStart(2, "0")}${extra ? " " + extra : ""}`);
+  else units.push(extra);
+  const fab = units.length === 1 ? $("mdFab").value.trim() : "";
+  if (units.length > 1 && $("mdFab").value.trim()) { msg.textContent = W.fabHint; msg.classList.add("err"); return; }
+  const address = `${street}, ${plz} ${ort}`;
+  const district = $("mdBezirk").value.trim() || (ort === "Wien" && VIENNA_DISTRICTS[plz] ? VIENNA_DISTRICTS[plz] : ort);
+  const editId = $("mdEditId").value;
+  let list = mdLoad();
+  const kind = $("mdKind").value || "regular";
+  const order = {regular: "die regelmäßige Prüfung", ao: "außerordentliche Prüfung", unfall: "Unfall", auwae: "Abnahme", aw: "AW Schulung"}[kind];
+  const devs = units.map(u => ({id: mdId(street, u, fab), factory: fab, address, unit: u, plz, district, customer: $("mdKunde").value.trim(), type, month, kind, order, note: "", added: localDateStr(new Date())}));
+  const clash = devs.find(d => TICKETS.some(x => x.id === d.id && !x.fromCal && x.id !== editId));
+  if (clash) { msg.textContent = `${W.exists}: ${clash.address.split(",")[0]}${clash.unit ? " – " + clash.unit : ""}`; msg.classList.add("err"); return; }
+  if (devs.length > 1) {
+    const ok = await askConfirm(W.confirmN.replace("{n}", devs.length).replace("{a}", address).replace("{u}", `${devs[0].unit} – ${devs[devs.length - 1].unit}`));
+    if (!ok) return;
+  }
+  remember();
+  if (editId) { list = list.filter(m => m.id !== editId); if (!devs.some(d => d.id === editId)) quotaForget(editId); }
+  list = list.filter(m => !devs.some(d => d.id === m.id)).concat(devs);
+  mdSave(list);
+  const td = $("mdTermD").value;
+  devs.forEach(d => { if (td) manualTermini[d.id] = {date: td, time: $("mdTermT").value || ""}; else if (editId && manualTermini[editId] && d.id === editId) delete manualTermini[d.id]; });
+  if (editId && !devs.some(d => d.id === editId)) delete manualTermini[editId];
+  saveManualTermini();
+  mergeManualDevices(); mergeSides();
+  touchLocal();
+  refreshTicketIndexes();
+  mdFill(null);
+  showToast(`😇 ${W.added}: ${street}${devs.length > 1 ? ` (${devs.length})` : devs[0].unit ? " – " + devs[0].unit : ""}`);
+});
+$("mdList").addEventListener("click", async event => {
+  const f = event.target.closest("[data-mdfind]"), e = event.target.closest("[data-mdedit]"), d = event.target.closest("[data-mddel]");
+  if (f) { $("manualMenu").open = false; goToTicket(f.dataset.mdfind, "#suggestions [data-tid]"); return; }
+  if (e) { mdFill(mdLoad().find(m => m.id === e.dataset.mdedit)); $("mdStreet").scrollIntoView({block: "nearest"}); return; }
+  if (d) {
+    if (!(await askConfirm(mdWords().del))) return;
+    remember();
+    mdSave(mdLoad().filter(m => m.id !== d.dataset.mddel)); quotaForget(d.dataset.mddel);
+    mergeManualDevices(); refreshTicketIndexes();
+  }
+});
 // Meni "⛔ Trenutno ni mogoče": naprave z oznako "ni šlo" v zadnjih 14 dneh; klik odpre oznako (sprememba / odstranitev).
 function renderFailMenu() {
   const t = words(), today = localDateStr(new Date());
@@ -14266,13 +14560,13 @@ function renderFailMenu() {
   $("failList").innerHTML = (due.map(x => {
     const f = failed[x.id];
     return `<div class="fail-item due"><button type="button" data-id="${esc(x.id)}"><b>${name(x)}</b>` +
-      `<small>${esc(failText(f))} · ${esc(t.failSince)} ${formatDateShort(f.date)}</small><span class="fail-due-badge">${esc(t.failDueBadge)}</span></button>` +
+      `<small>${esc(failText(f))} · ${esc(t.failSince)} ${failDates(f)}</small><span class="fail-due-badge">${esc(t.failDueBadge)}</span></button>` +
       `<div class="fail-due-btns"><button type="button" class="small" data-recheck="${esc(x.id)}">⏳ ${esc(t.failSnooze)}</button>` +
       `<button type="button" class="small" data-resolved="${esc(x.id)}">✓ ${esc(t.failResolved)}</button></div></div>`;
   }).join("") + list.map(x => {
     const f = failed[x.id], left = FAIL_DAYS - failAge(x.id, today);
     return `<button type="button" data-id="${esc(x.id)}"><b>${name(x)}</b>` +
-      `<small>${esc(failText(f))} · ${esc(t.failSince)} ${formatDateShort(f.date)} (${esc(t.failLeft.replace("{n}", left))})</small></button>`;
+      `<small>${esc(failText(f))} · ${esc(t.failSince)} ${failDates(f)} (${esc(t.failLeft.replace("{n}", left))})</small></button>`;
   }).join("") + coordHTML) || `<p class="muted">${esc(t.failNone)}</p>`;
 }
 const COORD_KEY = "inspectionPlanner_coord";
@@ -14430,6 +14724,7 @@ function inPlan(ticket) { return plan.some(x => x.id === ticket.id); }
 window.undoAdd = ids => {
   const remove = new Set(ids.split(","));
   remember();
+  skipTermin([...remove]);   // 16.12.2026
   plan = plan.filter(x => !remove.has(x.id));
   remove.forEach(id => justAdded.delete(id));
   save();
@@ -14767,7 +15062,7 @@ function renderSuggestions() {
   const list = candidates();
   // dodane v tej seji prikažemo naprej na istem mestu (z gumbom Razveljavi)
   // 10.12.2026: odkljukane (opravljene) ne kažemo več; dodane so v svojem okvirju na vrhu
-  const addedBack = plan.filter(x => justAdded.has(x.id) && !completed[x.id] && matchesCustomers(x) && matchesSearch(x) && matchesRadius(x));
+  const addedBack = plan.filter(x => !completed[x.id]);   // 16.12.2026: vedno ves plan izbranega dne (ne samo dodane v tej seji)
   const listWithAdded = list.concat(addedBack).sort(compareTickets);
   const limit = dailyLimit();
   // 9.12.2026: brez zaklepanja – »+« vedno deluje; limit (7, petek 3) velja samo za samodejni predlog
@@ -14812,8 +15107,7 @@ function renderSuggestions() {
   // 📌 Naprave s terminom na IZBRANI datum: vedno na vrhu seznama (ne glede na filtre in predlog),
   // po uri termina; tiste, ki so že v predlogu ali dodane, so prikazane tam.
   const terminTop = TICKETS
-    .filter(x => outlookOn(x, today).length && !completed[x.id] && !proposedIds.has(x.id) &&
-      (!inPlan(x) || justAdded.has(x.id)))
+    .filter(x => outlookOn(x, today).length && !completed[x.id] && !proposedIds.has(x.id))   // 16.12.2026: tudi, ko so (samodejno) v planu
     .sort((a, b) => outlookTime(a, today).localeCompare(outlookTime(b, today)) || compareTickets(a, b));
   const terminTopIds = new Set(terminTop.map(x => x.id));
   // + termini tega dne brez naprave na listi (prikazani z oznako "ni na listi" in povezavo na Google Maps)
@@ -14825,7 +15119,7 @@ function renderSuggestions() {
     freeToday.forEach(e => {
       const loc = (e.location || "").trim();
       // zelo opazno: manjka Stammblatt → poklicati pisarno
-      terminHTML += `<div class="termin-free"><div class="tf-alert">⚠ ${esc(t.notOnListLong)}</div>` +
+      terminHTML += `<div class="termin-free ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, t.notOnListLong)}` +
         `<b>${esc(e.time || "–")}</b> ${esc(e.title || loc || "–")}` +
         (loc && loc !== (e.title || "").trim() ? `<br>${mapsLink(loc, esc(loc))}` : "") + `</div>`;
     });
@@ -14837,13 +15131,14 @@ function renderSuggestions() {
   // 14.12.2026: 📅 Termini naslednjih dni (do 14 dni) – na vrhu; »+« doda v plan dneva termina
   const laterOf = x => (EVENT_MATCH.get(x.id) || []).filter(e => e.date > today).sort((p, q) => (p.date + (p.time || "")).localeCompare(q.date + (q.time || "")))[0];
   const lim14 = addDaysStr(today, 14), opl = otherPlanned();
-  const terminLater = TICKETS.filter(x => !x.fromCal && !completed[x.id] && !inPlan(x) && !opl.has(x.id) && !terminTopIds.has(x.id) && !outlookOn(x, today).length && laterOf(x) && laterOf(x).date <= lim14)
+  const terminLater = TICKETS.filter(x => !completed[x.id] && !terminTopIds.has(x.id) && !outlookOn(x, today).length && laterOf(x) && laterOf(x).date <= lim14)   // 16.12.2026: tudi planirane in »ni na listi«
     .sort((p, q) => (laterOf(p).date + (laterOf(p).time || "")).localeCompare(laterOf(q).date + (laterOf(q).time || "")) || compareTickets(p, q));
   if (terminLater.length) {
     terminHTML += `<div class="termin-top termin-later"><div class="termin-top-title"><span>📅 ${esc({sl: "Termini naslednjih dni", de: "Termine der nächsten Tage", en: "Upcoming appointments", hr: "Termini narednih dana"}[lang()] || "Termini naslednjih dni")}</span><span class="count">${terminLater.length}</span></div>`;
     groupTickets(terminLater, proposedIds).forEach(group => {
       const e = laterOf(group[0]);
-      terminHTML += `<div class="tl-when">📅 ${esc(dayHeadingText(e.date))}${e.time ? " · " + esc(e.time) : ""}</div>` + groupHTML(group, {proposed: false, action: "add", full});
+      const onDay = group.every(x => opl.get(x.id) === e.date || inPlan(x));
+      terminHTML += `<div class="tl-when">📅 ${esc(dayHeadingText(e.date))}${e.time ? " · " + esc(e.time) : ""}${onDay ? ` <span class="tl-inplan">✓ ${esc({sl: "v planu tega dne", de: "im Tagesplan", en: "in that day's plan", hr: "u planu tog dana"}[lang()] || "")}</span>` : ""}</div>` + groupHTML(group, {proposed: false, action: onDay ? "" : "add", full});
     });
     terminHTML += `</div>`;
     terminLater.forEach(x => terminTopIds.add(x.id));
@@ -14854,7 +15149,7 @@ function renderSuggestions() {
     .sort((a, b) => (a.time || "99").localeCompare(b.time || "99"))
     .forEach(e => {
       const loc = (e.location || "").trim();
-      terminHTML += `<div class="termin-free termin-free-next"><div class="tf-alert">⚠ ${esc(formatDateShort(nextDay))}: ${esc(t.notOnListLong)}</div>` +
+      terminHTML += `<div class="termin-free termin-free-next ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, formatDateShort(nextDay) + ": " + t.notOnListLong)}` +
         `<b>${esc(e.time || "–")}</b> ${esc(e.title || loc || "–")}` +
         (loc && loc !== (e.title || "").trim() ? `<br>${mapsLink(loc, esc(loc))}` : "") + `</div>`;
     });
@@ -14940,7 +15235,7 @@ function renderSuggestions() {
 
     // 2. Ostale naprave po Bezirkih: vsak Bezirk svoj naslov (izbrani → sosednji → ostali po PLZ);
     //    znotraj Bezirka ostane vrstni red (termin, rok …).
-    const rest = groupTickets(listWithAdded.filter(x => !proposedIds.has(x.id) && !shownWithProposal.has(x.id) && !overdueIds.has(x.id) && !terminTopIds.has(x.id) && !addedTopIds.has(x.id)), proposedIds);
+    const rest = groupTickets(listWithAdded.filter(x => !proposedIds.has(x.id) && !shownWithProposal.has(x.id) && !overdueIds.has(x.id) && !(terminTopIds.has(x.id) && !nextTermin(x)) && !addedTopIds.has(x.id)), proposedIds);   // 16.12.2026: termin tudi v Bezirku
     const byDistrict = new Map();
     rest.forEach(group => {
       const d = group[0].district || "—";
@@ -15013,7 +15308,7 @@ document.addEventListener("change", event => {
 (function () {
   const bar = document.querySelector(".topbar"); if (!bar) return;
   const set = () => { const sticky = getComputedStyle(bar).position === "sticky" || getComputedStyle(bar).position === "fixed";
-    document.documentElement.style.setProperty("--topbar-h", (sticky ? bar.offsetHeight : 0) + "px"); };
+    document.documentElement.style.setProperty("--topbar-h", (sticky ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).top) || 0) : 0) + "px"); };   // 16.12.2026: + zamik zgornje vrstice (iPad kot aplikacija: pod uro/baterijo)
   set();
   if (window.ResizeObserver) new ResizeObserver(set).observe(bar);
   window.addEventListener("resize", set);
@@ -15205,7 +15500,7 @@ function renderDone() {
   const t = words(), W = doneWeekWords(), today = localDateStr(new Date());
   $("doneHint").textContent = t.doneHintShort;
   const mon = addDaysStr(mondayOf(today), doneWeekOff * 7), sun = addDaysStr(mon, 6);
-  const all = doneEntries(mon, sun), dones = all.filter(e => e.kind === "d");
+  const all = doneEntries(mon, sun).filter(e => e.kind !== "f"), dones = all.filter(e => e.kind === "d");   // 16.12.2026: ⛔ ni opravljeno – ne v »Opravljeno«
   // naslov polja: število ta teden
   $("doneCount").textContent = `(${dones.length})`;
   /* 14.12.2026: gumb je zdaj »Starejši tedni – arhiv« (vedno aktiven) */
@@ -15260,8 +15555,19 @@ document.addEventListener("click", event => {
 // "⚠ V zaostanku" v Statistiki: dotik na napravo jo poišče (pokaže se med predlogi)
 // Dotik na napravo NE filtrira več (prej: iskanje → ostala je samo ena naprava), ampak skoči do
 // njene kartice v seznamu in jo za trenutek poudari. Če je skrita s filtrom, pove zakaj.
+// 16.12.2026: klik na napravo v okvirju »Termini« skoči na njeno mesto v Bezirku
+$("suggestions").addEventListener("click", event => {
+  const card = event.target.closest(".termin-top [data-tid]");
+  if (!card || event.target.closest("a, button, input, label")) return;
+  const id = card.dataset.tid.split(",")[0];
+  const target = [...document.querySelectorAll("#suggestions [data-tid]")].find(el => !el.closest(".termin-top") && el.dataset.tid.split(",").includes(id));
+  if (!target) { notify(`⚠ ${words().goToHidden}`); return; }
+  target.scrollIntoView({behavior: "smooth", block: "center"});
+  target.classList.remove("goto-flash"); void target.offsetWidth; target.classList.add("goto-flash");
+  setTimeout(() => target.classList.remove("goto-flash"), 2000);
+});
 $("stats").addEventListener("click", event => {
-  const btn = event.target.closest("button[data-goto]");
+  const btn = event.target.closest("[data-goto]");
   if (!btn) return;
   goToTicket(btn.dataset.goto);
 });
@@ -15297,7 +15603,7 @@ function listSignature() {
 // Ko se mesec zaključi (pride lista novega meseca), ostaneta samo številki – seznam številk se izbriše.
 // Prevzemi (Abnahme/AUWAE) in AW-šolanja ne štejejo v kvoto (njihov Prüfmonat je kasnejši redni pregled).
 function quotaMonth(x) {
-  try { if (x.fromCal || isAbnahme(x) || isSchulung(x)) return 0; } catch (e) {}
+  try { if (x.fromCal || isAbnahme(x) || isSchulung(x) || (x.manual && x.kind && x.kind !== "regular")) return 0; } catch (e) {}
   return Number(x.month) || 0;
 }
 // Mesec je ZAKLJUČEN, ko pride prva lista naslednjega meseca: ostanejo številke + seznam takrat še odprtih naprav.
@@ -15319,6 +15625,106 @@ function quotaDoneIn(e, key) {
   const j = Number(e.d.slice(0, 4)) * 12 + Number(e.d.slice(5, 7)) - 1, i = qIdx(key);
   return j >= i - 3 && j <= i + 8;
 }
+// ---------- 16.12.2026: ➕ Dodatno / ➖ Odvzeto ----------
+// Dodatno = vse, česar NI bilo na prvi mesečni listi (nove med mesecem, dobrodelno delo, izven liste, Abnahme/AW/AO/Unfall, PDF brez kljukice).
+// Odvzeto = naprava je izginila z liste, ne da bi jo odkljukal (samo informacija). Konec meseca = Prva lista + Dodatno − Odvzeto.
+// Odkljukana naprava se iz statistike nikoli ne izbriše.
+function kindTag(x) {
+  if (!x) return "➕";
+  const k = x.manual ? (x.kind && x.kind !== "regular" ? x.kind : "") : x.fromCal ? "cal" : isAbnahme(x) ? "auwae" : isSchulung(x) ? "aw" :
+    /au(ss|ß)erordentlich/i.test(`${x.order || ""} ${x.note || ""}`) ? "ao" : /unfall/i.test(`${x.order || ""} ${x.note || ""}`) ? "unfall" : "";
+  return (x.manual ? "😇" : "") + (k ? ({cal: "📅", auwae: "🏗️", aw: "🎓", ao: "AO", unfall: "Unfall"}[k]) : x.manual ? "" : "➕");
+}
+function qxWords() {
+  return {sl: {plus: "Dodatno", minus: "Odvzeto", plusM: "Dodatno ta mesec", minusM: "Odvzeto z liste", none: "–",
+      kinds: {"😇": "dobrodelno", "➕": "nove na listi", "📅": "izven liste", "🏗️": "Abnahme", "🎓": "AW Schulung", AO: "AO", Unfall: "Unfall", "📄": "iz PDF (ni bilo na listi)"},
+      note: "Dodatno: vse, česar ni bilo na prvi listi (nove med mesecem, dobrodelno delo, izven liste, Abnahme, AW, AO, Unfall). Odvzeto: izginilo z liste brez kljukice. Konec meseca = Prva lista + Dodatno − Odvzeto.", gone: "izginilo"},
+    de: {plus: "Zusätzlich", minus: "Entfernt", plusM: "Zusätzlich diesen Monat", minusM: "Von der Liste entfernt", none: "–",
+      kinds: {"😇": "Ehrenamt", "➕": "neu auf der Liste", "📅": "außerhalb der Liste", "🏗️": "Abnahme", "🎓": "AW-Schulung", AO: "AO", Unfall: "Unfall", "📄": "aus PDF (nicht auf der Liste)"},
+      note: "Zusätzlich: alles, was nicht auf der ersten Liste war (neu im Monat, Ehrenamt, außerhalb der Liste, Abnahme, AW, AO, Unfall). Entfernt: ohne Häkchen von der Liste verschwunden. Monatsende = Erste Liste + Zusätzlich − Entfernt.", gone: "entfernt"},
+    en: {plus: "Extra", minus: "Removed", plusM: "Extra this month", minusM: "Removed from the list", none: "–",
+      kinds: {"😇": "charity work", "➕": "new on the list", "📅": "not on the list", "🏗️": "acceptance", "🎓": "AW training", AO: "AO", Unfall: "accident", "📄": "from PDF (not on the list)"},
+      note: "Extra: everything not on the first list (new during the month, charity work, not on the list, acceptance, AW, AO, accident). Removed: disappeared from the list without a tick. End of month = First list + Extra − Removed.", gone: "removed"},
+    hr: {plus: "Dodatno", minus: "Oduzeto", plusM: "Dodatno ovaj mjesec", minusM: "Oduzeto sa spiska", none: "–",
+      kinds: {"😇": "dobrotvorno", "➕": "novi na spisku", "📅": "van spiska", "🏗️": "Abnahme", "🎓": "AW obuka", AO: "AO", Unfall: "Unfall", "📄": "iz PDF-a (nije bilo na spisku)"},
+      note: "Dodatno: sve što nije bilo na prvom spisku (novo tijekom mjeseca, dobrotvorni rad, van spiska, Abnahme, AW, AO, Unfall). Oduzeto: nestalo sa spiska bez kvačice. Kraj mjeseca = Prvi spisak + Dodatno − Oduzeto.", gone: "oduzeto"}}[lang()];
+}
+function quotaDoneIds() {
+  const s = new Set(Object.keys(completed));
+  Object.keys(yearLog).forEach(k => { if (k.startsWith("d|")) s.add(k.split("|")[1]); });
+  return s;
+}
+// ob vsaki novi listi: kaj je izginilo brez kljukice (in kaj se je vrnilo); kratki podatki za seznam ostanejo v kvoti
+function quotaGoneUpdate(e, curIds, doneIds, today) {
+  if (!e || !e.ids) return;
+  if (!e.firstIds) e.firstIds = e.ids.slice(0, e.first || 0);
+  e.inf = e.inf || {}; e.gone = e.gone || {};
+  e.ids.forEach(id => {
+    const x = TICKETS.find(t => t.id === id);
+    if (x) e.inf[id] = `${x.address.split(",")[0]}|${x.unit || ""}|${kindTag(x)}`;
+    if (curIds.has(id) || doneIds.has(id)) delete e.gone[id];
+    else if (!e.gone[id]) e.gone[id] = today;
+  });
+}
+// ročno izbrisana prevzeta naprava (brez kljukice): kot da je nikoli ni bilo – ni ne Dodatno ne Odvzeto
+function quotaForget(id) {
+  if (quotaDoneIds().has(id)) return;
+  const q = quotaState();
+  Object.values(q.months).forEach(e => {
+    ["ids", "firstIds", "openIds", "newIds"].forEach(k => { if (Array.isArray(e[k])) e[k] = e[k].filter(x => x !== id); });
+    if (e.ids) e.last = e.ids.length;
+    if (e.gone) delete e.gone[id]; if (e.inf) delete e.inf[id];
+  });
+  try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch (e2) {}
+}
+function qxItem(id, s) {
+  const x = TICKETS.find(t => t.id === id);
+  if (x) return {id, a: x.address.split(",")[0], u: x.unit || "", k: kindTag(x)};
+  const inf = s && s.inf && s.inf[id];
+  if (inf) { const [a, u, k] = inf.split("|"); return {id, a, u, k: k || "➕"}; }
+  const lk = Object.keys(yearLog).find(k => k.startsWith(`d|${id}|`));
+  const e = lk ? yearLog[lk] : null;
+  return {id, a: e ? String(e.a || "").split(",")[0] : id, u: e ? e.u || "" : "", k: (e && e.k) || "➕"};
+}
+// številke in seznami za mesec kvote "YYYY-MM"
+function quotaParts(k) {
+  const q = quotaState(), s0 = q.months[k], s = s0 && s0.first != null ? s0 : null;
+  const plus = [], minus = [];
+  if (s && s.ids) {
+    const first = new Set(s.firstIds || s.ids.slice(0, s.first || 0));
+    [...new Set(s.ids)].filter(id => !first.has(id)).forEach(id => plus.push(qxItem(id, s)));
+    Object.keys(s.gone || {}).forEach(id => minus.push(Object.assign(qxItem(id, s), {d: s.gone[id]})));
+  } else if (s && s.last > s.first) for (let i = s.first; i < s.last; i++) plus.push({a: "", u: "", k: "➕"});   // stari zapis: samo število
+  Object.entries(yearLog).forEach(([key, e]) => {
+    if (e.t !== "d" || e.pm !== 0 || !(e.d || "").startsWith(k)) return;
+    const id = key.split("|")[1], x = TICKETS.find(t => t.id === id);
+    plus.push({id, a: String(e.a || "").split(",")[0], u: e.u || "", k: x ? kindTag(x) : e.k || "📅", d: e.d});
+  });
+  (gutPdfExtras()[k] || []).forEach(x => plus.push({a: x.a, u: "", k: "📄", d: x.d}));
+  const log = Object.values(yearLog).filter(e => e.t === "d" && e.d);
+  const doneQ = log.filter(e => quotaDoneIn(e, k)).length;
+  const doneX = plus.filter(x => x.d).length;   // pm0 kljukice in PDF-ji (nove na listi štejejo med kvoto)
+  const first = s ? s.first : null;
+  return {s, first, plus, minus, end: s ? first + plus.length - minus.length : null, done: doneQ + doneX};
+}
+function qxListHTML(items, minus) {
+  const W = qxWords();
+  if (!items.length) return `<p class="muted">–</p>`;
+  const cnt = {};
+  items.forEach(x => { const kk = minus ? "➖" : (x.k || "➕").replace(/^😇(?=.)/, "😇"); cnt[kk] = (cnt[kk] || 0) + 1; });
+  const chips = minus ? "" : `<div class="qx-chips">${Object.entries(cnt).map(([kk, n]) => `<span>${esc(kk.startsWith("😇") ? "😇 " + W.kinds["😇"] + (kk.length > 2 ? " · " + kk.slice(2) : "") : (/^[A-Z]/.test(kk) ? "" : kk + " ") + (W.kinds[kk] || kk))}: <b>${n}</b></span>`).join("")}</div>`;
+  return chips + items.filter(x => x.a).map(x => `<div class="qx-item"${x.id && TICKETS.some(tk => tk.id === x.id) ? ` data-goto="${esc(x.id)}"` : ""}><span class="qx-k">${esc(minus ? "➖" : (x.k || "➕").replace(/^😇(?=.)/, "😇 "))}</span>` +
+    `<span class="qx-a">${esc(x.a)}${x.u ? " – " + esc(x.u) : ""}</span>${x.d ? `<small>${esc(x.d.slice(8, 10) + "." + x.d.slice(5, 7) + ".")}</small>` : ""}</div>`).join("");
+}
+function qxStatHTML() {
+  const W = qxWords(), k = localDateStr(new Date()).slice(0, 7), r = quotaParts(k);
+  const op = id => !!($(id) && $(id).open);
+  return (r.plus.length ? `<details class="overdue-stat qx-stat" id="qxPlusStat" ${op("qxPlusStat") ? "open" : ""}><summary class="stats-row qx-plus"><span>➕ ${esc(W.plusM)} ▾</span><b>${r.plus.length}</b></summary>` +
+      `<div class="overdue-stat-list qx-list">${qxListHTML(r.plus)}</div></details>` : "") +
+    (r.minus.length ? `<details class="overdue-stat qx-stat" id="qxMinusStat" ${op("qxMinusStat") ? "open" : ""}><summary class="stats-row qx-minus"><span>➖ ${esc(W.minusM)} ▾</span><b>${r.minus.length}</b></summary>` +
+      `<div class="overdue-stat-list qx-list">${qxListHTML(r.minus, true)}</div></details>` : "");
+}
+let quotaOpenX = "";
 function quotaSnapshot() {
   const sig = listSignature(), q = quotaState();
   if (!TICKETS.some(x => !x.fromCal) || q.sig === sig) return;
@@ -15329,22 +15735,24 @@ function quotaSnapshot() {
   // tekoči mesec + Prüfmonati z liste do 2 meseca naprej
   const active = new Set([today.slice(0, 7)]);
   keyed.forEach(([k]) => { const i = qIdx(k); if (i >= cur && i <= cur + 2) active.add(k); });
+  const curIds = new Set(TICKETS.filter(x => !x.fromCal).map(x => x.id)), doneIds = quotaDoneIds();
   active.forEach(k => {
     const e = q.months[k], ids = idsOf(k);
-    if (!e || (e.first == null && !e.frozen)) q.months[k] = {first: ids.length, last: ids.length, ids, firstAt: today, lastAt: today};   // prva lista = referenca
-    else if (!e.frozen) { const have = new Set(e.ids || []); ids.forEach(id => have.add(id)); e.ids = [...have]; e.last = e.ids.length; e.lastAt = today; }
+    if (!e || (e.first == null && !e.frozen)) q.months[k] = {first: ids.length, last: ids.length, ids, firstIds: ids.slice(), firstAt: today, lastAt: today};   // prva lista = referenca
+    else if (!e.frozen) { if (!e.firstIds && e.ids) e.firstIds = e.ids.slice(0, e.first || 0); const have = new Set(e.ids || []); ids.forEach(id => have.add(id)); e.ids = [...have]; e.last = e.ids.length; e.lastAt = today; }
   });
+  Object.values(q.months).forEach(e => quotaGoneUpdate(e, curIds, doneIds, today));
   for (let m = 1; m < cm; m++) { const k = `${y}-${String(m).padStart(2, "0")}`; if (!q.months[k]) q.months[k] = {first: null, last: idsOf(k).length}; }
   Object.keys(q.months).filter(k => qIdx(k) < cur).forEach(k => {
     let f = q.months[k];
     if (!f.frozen) {   // zamrznemo: samo številke + takrat odprte naprave
       if (f.ids) f.last = f.ids.length;
       Object.assign(f, {frozen: today, openIds: openOf(k), newIds: []});
-      delete f.ids;
+      // 16.12.2026: seznam ostane (klik na ➕ / ➖ v Mesečni kvoti)
     } else {   // nove naprave v zaključenem mesecu
       const known = new Set([...(f.openIds || []), ...(f.newIds || [])]);
       const fresh = openOf(k).filter(id => !known.has(id));
-      if (fresh.length) { f.newIds = (f.newIds || []).concat(fresh); f.last = (f.last || 0) + fresh.length; }
+      if (fresh.length) { f.newIds = (f.newIds || []).concat(fresh); f.last = (f.last || 0) + fresh.length; if (f.ids) f.ids = f.ids.concat(fresh); }
     }
   });
   if (q.sig) markWeek("list");   // nova lista uvožena → petkov seznam
@@ -15457,8 +15865,11 @@ function gutPdfExtras() {
   return out;
 }
 document.addEventListener("click", event => {
+  const qx = event.target.closest("[data-qx]");
+  if (qx) { quotaOpenX = quotaOpenX === qx.dataset.qx ? "" : qx.dataset.qx; quotaOpenMonth = 0; renderStats(); return; }
   const r = event.target.closest("[data-qm]");
   if (!r) return;
+  quotaOpenX = "";
   const k = r.dataset.qm;
   quotaOpenMonth = quotaOpenMonth === k ? 0 : k;
   renderStats();
@@ -15469,6 +15880,7 @@ function quotaHTML(yearArg, inWin) {
     en: ["Monthly quota", "First list", "End of month", "Done", "Extra", "Extra: acceptances, AW trainings, appointments not on the list (month when done)"],
     hr: ["Mjesečna kvota", "Prvi spisak", "Kraj mjeseca", "Obav-ljeno", "Dodatno", "Dodatno: prijemi, AW obuke, termini van spiska (u mjesecu kad su obavljeni)"]}[lang()];
   const year = Number(yearArg || localDateStr(new Date()).slice(0, 4)), q = quotaState();
+  const QX = qxWords();
   // Prüfmonat še ni v starih zapisih dnevnika → dopolnimo iz liste (naprava je še na listi)
   Object.entries(yearLog).forEach(([k, e]) => { if (e.t === "d" && !e.pm) { const x = TICKETS.find(t => t.id === k.split("|")[1]); if (x) e.pm = quotaMonth(x); } });
   const log = Object.values(yearLog).filter(e => e.t === "d" && e.d);
@@ -15482,23 +15894,25 @@ function quotaHTML(yearArg, inWin) {
   const rows = [];
   keys.forEach(k => {
     const m = Number(k.slice(5, 7)), ky = Number(k.slice(0, 4));
-    const s0 = q.months[k], s = s0 && s0.first != null ? s0 : null, d = done(k), x = extra(k);   // brez prve liste = »–«
-    if (!s && !x && !d) return;   // 9.12.2026: mesec z opravljenimi se pokaže tudi brez prve liste
-    const more = s && s.last > s.first;
-    // 9.12.2026: stolpec »Opravljeno« – sproti ob vsaki kljukici; črta napredka glede na konec meseca
-    const pct = s && s.last ? Math.min(100, Math.round(d / s.last * 100)) : 0;
-    const on = quotaOpenMonth === k;
-    rows.push(`<div class="q-row q-click ${on ? "on" : ""}" data-qm="${k}" role="button" tabindex="0"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][m - 1])}${ky !== year ? " " + ky : ""}</span><b>${s ? s.first : "–"}</b>` +
-      `<b class="${more ? "q-more" : ""}">${s ? s.last : "–"}${more ? `<small>+${s.last - s.first}</small>` : ""}</b>` +
-      `<b class="q-done">${d || "–"}${s && s.last ? `<span class="q-bar"><i style="width:${pct}%"></i></span>` : ""}</b>` +
-      `<b class="q-extra">${x || "–"}</b></div>` + (on ? monthDistrictHTML(k) : ""));
+    // 16.12.2026: Prva lista + ➕ Dodatno − ➖ Odvzeto = Konec meseca; Opravljeno vključuje tudi dodatno opravljene
+    const r = quotaParts(k), s = r.s, d = r.done, P = r.plus.length, M = r.minus.length;
+    if (!s && !P && !d) return;   // 9.12.2026: mesec z opravljenimi se pokaže tudi brez prve liste
+    const end = s ? r.end : P;
+    const pct = end ? Math.min(100, Math.round(d / end * 100)) : 0;
+    const on = quotaOpenMonth === k, ox = quotaOpenX.startsWith(k + "|") ? quotaOpenX.slice(8) : "";
+    rows.push(`<div class="q-row q-click ${on || ox ? "on" : ""}" data-qm="${k}" role="button" tabindex="0"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][m - 1])}${ky !== year ? " " + ky : ""}</span><b>${s ? s.first : "–"}</b>` +
+      `<b class="q-extra q-x ${ox === "p" ? "on" : ""}" ${P ? `data-qx="${k}|p"` : ""}>${P ? "+" + P : "–"}</b>` +
+      `<b class="q-minus q-x ${ox === "m" ? "on" : ""}" ${M ? `data-qx="${k}|m"` : ""}>${M ? "−" + M : "–"}</b>` +
+      `<b>${s || P ? end : "–"}</b>` +
+      `<b class="q-done">${d || "–"}${end ? `<span class="q-bar"><i style="width:${pct}%"></i></span>` : ""}</b></div>` +
+      (ox ? `<div class="q-dist qx-list">${qxListHTML(ox === "p" ? r.plus : r.minus, ox === "m")}</div>` : "") + (on ? monthDistrictHTML(k) : ""));
   });
   if (!rows.length) return "";
   const h = s => esc(s).replace("-", "&shy;");
   if (inWin) return `<div class="quota-stat quota-in"><div class="io-h">🎯 ${esc(L[0])}</div>` +
-    `<div class="q-row q-head" title="${esc(L[5])}"><span></span><span>${esc(L[1])}</span><span>${h(L[2])}</span><span>${h(L[3])}</span><span>${h(L[4])}</span></div>${rows.join("")}<p class="q-note">${esc(L[5])}</p></div>`;
+    `<div class="q-row q-head" title="${esc(QX.note)}"><span></span><span>${esc(L[1])}</span><span>➕ ${h(QX.plus)}</span><span>➖ ${h(QX.minus)}</span><span>${h(L[2])}</span><span>${h(L[3])}</span></div>${rows.join("")}<p class="q-note">${esc(QX.note)}</p></div>`;
   return `<details class="quota-stat" id="quotaStat" ${detailsOpen("quotaStat") ? "open" : ""}><summary class="gut-lbl">🎯 ${esc(L[0])} ▾</summary>` +
-    `<div class="q-row q-head" title="${esc(L[5])}"><span></span><span>${esc(L[1])}</span><span>${h(L[2])}</span><span>${h(L[3])}</span><span>${h(L[4])}</span></div>${rows.join("")}` +
+    `<div class="q-row q-head" title="${esc(QX.note)}"><span></span><span>${esc(L[1])}</span><span>➕ ${h(QX.plus)}</span><span>➖ ${h(QX.minus)}</span><span>${h(L[2])}</span><span>${h(L[3])}</span></div>${rows.join("")}` +
     `<p class="q-note">${esc(L[5])}</p></details>`;
 }
 // 11.12.2026: hitri pregled tekočega meseca (kvota) za polje »Leto« na glavni strani; cela tabela je v Arhivu → Leto
@@ -15613,6 +16027,7 @@ function renderStats() {
       <summary class="stats-row open ${overdue ? "od-alert" : "od-ok"} ${odPulse ? "od-pulse" : ""}" style="${odStyle}"><span>${overdue ? "⚠" : "✓"} ${esc(t.overdueStat)} ▾</span><b>${odRight}</b></summary>
       <div class="overdue-stat-list">${overdueHTML}</div>
     </details>
+    ${qxStatHTML()}
     <div class="stats-year yr-view">
       <div class="stats-title year-head"><span>📅 ${esc(t.yearStat)} ${year}</span></div>
       ${yrOpenMonths(open, sDate)}
@@ -15715,8 +16130,27 @@ function renderMap() {
 // Leaflet se naloži z "defer" – ko je na voljo, narišemo zemljevid.
 
 
+// 16.12.2026: Dnevni plan v višini »Opravljeno« (širok zaslon) in drsnik šele nad 7 napravami
+function alignPlanBox() {
+  const box = $("planBox"), done = $("doneDetails"), list = $("plan");
+  if (!box || !list) return;
+  const rows = [...list.querySelectorAll(".ticket")];
+  if (rows.length > 7) { const lt = list.getBoundingClientRect().top - list.scrollTop; list.style.maxHeight = Math.ceil(rows[6].getBoundingClientRect().bottom - lt + 8) + "px"; }
+  else list.style.maxHeight = "";
+  box.style.marginTop = ""; if (done) { done.style.position = ""; done.style.top = ""; }
+  if (!done || innerWidth < 761) return;
+  const d = done.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  if (d > 1) box.style.marginTop = Math.round(d) + "px"; else if (d < -1) { done.style.position = "relative"; done.style.top = Math.round(-d) + "px"; }
+}
+window.addEventListener("resize", () => { try { alignPlanBox(); } catch (e) {} });
+window.addEventListener("load", () => { window.__mdLive = true; });
+// 16.12.2026: odpiranje ➕/➖/V zaostanku v Statistiki spremeni višino → Dnevni plan ostane poravnan z »Opravljeno«
+document.addEventListener("toggle", e => { if (e.target && e.target.closest && e.target.closest("#stats")) { try { alignPlanBox(); } catch (er) {} } }, true);
+// 16.12.2026: spustni meni ob desnem robu (npr. »Radius« v nemščini na iPadu) se odpre v levo, da ne gleda čez zaslon
+document.addEventListener("toggle", e => { const d = e.target; if (!d || !d.open || !d.classList || !d.classList.contains("dropdown")) return; const p = d.querySelector(":scope > .dropdown-panel"); if (!p) return; p.style.left = ""; p.style.right = ""; const r = p.getBoundingClientRect(), W = document.documentElement.clientWidth; if (r.right > W - 4) { p.style.left = "auto"; p.style.right = "0"; } }, true);
 function renderAll() {
   syncPlanDate();   // 14.12.2026: plan izbranega dne
+  try { autoTerminPlan(); } catch (e) {}   // 16.12.2026
   pruneStaleDone();
   quotaSnapshot();
   fillDistricts();
@@ -15730,6 +16164,8 @@ function renderAll() {
   renderDone();
   renderMapButton();
   if (typeof renderWeekCard === "function") try { renderWeekCard(); renderMobSum(); } catch (e) {}
+  try { renderManualMenu(); } catch (e) {}
+  try { alignPlanBox(); } catch (e) {}
 }
 
 // ---------- Dejanja ----------
@@ -15738,7 +16174,7 @@ function renderAll() {
 // Pred vsako spremembo plana ali "opravljeno" shranimo prejšnje stanje.
 const undoStack = [];
 function remember() {
-  undoStack.push(JSON.stringify({plan, pd: curPD, completed, failed, dueMap, yearLog, dayClosed, date: $("date").value}));
+  undoStack.push(JSON.stringify({plan, pd: curPD, autoSkip: [...autoSkip], completed, failed, dueMap, yearLog, dayClosed, date: $("date").value}));
   if (undoStack.length > 50) undoStack.shift();
   updateUndo();
 }
@@ -15749,6 +16185,7 @@ function undo() {
   // 14.12.2026: tedenski plan – razveljavi na dnevu, kjer je bila sprememba
   if (previous.pd && previous.pd !== curPD) { stashPlan(); curPD = previous.pd; $("date").value = previous.pd; }
   plan = idsToPlan((previous.plan || []).map(x => x.id));
+  if (previous.autoSkip) { autoSkip = new Set(previous.autoSkip); saveAutoSkip(); }
   completed = previous.completed;
   if (previous.failed) failed = previous.failed;
   if (previous.dueMap) { dueMap = previous.dueMap; saveDue(); }
@@ -15813,6 +16250,15 @@ window.addTicket = async ids => {
     okBtn.textContent = okText;
     if (!yes) return;
   }
+  const pyl = ids.split(",").map(id => TICKETS.find(x => x.id === id)).filter(x => x && isPrevYear(x));
+  if (pyl.length) {
+    const yr = inspYear(pyl[0]), W = pyWords();
+    const okBtn = $("askOk"), okText = okBtn.textContent;
+    okBtn.textContent = W.ok;
+    const yes = await askConfirm(W.msg.replace(/\{y\}/g, yr).replace(/\{n\}/g, yr + 1));
+    okBtn.textContent = okText;
+    if (!yes) return;
+  }
   remember();
   let added = 0, toDay = "", toTime = "";
   if (!plans) plans = {};
@@ -15837,6 +16283,7 @@ window.addTicket = async ids => {
 window.removeTicket = ids => {
   const remove = new Set(ids.split(","));
   remember();
+  skipTermin([...remove]);   // 16.12.2026
   plan = plan.filter(x => !remove.has(x.id));
   $("notice").textContent = "";
   save();
@@ -15886,6 +16333,7 @@ setInterval(() => checkPlanDay(false), 5 * 60 * 1000);
 $("clearPlan").addEventListener("click", () => {
   if (!plan.length) return;
   remember();
+  skipTermin(plan.map(x => x.id));   // 16.12.2026
   plan = [];
   $("notice").textContent = "";
   save();
@@ -16205,6 +16653,21 @@ function isWorkEvent(e) {
   if (/feiertag|holiday|praznik|urlaub|dopust|krank|bolni|geburtstag|rojstn|privat/i.test(`${e.title || ""} ${e.location || ""}`)) return false;
   return /\b\d{4}\b/.test(e.location || "") || /\b\d{4}\s+[A-ZÄÖÜ][a-zäöüß]/.test(e.title || "");
 }
+// 16.12.2026: »📄 Stammblatt prejet« – termin za napravo, ki je ni na listi; ko je odkljukano, opozorilo »pokliči pisarno« ugasne
+const STB_KEY = "inspectionPlanner_stammblatt";
+let stbOk = new Set();
+try { stbOk = new Set(JSON.parse(localStorage.getItem(STB_KEY) || "[]")); } catch (e) {}
+const stbKey = e => e ? `${e.date}|${e.time || ""}|${(e.title || "").trim()}` : "";
+const stbHas = e => !!e && stbOk.has(stbKey(e));
+const calEv = x => (EVENT_MATCH.get(x.id) || [])[0] || null;
+window.toggleStb = key => { if (stbOk.has(key)) stbOk.delete(key); else stbOk.add(key); try { localStorage.setItem(STB_KEY, JSON.stringify([...stbOk])); } catch (e) {} touchLocal(); renderAll(); };
+function stbHTML(e) {
+  if (!e) return "";
+  const k = stbKey(e), ok = stbOk.has(k);
+  const L = {sl: "Stammblatt prejet", de: "Stammblatt erhalten", en: "Stammblatt received", hr: "Stammblatt primljen"}[lang()] || "Stammblatt";
+  return `<label class="stb-chk ${ok ? "on" : ""}"><input type="checkbox" ${ok ? "checked" : ""} data-k="${esc(k)}" onchange="toggleStb(this.dataset.k)"> 📄 ${esc(L)}${ok ? " ✓" : ""}</label>`;
+}
+function calAlertHTML(e, text) { return stbHas(e) ? stbHTML(e) : `<div class="tf-alert cal-alert">⚠ ${esc(text)}</div>` + stbHTML(e); }
 function unmatchedEvents() {
   const used = new Set();
   EVENT_MATCH.forEach(list => list.forEach(e => used.add(e)));
@@ -16230,10 +16693,13 @@ function renderTerminiMenu() {
   });
   unmatchedEvents().filter(e => e.date >= from).forEach(e =>
     byKey.set("u|" + e.date + "|" + (e.time || "") + "|" + (e.title || ""), {date: e.date, time: e.time || "", tickets: [], ev: e}));
-  const list = [...byKey.values()].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  // 16.12.2026: več vnosov v koledarju ob isti uri za iste naprave (npr. za vsaka vrata svoj vnos) = ena vrstica
+  const merged = new Map();
+  byKey.forEach((item, k) => { const mk = item.tickets.length ? item.date + "|" + item.time + "|" + [...new Set(item.tickets.map(x => x.id))].sort().join(",") : k; if (!merged.has(mk)) merged.set(mk, item); });
+  const list = [...merged.values()].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   // Termini iz petkove liste (Status: "Termin bestätigt", "Termin und MB angefordert" …), ki še nimajo datuma
   const fromList = TICKETS.filter(x => hasTermin(x) && !completed[x.id] && !datedIds.has(x.id)).sort(compareTickets);
-  const freeCount = list.filter(item => !item.tickets.length || item.tickets.some(x => x.fromCal)).length;
+  const freeCount = list.filter(item => (!item.tickets.length && !stbHas(item.ev)) || item.tickets.some(x => x.fromCal && !stbHas(calEv(x)))).length;   // 16.12.2026: s Stammblattom ne šteje
   $("terminiSummary").textContent = `📌 ${t.terminiMenu} (${list.length + fromList.length})` + (freeCount ? ` · ⚠ ${freeCount} ${t.notOnList}` : "");
   $("terminiSummary").classList.toggle("has-free", freeCount > 0);
   if (!list.length && !fromList.length) { $("terminiList").innerHTML = `<p class="muted">${esc(t.noTermini)}</p>`; return; }
@@ -17979,28 +18445,28 @@ function awFixAct(act) {
   awFixSave(f); renderAll();
 }
 function awWords() {
-  return {sl: {title: "Arhiv", tabs: ["📥 Uvoz/Izvoz", "Leto", "Poročila", "Termini", "Opravljeno", "Iskanje"], xl: "📋 Excel dodeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ odprto",
+  return {sl: {title: "Arhiv", tabs: ["📥 Uvoz/Izvoz", "⚖️ Mesečna bilanca", "Poročila", "Termini", "Opravljeno", "Iskanje"], xl: "📋 Excel dodeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ odprto",
       mon: "Mesec", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Oprav.", cp: "📄 PDF", path: "Pot naprave: Excel → termin → kljukica → PDF", onlyMiss: "samo ⚠", notList: "ni na listi", missing: "manjka", two: "2 leti",
       leg: "📋 Excel = fiksno ob prvi listi + kasneje dodane · 📅 Outlook = dejanski termini · ✓ = tvoja kljukica · 📄 = PDF isti dan do +3 dni · klik na mesec → pot vsake naprave",
       none: "Za to leto še ni podatkov.", search: "Naslov, stranka, tov. št. – vsa leta", close: "Zapri", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Opravljeno", sR: "📄 Poročila", min: "Vpiši vsaj 3 znake.", noHit: "Ni zadetkov.", devs: "naprav",
       fxTitle: "Popravi", fxDate: "Datum", fxTick: "Opravljeno na ta datum", fxTickS: "doda kljukico (šteje v Opravljeno in kvoto)", fxTickOff: "Odstrani ročno kljukico",
       fxPdf: "Poročilo obstaja", fxPdfS: "PDF je drugje ali ni uvožen – ni več ⚠", fxPdfOff: "Prekliči »poročilo obstaja«", fxMove: "Termin prestavljen na ta datum", fxMoveS: "PDF in kljukica se iščeta pri novem datumu",
       fxMoveOff: "Prekliči prestavitev", fxCancel: "Termin odpadel", fxCancelS: "ne šteje med termine in ne v ⚠", fxCancelOff: "Prekliči »odpadel«", fxCancelT: "odpadel", fxNote: "Shrani opombo", fxNoteP: "Opomba, npr. stranka odpovedala", fxUndo: "Razveljavi vse popravke", missT: "terminov brez poročila", del: "Izbriši", delS: "Termin ne šteje več (npr. pozabljen v koledarju). Preklic: odpri mesec → Popravi → Prekliči »odpadel«", more: "še", withRep: "terminov s poročilom", ticked: "odkljukano", early: "prej", manual: "ročni"},
-    de: {title: "Archiv", tabs: ["📥 Import/Export", "Jahr", "Berichte", "Termine", "Erledigt", "Suche"], xl: "📋 Excel zugeteilt", ol: "📅 Outlook-Termine", pdf: "📄 mit PDF", open: "⚠ offen",
+    de: {title: "Archiv", tabs: ["📥 Import/Export", "⚖️ Monatsbilanz", "Berichte", "Termine", "Erledigt", "Suche"], xl: "📋 Excel zugeteilt", ol: "📅 Outlook-Termine", pdf: "📄 mit PDF", open: "⚠ offen",
       mon: "Monat", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Erled.", cp: "📄 PDF", path: "Weg des Geräts: Excel → Termin → Haken → PDF", onlyMiss: "nur ⚠", notList: "nicht in Liste", missing: "fehlt", two: "2 Jahre",
       leg: "📋 Excel = fix bei erster Liste + später hinzugefügt · 📅 Outlook = tatsächliche Termine · ✓ = dein Haken · 📄 = PDF am selben Tag bis +3 Tage · Klick auf Monat → Weg jedes Geräts",
       none: "Für dieses Jahr noch keine Daten.", search: "Adresse, Kunde, Fabr.-Nr. – alle Jahre", close: "Schließen", save: "Export", sT: "📅 Termine", sX: "📋 Excel-Liste", sD: "✓ Erledigt", sR: "📄 Berichte", min: "Mindestens 3 Zeichen eingeben.", noHit: "Keine Treffer.", devs: "Geräte",
       fxTitle: "Korrigieren", fxDate: "Datum", fxTick: "An diesem Datum erledigt", fxTickS: "setzt einen Haken (zählt zu Erledigt und Quote)", fxTickOff: "Manuellen Haken entfernen",
       fxPdf: "Bericht vorhanden", fxPdfS: "PDF liegt woanders oder nicht importiert – kein ⚠ mehr", fxPdfOff: "»Bericht vorhanden« aufheben", fxMove: "Termin auf dieses Datum verschoben", fxMoveS: "PDF und Haken werden beim neuen Datum gesucht",
       fxMoveOff: "Verschiebung aufheben", fxCancel: "Termin entfallen", fxCancelS: "zählt nicht als Termin und nicht als ⚠", fxCancelOff: "»Entfallen« aufheben", fxCancelT: "entfallen", fxNote: "Notiz speichern", fxNoteP: "Notiz, z. B. Kunde hat abgesagt", fxUndo: "Alle Korrekturen zurücknehmen", missT: "Termine ohne Bericht", del: "Löschen", delS: "Termin zählt nicht mehr (z. B. im Kalender vergessen). Rückgängig: Monat öffnen → Korrigieren → »Entfallen« aufheben", more: "noch", withRep: "Termine mit Bericht", ticked: "abgehakt", early: "früher", manual: "manuell"},
-    en: {title: "Archive", tabs: ["📥 Import/Export", "Year", "Reports", "Appointments", "Done", "Search"], xl: "📋 Excel assigned", ol: "📅 Outlook appointments", pdf: "📄 with PDF", open: "⚠ open",
+    en: {title: "Archive", tabs: ["📥 Import/Export", "⚖️ Monthly balance", "Reports", "Appointments", "Done", "Search"], xl: "📋 Excel assigned", ol: "📅 Outlook appointments", pdf: "📄 with PDF", open: "⚠ open",
       mon: "Month", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Done", cp: "📄 PDF", path: "Device path: Excel → appointment → tick → PDF", onlyMiss: "only ⚠", notList: "not on list", missing: "missing", two: "2 years",
       leg: "📋 Excel = fixed at first list + added later · 📅 Outlook = actual appointments · ✓ = your tick · 📄 = PDF same day up to +3 days · tap a month → path of each device",
       none: "No data for this year yet.", search: "Address, customer, serial no. – all years", close: "Close", save: "Export", sT: "📅 Appointments", sX: "📋 Excel list", sD: "✓ Done", sR: "📄 Reports", min: "Type at least 3 characters.", noHit: "No matches.", devs: "devices",
       fxTitle: "Correct", fxDate: "Date", fxTick: "Done on this date", fxTickS: "adds a tick (counts in Done and quota)", fxTickOff: "Remove manual tick",
       fxPdf: "Report exists", fxPdfS: "PDF is elsewhere or not imported – no more ⚠", fxPdfOff: "Undo »report exists«", fxMove: "Appointment moved to this date", fxMoveS: "PDF and tick are matched to the new date",
       fxMoveOff: "Undo move", fxCancel: "Appointment cancelled", fxCancelS: "not counted as appointment or ⚠", fxCancelOff: "Undo »cancelled«", fxCancelT: "cancelled", fxNote: "Save note", fxNoteP: "Note, e.g. customer cancelled", fxUndo: "Undo all corrections", missT: "appointments without report", del: "Delete", delS: "Appointment no longer counts (e.g. left in calendar). Undo: open month → Correct → Undo »cancelled«", more: "more", withRep: "appointments with report", ticked: "ticked", early: "earlier", manual: "manual"},
-    hr: {title: "Arhiva", tabs: ["📥 Uvoz/Izvoz", "Godina", "Izvještaji", "Termini", "Obavljeno", "Traži"], xl: "📋 Excel dodijeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ otvoreno",
+    hr: {title: "Arhiva", tabs: ["📥 Uvoz/Izvoz", "⚖️ Mjesečna bilanca", "Izvještaji", "Termini", "Obavljeno", "Traži"], xl: "📋 Excel dodijeljeno", ol: "📅 Outlook termini", pdf: "📄 s PDF", open: "⚠ otvoreno",
       mon: "Mjesec", cx: "📋 Excel", co: "📅 Outlook", cd: "✓ Obav.", cp: "📄 PDF", path: "Put uređaja: Excel → termin → kvačica → PDF", onlyMiss: "samo ⚠", notList: "nije na listi", missing: "nedostaje", two: "2 godine",
       leg: "📋 Excel = fiksno kod prve liste + kasnije dodani · 📅 Outlook = stvarni termini · ✓ = tvoja kvačica · 📄 = PDF isti dan do +3 dana · klik na mjesec → put svakog uređaja",
       none: "Za ovu godinu još nema podataka.", search: "Adresa, kupac, tvor. br. – sve godine", close: "Zatvori", save: "Izvoz", sT: "📅 Termini", sX: "📋 Excel lista", sD: "✓ Obavljeno", sR: "📄 Izvještaji", min: "Upiši barem 3 znaka.", noHit: "Nema rezultata.", devs: "uređaja",
@@ -18141,7 +18607,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "14.12.2026 19:27";
+const APP_VER = "16.12.2026 18:36";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
@@ -18389,13 +18855,13 @@ function quotaExportHTML(table) {
   const qRows = [], dRows = [];
   for (let m = 1; m <= 12; m++) {
     const s = q.months[`${year}-${String(m).padStart(2, "0")}`], r = monthQuota(m);
-    const x = log.filter(e => e.pm === 0 && e.d.startsWith(`${year}-${String(m).padStart(2, "0")}`)).length;
-    if ((!s || s.first == null) && !r.done && !r.open && !x) continue;
+    const qp = quotaParts(`${year}-${String(m).padStart(2, "0")}`), x = qp.plus.length;
+    if ((!s || s.first == null) && !qp.done && !r.open && !x) continue;
     const name = MONTHS[lang()][m - 1];
-    qRows.push([name, s && s.first != null ? s.first : "–", s && s.first != null ? s.last : "–", r.done, x]);
+    qRows.push([name, s && s.first != null ? s.first : "–", x, qp.minus.length, s && s.first != null ? qp.end : x, qp.done]);
     monthDistricts(`${year}-${String(m).padStart(2, "0")}`).filter(([k, v]) => v.d).forEach(([k, v]) => dRows.push([name, k, v.d]));
   }
-  return table(L[0], [L[1], L[2], L[3], L[4], L[6]], qRows) + table(L[7], [L[1], L[8], L[4]], dRows);   // brez »odprto«
+  return table(L[0], [L[1], L[2], "➕ " + qxWords().plus, "➖ " + qxWords().minus, L[3], L[4]], qRows) + table(L[7], [L[1], L[8], L[4]], dRows);   // brez »odprto«
 }
 // isti podatki kot tabele za Excel: {quota: [[glava], …], dist: [[glava], …]}
 function quotaExportRows() {
@@ -18523,7 +18989,7 @@ async function saveStatsPdf(year, gall, done, fmt) {
   // mesečna kvota + okraji po mesecih (tekoče leto)
   if (String(year) === localDateStr(new Date()).slice(0, 4)) {
     const q = quotaExportRows();
-    if (q.quota.length > 1) { heading(`🎯 ${L[4]}`); table(q.quota[0], q.quota.slice(1), [3, 2.4, 2.6, 2.2, 2]); }
+    if (q.quota.length > 1) { heading(`🎯 ${L[4]}`); table(q.quota[0], q.quota.slice(1), [3, 2.2, 2, 2, 2.4, 2.2]); }
     if (q.dist && q.dist.length > 1) { heading(`📍 ${L[5]}`); table(q.dist[0], q.dist.slice(1), [3, 5, 2.2]); }
   }
   // seznam poročil
