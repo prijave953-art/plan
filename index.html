@@ -13193,6 +13193,10 @@ function fillMulti(id) {
 // Zapri meni ob kliku drugam
 document.addEventListener("click", event => {
   ["customers", "month"].forEach(id => { if (!$(id).contains(event.target)) $(id).open = false; });
+  // 17.12.2026: tudi stranski meniji (😇/➕, ⛔, Kasneje, Termini, Abnahme) – odprt panel je prekrival »Opravljeno« in plan
+  if (!event.target.isConnected || event.target.closest("dialog, #askDialog, .md-ev-btn, [role=dialog], .toast, #toast")) return;
+  document.querySelectorAll("details.manual-menu[open], details.fail-menu[open], details.later-menu[open], details.termini-menu[open], details.abnahme-menu[open]")
+    .forEach(d => { if (!d.contains(event.target)) d.open = false; });
 });
 function fillMonths() { fillMulti("month"); }
 
@@ -18760,7 +18764,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "16.12.2026 21:25";
+const APP_VER = "16.12.2026 21:37";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
