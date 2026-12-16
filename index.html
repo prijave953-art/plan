@@ -716,6 +716,17 @@
   .termin-later .tl-when { margin: 8px 2px 2px; font-size: .82rem; font-weight: 700; color: #12345a; }
   .badge.termin-date { background: #12345a; color: #fff; font-weight: 600; }   /* 16.12.2026 */
   .badge.py-badge { background: #e65100; color: #fff; font-weight: 600; }
+  .md-ev-btn { display: inline-block; margin: 4px 0; background: #fff4e0 !important; border: 1px solid #f0c27a !important; color: #8a4b00 !important; font-weight: 600; border-radius: 999px !important; padding: 3px 12px !important; }
+  .md-hist { display: flex; flex-direction: column; gap: 3px; background: #f4f8ff; border: 1px dashed #9db7dc; border-radius: 8px; padding: 6px; max-height: 220px; overflow-y: auto; }
+  .md-hist[hidden] { display: none; }
+  .md-hist > small { color: #12345a; font-weight: 600; }
+  .md-hist button { text-align: left; display: flex; flex-direction: column; gap: 1px; padding: 4px 8px !important; min-height: 0 !important; font-size: .78rem; background: #fff !important; }
+  .md-hist button small { color: #555; font-size: .72rem; white-space: normal; }
+  .q-char { display: block; font-size: .62rem; font-weight: 600; color: #7a4fa0; line-height: 1; }
+  .md-linked { font-size: .74rem; color: #12345a; padding: 0 0 4px 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .md-linked button { padding: 2px 8px !important; min-height: 0 !important; font-size: .74rem; }
+  .md-link-list { display: flex; flex-direction: column; gap: 3px; margin: 0 0 6px 6px; }
+  .md-link-list button { text-align: left; font-size: .76rem; padding: 4px 8px !important; min-height: 0 !important; }
   .badge.fail-multi { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; line-height: 1.25; padding-top: 3px; padding-bottom: 3px; }
   .badge.fail-multi .fv { display: block; font-weight: 400; font-size: .92em; }
   .q-row .q-x[data-qx] { cursor: pointer; text-decoration: underline dotted; border-radius: 4px; }
@@ -1621,10 +1632,12 @@
           <button type="button" class="done-jump" id="jumpDone" style="display:none">✓ Opravljeno</button>
           <!-- 16.12.2026: »😇 Prevzete naprave« – ročno dodane naprave (na listo, ne v plan); uradna lista jih prepiše -->
           <details class="dropdown manual-menu" id="manualMenu">
-            <summary id="manualSummary">😇 Dobrodelno delo</summary>
+            <summary id="manualSummary">😇 Dobrodelno / ➕ dodatno delo</summary>
             <div class="dropdown-panel">
               <div class="md-form">
+                <label class="md-wide"><span id="mdCatL">Kaj je to</span><select id="mdCat"><option value="charity"></option><option value="extra"></option></select></label>
                 <label class="md-wide"><span id="mdStreetL">Naslov</span><input id="mdStreet" list="mdStreets" autocomplete="off"></label>
+                <div class="md-wide md-hist" id="mdHist" hidden></div>
                 <datalist id="mdStreets"></datalist>
                 <label><span id="mdPlzL">PLZ</span><input id="mdPlz" inputmode="numeric" maxlength="4"></label>
                 <label><span id="mdOrtL">Ort</span><input id="mdOrt"></label>
@@ -1639,6 +1652,7 @@
                 <label><span id="mdFabL">Tov. št.</span><input id="mdFab"></label>
                 <label class="md-wide"><span id="mdTermL">Termin</span><span class="md-range"><input type="date" id="mdTermD"> <input type="time" id="mdTermT"></span></label>
                 <input type="hidden" id="mdEditId">
+                <input type="hidden" id="mdEv">
                 <small class="md-wide md-msg" id="mdMsg"></small>
                 <div class="md-wide md-btns"><button type="button" class="small" id="mdAdd">＋</button><button type="button" class="small" id="mdClear"></button></div>
               </div>
@@ -13515,6 +13529,8 @@ let manualTermini = {};
 try { manualTermini = JSON.parse(localStorage.getItem(MANUAL_KEY) || "{}"); } catch (e) {}
 function saveManualTermini() { try { localStorage.setItem(MANUAL_KEY, JSON.stringify(manualTermini)); } catch (e) {} touchLocal(); }
 
+// ključ termina (datum | ura | naslov) – isti kot pri »📄 Stammblatt prejet«
+function evKey(e) { return e ? `${e.date}|${e.time || ""}|${(e.title || "").trim()}` : ""; }
 function buildMatches() {
   // kartice iz koledarja (termin brez naprave na listi) se vsakič zgradijo na novo
   for (let i = TICKETS.length - 1; i >= 0; i--) if (TICKETS[i].fromCal) TICKETS.splice(i, 1);
@@ -13529,8 +13545,11 @@ function buildMatches() {
   });
   calendar.forEach(e => {
     const text = " " + normText([e.title, e.location, e.description].join(" ")) + " ";
+    // 0. (17.12.2026) dobrodelna naprava, dodana iz tega termina – trdna povezava, ne glede na zapis naslova
+    const evk = evKey(e);
+    let matched = TICKETS.filter(t => t.manual && t.ev && t.ev === evk);
     // 1. po tovarniški številki (vsaj 4 znaki)
-    let matched = TICKETS.filter(t => {
+    if (!matched.length) matched = TICKETS.filter(t => {
       const f = normText((t.factory || "").replace(/-$/, "")).trim();
       return f.length >= 4 && text.includes(" " + f + " ");
     });
@@ -14132,8 +14151,8 @@ function ticketHTML(group, options = {}) {
   return `<div class="ticket ${doneClass} ${proposedClass} ${fromCal ? "from-cal" : ""} ${nyYear ? "next-year" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""} ${options.action === "pick" && group.every(x => proposalSkip.has(x.id)) ? "skipped" : ""}" data-tid="${ids}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="ticket-actions">${typeIconsHTML(group)}</div>
     <div class="ticket-info">
-      ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => x.manual) ? ` <span class="badge manual-badge">😇 ${esc(mdWords().badge)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
-      ${fromCal ? calAlertHTML(calEv(group.find(x => x.fromCal)), t.notOnListLong) : ""}
+      ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => x.manual) ? ` <span class="badge manual-badge">${mdBadgeTxt(group)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
+      ${fromCal ? calAlertHTML(calEv(group.find(x => x.fromCal)), t.notOnListLong) + mdEvBtn(calEv(group.find(x => x.fromCal))) : ""}
       <div>${customerText} · ${districtText} · ${esc(typeName)} · ${count}</div>
       <div class="muted">${t.factory}: ${esc(group.map(x => x.factory).join(", "))} · ${t.monthShort}: <span class="urg-month">${monthText}</span>${specialOrder ? ` · ${esc(specialOrder)}` : ""}${distanceKm(first) !== null ? ` · ~${Math.round(distanceKm(first))} km` : ""}</div>
       ${options.action === "undoAdd" ? `<span class="badge in-plan">✓ ${t.inPlanBadge}</span>` : ""}
@@ -14405,14 +14424,14 @@ function applyFail(action) {
 }
 // ---------- 😇 Prevzete naprave: meni z obrazcem (16.12.2026) ----------
 const MD_WORDS = {
-  sl: {title: "😇 Dobrodelno delo", street: "Naslov (ulica in hišna št.)", plz: "PLZ", ort: "Ort", bezirk: "Bezirk", type: "Typ", stg: "Stiege od – do", unit: "Zusatz (npr. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (neobvezno)", fab: "Tov. št. (neobvezno)",
-    add: "＋ Dodaj napravo", save: "✓ Shrani spremembe", clear: "Počisti", none: "Ni ročno dodanih naprav.", need: "Vpišite naslov, PLZ, Ort in Prüfmonat.", confirmN: "Dodam {n} naprav na listo:\n{a}\n{u}", added: "Dodano na listo", exists: "Naprava je že na listi", dup: "⚠ Na listi je že naprava na tem naslovu – preveri, ali je ista", del: "Izbrišem ročno dodano napravo?", badge: "dobrodelno", fabHint: "Tov. št. velja samo za eno napravo (ne za razpon Stiegen).", edit: "Uredi", rm: "Izbriši", types: {elevator: "dvigalo", door: "vrata", escalator: "tekoče stopnice"}},
-  de: {title: "😇 Ehrenamt", street: "Adresse (Straße und Hausnr.)", plz: "PLZ", ort: "Ort", bezirk: "Bezirk", type: "Typ", stg: "Stiege von – bis", unit: "Zusatz (z. B. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (optional)", fab: "Fabriksnr. (optional)",
-    add: "＋ Gerät hinzufügen", save: "✓ Änderungen speichern", clear: "Leeren", none: "Keine manuell hinzugefügten Geräte.", need: "Bitte Adresse, PLZ, Ort und Prüfmonat eingeben.", confirmN: "{n} Geräte zur Liste hinzufügen:\n{a}\n{u}", added: "Zur Liste hinzugefügt", exists: "Gerät ist schon auf der Liste", dup: "⚠ An dieser Adresse gibt es schon ein Gerät auf der Liste – prüfen, ob es dasselbe ist", del: "Manuell hinzugefügtes Gerät löschen?", badge: "Ehrenamt", fabHint: "Fabriksnr. nur für ein Gerät (nicht für einen Stiegen-Bereich).", edit: "Bearbeiten", rm: "Löschen", types: {elevator: "Aufzug", door: "Tor", escalator: "Fahrtreppe"}},
-  en: {title: "😇 Charity work", street: "Address (street and no.)", plz: "Postcode", ort: "Town", bezirk: "District", type: "Type", stg: "Stair from – to", unit: "Extra (e.g. left lift, garage door)", kunde: "Customer", month: "Inspection month", termin: "Appointment (optional)", fab: "Factory no. (optional)",
-    add: "＋ Add device", save: "✓ Save changes", clear: "Clear", none: "No manually added devices.", need: "Enter address, postcode, town and inspection month.", confirmN: "Add {n} devices to the list:\n{a}\n{u}", added: "Added to the list", exists: "Device is already on the list", dup: "⚠ There is already a device at this address on the list – check if it is the same", del: "Delete the manually added device?", badge: "charity", fabHint: "Factory no. only for a single device (not for a stair range).", edit: "Edit", rm: "Delete", types: {elevator: "lift", door: "door", escalator: "escalator"}},
-  hr: {title: "😇 Dobrotvorni rad", street: "Adresa (ulica i kućni br.)", plz: "PLZ", ort: "Mjesto", bezirk: "Bezirk", type: "Tip", stg: "Stiege od – do", unit: "Zusatz (npr. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (neobavezno)", fab: "Tvor. br. (neobavezno)",
-    add: "＋ Dodaj uređaj", save: "✓ Spremi promjene", clear: "Očisti", none: "Nema ručno dodanih uređaja.", need: "Upišite adresu, PLZ, mjesto i Prüfmonat.", confirmN: "Dodati {n} uređaja na listu:\n{a}\n{u}", added: "Dodano na listu", exists: "Uređaj je već na listi", dup: "⚠ Na listi već postoji uređaj na ovoj adresi – provjerite je li isti", del: "Izbrisati ručno dodani uređaj?", badge: "dobrotvorno", fabHint: "Tvor. br. samo za jedan uređaj (ne za raspon Stiegen).", edit: "Uredi", rm: "Izbriši", types: {elevator: "dizalo", door: "vrata", escalator: "pokretne stepenice"}}
+  sl: {title: "😇 Dobrodelno / ➕ dodatno delo", street: "Naslov (ulica in hišna št.)", plz: "PLZ", ort: "Ort", bezirk: "Bezirk", type: "Typ", stg: "Stiege od – do", unit: "Zusatz (npr. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (neobvezno)", fab: "Tov. št. (neobvezno)",
+    add: "＋ Dodaj napravo", save: "✓ Shrani spremembe", clear: "Počisti", none: "Ni ročno dodanih naprav.", need: "Vpišite naslov, PLZ, Ort in Prüfmonat.", confirmN: "Dodam {n} naprav na listo:\n{a}\n{u}", added: "Dodano na listo", exists: "Naprava je že na listi", dup: "⚠ Na listi je že naprava na tem naslovu – preveri, ali je ista", del: "Izbrišem ročno dodano napravo?", badge: "dobrodelno", badgeX: "dodatno delo", fabHint: "Tov. št. velja samo za eno napravo (ne za razpon Stiegen).", edit: "Uredi", rm: "Izbriši", types: {elevator: "dvigalo", door: "vrata", escalator: "tekoče stopnice"}},
+  de: {title: "😇 Ehrenamt / ➕ Zusatzarbeit", street: "Adresse (Straße und Hausnr.)", plz: "PLZ", ort: "Ort", bezirk: "Bezirk", type: "Typ", stg: "Stiege von – bis", unit: "Zusatz (z. B. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (optional)", fab: "Fabriksnr. (optional)",
+    add: "＋ Gerät hinzufügen", save: "✓ Änderungen speichern", clear: "Leeren", none: "Keine manuell hinzugefügten Geräte.", need: "Bitte Adresse, PLZ, Ort und Prüfmonat eingeben.", confirmN: "{n} Geräte zur Liste hinzufügen:\n{a}\n{u}", added: "Zur Liste hinzugefügt", exists: "Gerät ist schon auf der Liste", dup: "⚠ An dieser Adresse gibt es schon ein Gerät auf der Liste – prüfen, ob es dasselbe ist", del: "Manuell hinzugefügtes Gerät löschen?", badge: "Ehrenamt", badgeX: "Zusatzarbeit", fabHint: "Fabriksnr. nur für ein Gerät (nicht für einen Stiegen-Bereich).", edit: "Bearbeiten", rm: "Löschen", types: {elevator: "Aufzug", door: "Tor", escalator: "Fahrtreppe"}},
+  en: {title: "😇 Charity / ➕ extra work", street: "Address (street and no.)", plz: "Postcode", ort: "Town", bezirk: "District", type: "Type", stg: "Stair from – to", unit: "Extra (e.g. left lift, garage door)", kunde: "Customer", month: "Inspection month", termin: "Appointment (optional)", fab: "Factory no. (optional)",
+    add: "＋ Add device", save: "✓ Save changes", clear: "Clear", none: "No manually added devices.", need: "Enter address, postcode, town and inspection month.", confirmN: "Add {n} devices to the list:\n{a}\n{u}", added: "Added to the list", exists: "Device is already on the list", dup: "⚠ There is already a device at this address on the list – check if it is the same", del: "Delete the manually added device?", badge: "charity", badgeX: "extra work", fabHint: "Factory no. only for a single device (not for a stair range).", edit: "Edit", rm: "Delete", types: {elevator: "lift", door: "door", escalator: "escalator"}},
+  hr: {title: "😇 Dobrotvorni / ➕ dodatni rad", street: "Adresa (ulica i kućni br.)", plz: "PLZ", ort: "Mjesto", bezirk: "Bezirk", type: "Tip", stg: "Stiege od – do", unit: "Zusatz (npr. linker Aufzug, Garagentor)", kunde: "Kunde", month: "Prüfmonat", termin: "Termin (neobavezno)", fab: "Tvor. br. (neobavezno)",
+    add: "＋ Dodaj uređaj", save: "✓ Spremi promjene", clear: "Očisti", none: "Nema ručno dodanih uređaja.", need: "Upišite adresu, PLZ, mjesto i Prüfmonat.", confirmN: "Dodati {n} uređaja na listu:\n{a}\n{u}", added: "Dodano na listu", exists: "Uređaj je već na listi", dup: "⚠ Na listi već postoji uređaj na ovoj adresi – provjerite je li isti", del: "Izbrisati ručno dodani uređaj?", badge: "dobrotvorno", badgeX: "dodatni rad", fabHint: "Tvor. br. samo za jedan uređaj (ne za raspon Stiegen).", edit: "Uredi", rm: "Izbriši", types: {elevator: "dizalo", door: "vrata", escalator: "pokretne stepenice"}}
 };
 function mdWords() { return MD_WORDS[lang()] || MD_WORDS.sl; }
 function mdId(street, unit, fab) { return fab ? "F-" + fab.replace(/[^\w/.\-]/g, "_") : "A-" + (street + " " + unit).replace(/[^\w/.\-]/g, "_"); }
@@ -14439,6 +14458,7 @@ function renderManualMenu() {
   [...$("mdType").options].forEach(o => { o.textContent = (TYPE_NAMES[lang()] || TYPE_NAMES.sl)[o.value] || o.value; });
   $("mdKindL").textContent = {sl: "Vrsta pregleda", de: "Prüfungsart", en: "Inspection kind", hr: "Vrsta pregleda"}[lang()];
   [...$("mdKind").options].forEach(o => { o.textContent = gutTL(o.value); });
+  $("mdCatL").textContent = mdCatWords().l; [...$("mdCat").options].forEach(o => { o.textContent = mdCatWords()[o.value]; });
   if ($("mdMonth").options.length !== 13) $("mdMonth").innerHTML = `<option value=""></option>` + MONTHS[lang()].map((m, i) => `<option value="${i + 1}">${i + 1} · ${esc(m)}</option>`).join("");
   else [...$("mdMonth").options].slice(1).forEach((o, i) => { o.textContent = `${i + 1} · ${MONTHS[lang()][i]}`; });
   $("mdAdd").textContent = $("mdEditId").value ? W.save : W.add;
@@ -14447,25 +14467,136 @@ function renderManualMenu() {
   const streets = [...new Set(off.map(x => x.address.split(",")[0].trim()))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
   $("mdStreets").innerHTML = streets.map(s => `<option value="${esc(s)}">`).join("");
   $("mdKunden").innerHTML = customers.map(c => `<option value="${esc(c)}">`).join("");
+  const mdFree = mdFreeEvents();
   $("mdList").innerHTML = !list.length ? `<p class="muted">${esc(W.none)}</p>` : list.slice().sort((a, b) => a.address.localeCompare(b.address, undefined, {numeric: true}) || unitNumber(a) - unitNumber(b)).map(m => {
     const dup = off.some(x => x.plz === m.plz && mdNorm(x.address.split(",")[0]) === mdNorm(m.address.split(",")[0]));
-    return `<div class="md-row"><button type="button" data-mdfind="${esc(m.id)}"><b>${esc(m.address.split(",")[0])}${m.unit ? " – " + esc(m.unit) : ""}</b>` +
+    return `<div class="md-row"><button type="button" data-mdfind="${esc(m.id)}"><b>${m.cat === "extra" ? "➕" : "😇"} ${esc(m.address.split(",")[0])}${m.unit ? " – " + esc(m.unit) : ""}</b>` +
       `<small>${esc(m.customer || "–")} · ${esc(m.plz)} ${esc(m.district)} · ${esc(mdWords().month)}: ${esc(m.month)}${m.factory ? " · " + esc(m.factory) : ""}${m.kind && m.kind !== "regular" ? " · " + esc(gutTL(m.kind)) : ""}</small>${dup ? `<small class="md-dup">${esc(W.dup)}</small>` : ""}</button>` +
-      `<button type="button" class="small" data-mdedit="${esc(m.id)}" title="${esc(W.edit)}">✎</button><button type="button" class="small" data-mddel="${esc(m.id)}" title="${esc(W.rm)}">🗑</button></div>`;
+      `<button type="button" class="small" data-mdedit="${esc(m.id)}" title="${esc(W.edit)}">✎</button><button type="button" class="small" data-mddel="${esc(m.id)}" title="${esc(W.rm)}">🗑</button></div>` +
+      (m.ev ? `<div class="md-linked">${esc(mdEvWords().linked)}: ${esc(formatDateShort(m.ev.split("|")[0]))} ${esc(m.ev.split("|")[1] || "")} <button type="button" class="small" data-mdunlink="${esc(m.id)}">${esc(mdEvWords().unlink)}</button></div>`
+        : mdFree.length ? `<div class="md-linked"><button type="button" class="small" data-mdlink="${esc(m.id)}">${esc(mdEvWords().link)}</button></div>` +
+          (mdLinkOpen === m.id ? `<div class="md-link-list">${mdFree.map(e => `<button type="button" data-mdlinkto="${esc(m.id)}" data-k="${esc(evKey(e))}"><b>${esc(formatDateShort(e.date))} ${esc(e.time || "")}</b> <small>${esc((e.title || "").slice(0, 70))}</small></button>`).join("")}</div>` : "") : "");
   }).join("");
 }
+function mdBadgeTxt(g) { const m = g.find(x => x.manual); return m && m.cat === "extra" ? "➕ " + esc(mdWords().badgeX) : "😇 " + esc(mdWords().badge); }
+function mdCatWords() {
+  return {sl: {l: "Kaj je to", charity: "😇 Dobrodelno delo (pomoč drugim)", extra: "➕ Dodatno delo (moje območje)", hist: "📂 Iz tvojega arhiva (klik izpolni):", last: "zadnjič"},
+    de: {l: "Art der Arbeit", charity: "😇 Ehrenamt (Hilfe für andere)", extra: "➕ Zusatzarbeit (mein Gebiet)", hist: "📂 Aus deinem Archiv (Klick füllt aus):", last: "zuletzt"},
+    en: {l: "Type of work", charity: "😇 Charity work (helping others)", extra: "➕ Extra work (my area)", hist: "📂 From your archive (click to fill):", last: "last"},
+    hr: {l: "Vrsta posla", charity: "😇 Dobrotvorni rad (pomoć drugima)", extra: "➕ Dodatni rad (moje područje)", hist: "📂 Iz tvoje arhive (klik popunjava):", last: "zadnji put"}}[lang()];
+}
+// ---------- 17.12.2026: 📂 predlogi iz lastne preteklosti (opravljeno, termini, PDF poročila) – nič se ne pošilja navzven ----------
+function mdHistory() {
+  const out = new Map(), onList = new Set(TICKETS.filter(x => !x.fromCal).map(x => x.id));
+  const add = (addr, unit, type, fab, cust, src, d, plz0) => {
+    addr = String(addr || ""); if (!addr) return;
+    const parts = addr.split(",").map(s => s.trim()).filter(Boolean);
+    const pz = addr.match(/\b(\d{4})\s+([A-ZÄÖÜa-zäöüß][^,;]*)/);
+    let street = parts.find(p => /\d/.test(p) && !/^\d{4}\s/.test(p)) || "";
+    if (!street) return;
+    const sm = street.match(/^(\D+?\d+[a-z]?(?:\s*[-\/]\s*\d+[a-z]?)*)\s+(.+)$/i);
+    if (sm) { street = sm[1].trim(); if (!unit) unit = sm[2].trim(); }
+    const plz = pz ? pz[1] : plz0 || "", ort = pz ? pz[2].trim() : "";
+    const key = devAddrKey(`${street}, ${plz} x`) + "|" + String(unit || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/^(stg|stiege)0*/, "stg");
+    const o = out.get(key), n = {street, plz, ort, unit: unit || "", type: type || "", fab: fab || "", cust: cust || "", src, d: d || ""};
+    if (o) { Object.keys(n).forEach(k => { if (!o[k] && n[k]) o[k] = n[k]; }); if ((d || "") > (o.d || "")) { o.d = d; o.src = src; } return; }
+    out.set(key, n);
+  };
+  Object.entries(yearLog).forEach(([k, e]) => { if (e.t === "d" && !onList.has(k.split("|")[1])) add(e.a, e.u, "", e.f, "", "✓", e.d); });
+  try { Object.values(terminLog()).forEach(v => { if (v.s === "x" || (v.s === "o" && v.n)) add(v.a, v.u, v.ty, v.fa, v.c, "📅", v.d || v.f); }); } catch (e) {}
+  try { Object.values(gutState().items).forEach(r => { if (r && r.k !== "z" && r.a) { const ty = gutType(r); add(r.a, "", ty === "stairlift" ? "treppenlift" : ty === "unknown" ? "" : ty, "", "", "📄", r.d); } }); } catch (e) {}
+  return [...out.values()];
+}
+let mdHistCache = null;
+function mdHistShow() {
+  const box = $("mdHist"), q = devNorm($("mdStreet").value).replace(/[^a-z0-9]/g, "");
+  if (q.length < 3) { box.hidden = true; box.innerHTML = ""; return; }
+  if (!mdHistCache) mdHistCache = mdHistory();
+  const W = mdCatWords(), tn = TYPE_NAMES[lang()] || TYPE_NAMES.sl;
+  const hits = mdHistCache.filter(h => devNorm(h.street).replace(/[^a-z0-9]/g, "").includes(q))
+    .sort((a, b) => a.street.localeCompare(b.street, undefined, {numeric: true}) || a.unit.localeCompare(b.unit, undefined, {numeric: true})).slice(0, 10);
+  if (!hits.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.innerHTML = `<small>${esc(W.hist)}</small>` + hits.map((h, i) => `<button type="button" data-mdh="${i}"><b>${esc(h.src)} ${esc(h.street)}${h.unit ? " – " + esc(h.unit) : ""}</b>` +
+    `<small>${[h.plz + " " + h.ort, h.type ? tn[h.type] || h.type : "", h.fab ? "Nr. " + h.fab : "", h.cust, h.d ? W.last + " " + h.d.slice(8, 10) + "." + h.d.slice(5, 7) + "." + h.d.slice(0, 4) : ""].filter(s => s && s.trim()).map(esc).join(" · ")}</small></button>`).join("");
+  box._hits = hits; box.hidden = false;
+}
+$("mdStreet").addEventListener("input", () => { mdHistCache = null; mdHistShow(); });
+$("mdHist").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-mdh]"); if (!b) return;
+  const h = $("mdHist")._hits[Number(b.dataset.mdh)]; if (!h) return;
+  $("mdStreet").value = h.street;
+  if (h.plz) $("mdPlz").value = h.plz;
+  if (h.ort) $("mdOrt").value = h.ort; else if (VIENNA_DISTRICTS[h.plz]) $("mdOrt").value = "Wien";
+  const ort = $("mdOrt").value;
+  $("mdBezirk").value = /wien/i.test(ort) && VIENNA_DISTRICTS[h.plz] ? VIENNA_DISTRICTS[h.plz] : ((TICKETS.find(x => x.plz === h.plz && !x.fromCal) || {}).district || ort);
+  if (h.type && [...$("mdType").options].some(o => o.value === h.type)) $("mdType").value = h.type;
+  const sm = h.unit.match(/^(?:stg|stiege)\.?\s*0*(\d+)\s*(.*)$/i);
+  $("mdStgFrom").value = sm ? sm[1] : ""; $("mdStgTo").value = "";
+  $("mdUnit").value = sm ? sm[2] : h.unit;
+  if (h.fab && h.src !== "📄") $("mdFab").value = h.fab;
+  if (h.cust && !$("mdKunde").value) $("mdKunde").value = h.cust;
+  if (h.d && !$("mdMonth").value) $("mdMonth").value = String(Number(h.d.slice(5, 7)));
+  $("mdHist").hidden = true;
+});
 function mdFill(m) {
   const street = m ? m.address.split(",")[0].trim() : "", rest = m ? m.address.split(",").slice(1).join(",").trim() : "";
   const stg = m && isStiege(m) ? unitNumber(m) : "";
   $("mdStreet").value = street; $("mdPlz").value = m ? m.plz : ""; $("mdOrt").value = m ? rest.replace(/^\d{4}\s*/, "") : "";
-  $("mdBezirk").value = m ? m.district : ""; $("mdType").value = m ? m.type : "elevator"; $("mdKind").value = m ? m.kind || "regular" : "regular";
+  $("mdBezirk").value = m ? m.district : ""; $("mdType").value = m ? m.type : "elevator"; $("mdKind").value = m ? m.kind || "regular" : "regular"; $("mdCat").value = m ? m.cat || "charity" : "charity"; $("mdHist").hidden = true;
   $("mdStgFrom").value = stg; $("mdStgTo").value = "";
   $("mdUnit").value = m ? (isStiege(m) ? m.unit.replace(/^STG\s*\d+\s*/i, "") : m.unit) : "";
   $("mdKunde").value = m ? m.customer : ""; $("mdMonth").value = m ? String(m.month) : ""; $("mdFab").value = m ? m.factory : "";
   const mt = m && manualTermini[m.id]; $("mdTermD").value = mt ? mt.date : ""; $("mdTermT").value = mt ? mt.time || "" : "";
-  $("mdEditId").value = m ? m.id : ""; $("mdMsg").textContent = ""; $("mdMsg").classList.remove("err");
+  $("mdEditId").value = m ? m.id : ""; $("mdEv").value = m ? m.ev || "" : ""; $("mdMsg").textContent = ""; $("mdMsg").classList.remove("err");
   renderManualMenu();
 }
+// ---------- 17.12.2026: termin brez naprave → »😇 Dodaj kot dobrodelno delo« (obrazec iz termina, trdna povezava) ----------
+function mdEvWords() {
+  return {sl: {btn: "😇 Dodaj kot dobrodelno delo", link: "🔗 Poveži s terminom", from: "📅 Iz termina", none: "Ni terminov brez naprave.", linked: "📅 povezano s terminom", unlink: "Odveži"},
+    de: {btn: "😇 Als Ehrenamt hinzufügen", link: "🔗 Mit Termin verbinden", from: "📅 Aus Termin", none: "Keine Termine ohne Gerät.", linked: "📅 mit Termin verbunden", unlink: "Lösen"},
+    en: {btn: "😇 Add as charity work", link: "🔗 Link to appointment", from: "📅 From appointment", none: "No appointments without a device.", linked: "📅 linked to appointment", unlink: "Unlink"},
+    hr: {btn: "😇 Dodaj kao dobrotvorni rad", link: "🔗 Poveži s terminom", from: "📅 Iz termina", none: "Nema termina bez uređaja.", linked: "📅 povezano s terminom", unlink: "Odveži"}}[lang()];
+}
+function mdEvBtn(e) { return e ? `<button type="button" class="small md-ev-btn" data-k="${esc(evKey(e))}" onclick="mdFromEv(this.dataset.k)">${esc(mdEvWords().btn)}</button>` : ""; }
+// termini iz koledarja, ki nimajo naprave (od danes −7 dni naprej)
+function mdFreeEvents() { return calendar.filter(e => e.evTicket).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))); }
+// kljukica / plan / ⛔ s kartice termina preidejo na novo napravo
+function mdTakeOver(fromId, toId) {
+  if (!fromId || !toId || fromId === toId) return;
+  if (completed[fromId] && !completed[toId]) completed[toId] = completed[fromId]; delete completed[fromId];
+  if (failed[fromId] && !failed[toId]) failed[toId] = failed[fromId]; delete failed[fromId];
+  if (plans) Object.keys(plans).forEach(d => { plans[d] = (plans[d] || []).map(id => id === fromId ? toId : id).filter((id, i, a) => a.indexOf(id) === i); });
+  plan = plan.filter(x => x.id !== fromId);
+}
+window.mdFromEv = key => {
+  const e = calendar.find(c => evKey(c) === key); if (!e) return;
+  mdFill(null);
+  const loc = (e.location || "").trim().replace(/,\s*(?:österreich|austria)\s*$/i, ""), title = (e.title || "").trim();
+  const ta = calTitleAddr(title);
+  const src = ta ? ta.address : /\b\d{4}\s+\S/.test(loc) ? loc : /\b\d{4}\s+\S/.test(title) ? title : loc || title;
+  const parts = src.split(",").map(s => s.trim()).filter(Boolean);
+  const pm = src.match(/\b(\d{4})\s+([A-ZÄÖÜa-zäöüß][^,;()]*)/);
+  const street = (parts.find(s => /\d/.test(s) && !/^\d{4}\s/.test(s)) || parts[0] || "").replace(/^(?:prüfung|pruefung|termin)\s+/i, "");
+  const unitTxt = (ta ? ta.unit : "") || "";
+  const sm = (unitTxt + " " + title).match(/\b(?:stg|stiege)\.?\s*0*(\d+)\b/i);
+  $("mdStreet").value = street.replace(/\s*\b(?:stg|stiege)\.?\s*\d+.*$/i, "").trim();
+  $("mdPlz").value = pm ? pm[1] : ""; $("mdOrt").value = pm ? pm[2].trim() : "";
+  $("mdBezirk").value = pm && VIENNA_DISTRICTS[pm[1]] && /wien/i.test(pm[2]) ? VIENNA_DISTRICTS[pm[1]] : ((TICKETS.find(x => pm && x.plz === pm[1] && !x.fromCal) || {}).district || (pm ? pm[2].trim() : ""));
+  const ty = ta ? ta.type : "elevator";
+  $("mdType").value = [...$("mdType").options].some(o => o.value === ty) ? ty : ty === "other" ? "hebe" : "elevator";
+  $("mdStgFrom").value = sm ? sm[1] : "";
+  $("mdUnit").value = unitTxt.replace(/\b(?:stg|stiege)\.?\s*0*\d+\s*/i, "").trim();
+  $("mdMonth").value = String(Number(e.date.slice(5, 7)));
+  $("mdTermD").value = e.date; $("mdTermT").value = e.time || "";
+  $("mdEv").value = key;
+  mdHistCache = null; setTimeout(mdHistShow, 0);
+  $("mdMsg").textContent = `${mdEvWords().from}: ${formatDateShort(e.date)} ${e.time || ""} · ${title.slice(0, 80)}`;
+  $("mdMsg").classList.remove("err");
+  renderManualMenu();
+  $("manualMenu").open = true;
+  $("manualMenu").scrollIntoView({block: "start", behavior: "smooth"});
+  setTimeout(() => { try { $("mdKunde").focus({preventScroll: true}); } catch (er) {} }, 300);
+};
 // znana ulica → PLZ, Ort in Bezirk iz lastnih podatkov (nič se ne pošilja navzven)
 $("mdStreet").addEventListener("change", () => {
   const s = mdNorm($("mdStreet").value); if (!s) return;
@@ -14499,7 +14630,8 @@ $("mdAdd").addEventListener("click", async () => {
   let list = mdLoad();
   const kind = $("mdKind").value || "regular";
   const order = {regular: "die regelmäßige Prüfung", ao: "außerordentliche Prüfung", unfall: "Unfall", auwae: "Abnahme", aw: "AW Schulung"}[kind];
-  const devs = units.map(u => ({id: mdId(street, u, fab), factory: fab, address, unit: u, plz, district, customer: $("mdKunde").value.trim(), type, month, kind, order, note: "", added: localDateStr(new Date())}));
+  const evk = $("mdEv").value;
+  const devs = units.map(u => Object.assign({id: mdId(street, u, fab), factory: fab, address, unit: u, plz, district, customer: $("mdKunde").value.trim(), type, month, kind, order, cat: $("mdCat").value || "charity", note: "", added: localDateStr(new Date())}, evk ? {ev: evk} : {}));
   const clash = devs.find(d => TICKETS.some(x => x.id === d.id && !x.fromCal && x.id !== editId));
   if (clash) { msg.textContent = `${W.exists}: ${clash.address.split(",")[0]}${clash.unit ? " – " + clash.unit : ""}`; msg.classList.add("err"); return; }
   if (devs.length > 1) {
@@ -14510,7 +14642,9 @@ $("mdAdd").addEventListener("click", async () => {
   if (editId) { list = list.filter(m => m.id !== editId); if (!devs.some(d => d.id === editId)) quotaForget(editId); }
   list = list.filter(m => !devs.some(d => d.id === m.id)).concat(devs);
   mdSave(list);
-  const td = $("mdTermD").value;
+  const evObj = evk ? calendar.find(c => evKey(c) === evk) : null;
+  if (evObj && evObj.evTicket) mdTakeOver(evObj.evTicket, devs[0].id);   // kljukica/plan s kartice termina
+  const td = evk ? "" : $("mdTermD").value;
   devs.forEach(d => { if (td) manualTermini[d.id] = {date: td, time: $("mdTermT").value || ""}; else if (editId && manualTermini[editId] && d.id === editId) delete manualTermini[d.id]; });
   if (editId && !devs.some(d => d.id === editId)) delete manualTermini[editId];
   saveManualTermini();
@@ -14520,7 +14654,19 @@ $("mdAdd").addEventListener("click", async () => {
   mdFill(null);
   showToast(`😇 ${W.added}: ${street}${devs.length > 1 ? ` (${devs.length})` : devs[0].unit ? " – " + devs[0].unit : ""}`);
 });
+let mdLinkOpen = "";
 $("mdList").addEventListener("click", async event => {
+  const lk = event.target.closest("[data-mdlink]"), lt = event.target.closest("[data-mdlinkto]"), ul = event.target.closest("[data-mdunlink]");
+  if (lk) { mdLinkOpen = mdLinkOpen === lk.dataset.mdlink ? "" : lk.dataset.mdlink; renderManualMenu(); return; }
+  if (lt || ul) {
+    remember();
+    const id = (lt || ul).dataset[lt ? "mdlinkto" : "mdunlink"], list = mdLoad(), m = list.find(x => x.id === id);
+    if (!m) return;
+    if (lt) { const e = calendar.find(c => evKey(c) === lt.dataset.k); if (e && e.evTicket) mdTakeOver(e.evTicket, id); m.ev = lt.dataset.k; } else delete m.ev;
+    mdSave(list); mdLinkOpen = "";
+    mergeManualDevices(); refreshTicketIndexes();
+    return;
+  }
   const f = event.target.closest("[data-mdfind]"), e = event.target.closest("[data-mdedit]"), d = event.target.closest("[data-mddel]");
   if (f) { $("manualMenu").open = false; goToTicket(f.dataset.mdfind, "#suggestions [data-tid]"); return; }
   if (e) { mdFill(mdLoad().find(m => m.id === e.dataset.mdedit)); $("mdStreet").scrollIntoView({block: "nearest"}); return; }
@@ -15119,7 +15265,7 @@ function renderSuggestions() {
     freeToday.forEach(e => {
       const loc = (e.location || "").trim();
       // zelo opazno: manjka Stammblatt → poklicati pisarno
-      terminHTML += `<div class="termin-free ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, t.notOnListLong)}` +
+      terminHTML += `<div class="termin-free ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, t.notOnListLong)}${mdEvBtn(e)}` +
         `<b>${esc(e.time || "–")}</b> ${esc(e.title || loc || "–")}` +
         (loc && loc !== (e.title || "").trim() ? `<br>${mapsLink(loc, esc(loc))}` : "") + `</div>`;
     });
@@ -15149,7 +15295,7 @@ function renderSuggestions() {
     .sort((a, b) => (a.time || "99").localeCompare(b.time || "99"))
     .forEach(e => {
       const loc = (e.location || "").trim();
-      terminHTML += `<div class="termin-free termin-free-next ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, formatDateShort(nextDay) + ": " + t.notOnListLong)}` +
+      terminHTML += `<div class="termin-free termin-free-next ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, formatDateShort(nextDay) + ": " + t.notOnListLong)}${mdEvBtn(e)}` +
         `<b>${esc(e.time || "–")}</b> ${esc(e.title || loc || "–")}` +
         (loc && loc !== (e.title || "").trim() ? `<br>${mapsLink(loc, esc(loc))}` : "") + `</div>`;
     });
@@ -15633,20 +15779,20 @@ function kindTag(x) {
   if (!x) return "➕";
   const k = x.manual ? (x.kind && x.kind !== "regular" ? x.kind : "") : x.fromCal ? "cal" : isAbnahme(x) ? "auwae" : isSchulung(x) ? "aw" :
     /au(ss|ß)erordentlich/i.test(`${x.order || ""} ${x.note || ""}`) ? "ao" : /unfall/i.test(`${x.order || ""} ${x.note || ""}`) ? "unfall" : "";
-  return (x.manual ? "😇" : "") + (k ? ({cal: "📅", auwae: "🏗️", aw: "🎓", ao: "AO", unfall: "Unfall"}[k]) : x.manual ? "" : "➕");
+  return (x.manual ? (x.cat === "extra" ? "➕" : "😇") : "") + (k ? ({cal: "📅", auwae: "🏗️", aw: "🎓", ao: "AO", unfall: "Unfall"}[k]) : "") || (x.manual ? "" : "➕");
 }
 function qxWords() {
-  return {sl: {plus: "Dodatno", minus: "Odvzeto", plusM: "Dodatno ta mesec", minusM: "Odvzeto z liste", none: "–",
-      kinds: {"😇": "dobrodelno", "➕": "nove na listi", "📅": "izven liste", "🏗️": "Abnahme", "🎓": "AW Schulung", AO: "AO", Unfall: "Unfall", "📄": "iz PDF (ni bilo na listi)"},
+  return {sl: {plus: "Dodatno", minus: "Odvzeto", plusM: "Dodatno ta mesec", charM: "Dobrodelno delo ta mesec", minusM: "Odvzeto z liste", none: "–",
+      kinds: {"😇": "dobrodelno", "➕": "dodatno delo", "📅": "izven liste", "🏗️": "Abnahme", "🎓": "AW Schulung", AO: "AO", Unfall: "Unfall", "📄": "iz PDF (ni bilo na listi)"},
       note: "Dodatno: vse, česar ni bilo na prvi listi (nove med mesecem, dobrodelno delo, izven liste, Abnahme, AW, AO, Unfall). Odvzeto: izginilo z liste brez kljukice. Konec meseca = Prva lista + Dodatno − Odvzeto.", gone: "izginilo"},
-    de: {plus: "Zusätzlich", minus: "Entfernt", plusM: "Zusätzlich diesen Monat", minusM: "Von der Liste entfernt", none: "–",
-      kinds: {"😇": "Ehrenamt", "➕": "neu auf der Liste", "📅": "außerhalb der Liste", "🏗️": "Abnahme", "🎓": "AW-Schulung", AO: "AO", Unfall: "Unfall", "📄": "aus PDF (nicht auf der Liste)"},
+    de: {plus: "Zusätzlich", minus: "Entfernt", plusM: "Zusätzlich diesen Monat", charM: "Ehrenamt diesen Monat", minusM: "Von der Liste entfernt", none: "–",
+      kinds: {"😇": "Ehrenamt", "➕": "Zusatzarbeit", "📅": "außerhalb der Liste", "🏗️": "Abnahme", "🎓": "AW-Schulung", AO: "AO", Unfall: "Unfall", "📄": "aus PDF (nicht auf der Liste)"},
       note: "Zusätzlich: alles, was nicht auf der ersten Liste war (neu im Monat, Ehrenamt, außerhalb der Liste, Abnahme, AW, AO, Unfall). Entfernt: ohne Häkchen von der Liste verschwunden. Monatsende = Erste Liste + Zusätzlich − Entfernt.", gone: "entfernt"},
-    en: {plus: "Extra", minus: "Removed", plusM: "Extra this month", minusM: "Removed from the list", none: "–",
-      kinds: {"😇": "charity work", "➕": "new on the list", "📅": "not on the list", "🏗️": "acceptance", "🎓": "AW training", AO: "AO", Unfall: "accident", "📄": "from PDF (not on the list)"},
+    en: {plus: "Extra", minus: "Removed", plusM: "Extra this month", charM: "Charity work this month", minusM: "Removed from the list", none: "–",
+      kinds: {"😇": "charity work", "➕": "extra work", "📅": "not on the list", "🏗️": "acceptance", "🎓": "AW training", AO: "AO", Unfall: "accident", "📄": "from PDF (not on the list)"},
       note: "Extra: everything not on the first list (new during the month, charity work, not on the list, acceptance, AW, AO, accident). Removed: disappeared from the list without a tick. End of month = First list + Extra − Removed.", gone: "removed"},
-    hr: {plus: "Dodatno", minus: "Oduzeto", plusM: "Dodatno ovaj mjesec", minusM: "Oduzeto sa spiska", none: "–",
-      kinds: {"😇": "dobrotvorno", "➕": "novi na spisku", "📅": "van spiska", "🏗️": "Abnahme", "🎓": "AW obuka", AO: "AO", Unfall: "Unfall", "📄": "iz PDF-a (nije bilo na spisku)"},
+    hr: {plus: "Dodatno", minus: "Oduzeto", plusM: "Dodatno ovaj mjesec", charM: "Dobrotvorni rad ovaj mjesec", minusM: "Oduzeto sa spiska", none: "–",
+      kinds: {"😇": "dobrotvorno", "➕": "dodatni rad", "📅": "van spiska", "🏗️": "Abnahme", "🎓": "AW obuka", AO: "AO", Unfall: "Unfall", "📄": "iz PDF-a (nije bilo na spisku)"},
       note: "Dodatno: sve što nije bilo na prvom spisku (novo tijekom mjeseca, dobrotvorni rad, van spiska, Abnahme, AW, AO, Unfall). Oduzeto: nestalo sa spiska bez kvačice. Kraj mjeseca = Prvi spisak + Dodatno − Oduzeto.", gone: "oduzeto"}}[lang()];
 }
 function quotaDoneIds() {
@@ -15712,15 +15858,19 @@ function qxListHTML(items, minus) {
   if (!items.length) return `<p class="muted">–</p>`;
   const cnt = {};
   items.forEach(x => { const kk = minus ? "➖" : (x.k || "➕").replace(/^😇(?=.)/, "😇"); cnt[kk] = (cnt[kk] || 0) + 1; });
-  const chips = minus ? "" : `<div class="qx-chips">${Object.entries(cnt).map(([kk, n]) => `<span>${esc(kk.startsWith("😇") ? "😇 " + W.kinds["😇"] + (kk.length > 2 ? " · " + kk.slice(2) : "") : (/^[A-Z]/.test(kk) ? "" : kk + " ") + (W.kinds[kk] || kk))}: <b>${n}</b></span>`).join("")}</div>`;
-  return chips + items.filter(x => x.a).map(x => `<div class="qx-item"${x.id && TICKETS.some(tk => tk.id === x.id) ? ` data-goto="${esc(x.id)}"` : ""}><span class="qx-k">${esc(minus ? "➖" : (x.k || "➕").replace(/^😇(?=.)/, "😇 "))}</span>` +
+  const lab = kk => { const pre = kk.startsWith("😇") ? "😇" : kk.startsWith("➕") && kk.length > 1 ? "➕" : ""; if (pre) { const rest = kk.slice(pre.length); return pre + " " + W.kinds[pre] + (rest ? " · " + (W.kinds[rest] || rest) : ""); } return (/^[A-Z]/.test(kk) ? "" : kk + " ") + (W.kinds[kk] || kk); };
+  const chips = minus ? "" : `<div class="qx-chips">${Object.entries(cnt).map(([kk, n]) => `<span>${esc(lab(kk))}: <b>${n}</b></span>`).join("")}</div>`;
+  return chips + items.filter(x => x.a).map(x => `<div class="qx-item"${x.id && TICKETS.some(tk => tk.id === x.id) ? ` data-goto="${esc(x.id)}"` : ""}><span class="qx-k">${esc(minus ? "➖" : (x.k || "➕").replace(/^(😇|➕)(?=.)/u, "$1 "))}</span>` +
     `<span class="qx-a">${esc(x.a)}${x.u ? " – " + esc(x.u) : ""}</span>${x.d ? `<small>${esc(x.d.slice(8, 10) + "." + x.d.slice(5, 7) + ".")}</small>` : ""}</div>`).join("");
 }
 function qxStatHTML() {
   const W = qxWords(), k = localDateStr(new Date()).slice(0, 7), r = quotaParts(k);
   const op = id => !!($(id) && $(id).open);
-  return (r.plus.length ? `<details class="overdue-stat qx-stat" id="qxPlusStat" ${op("qxPlusStat") ? "open" : ""}><summary class="stats-row qx-plus"><span>➕ ${esc(W.plusM)} ▾</span><b>${r.plus.length}</b></summary>` +
-      `<div class="overdue-stat-list qx-list">${qxListHTML(r.plus)}</div></details>` : "") +
+  const ch = r.plus.filter(x => (x.k || "").startsWith("😇")), ex = r.plus.filter(x => !(x.k || "").startsWith("😇"));
+  return (ch.length ? `<details class="overdue-stat qx-stat" id="qxCharStat" ${op("qxCharStat") ? "open" : ""}><summary class="stats-row qx-plus"><span>😇 ${esc(W.charM)} ▾</span><b>${ch.length}</b></summary>` +
+      `<div class="overdue-stat-list qx-list">${qxListHTML(ch)}</div></details>` : "") +
+    (ex.length ? `<details class="overdue-stat qx-stat" id="qxPlusStat" ${op("qxPlusStat") ? "open" : ""}><summary class="stats-row qx-plus"><span>➕ ${esc(W.plusM)} ▾</span><b>${ex.length}</b></summary>` +
+      `<div class="overdue-stat-list qx-list">${qxListHTML(ex)}</div></details>` : "") +
     (r.minus.length ? `<details class="overdue-stat qx-stat" id="qxMinusStat" ${op("qxMinusStat") ? "open" : ""}><summary class="stats-row qx-minus"><span>➖ ${esc(W.minusM)} ▾</span><b>${r.minus.length}</b></summary>` +
       `<div class="overdue-stat-list qx-list">${qxListHTML(r.minus, true)}</div></details>` : "");
 }
@@ -15901,7 +16051,7 @@ function quotaHTML(yearArg, inWin) {
     const pct = end ? Math.min(100, Math.round(d / end * 100)) : 0;
     const on = quotaOpenMonth === k, ox = quotaOpenX.startsWith(k + "|") ? quotaOpenX.slice(8) : "";
     rows.push(`<div class="q-row q-click ${on || ox ? "on" : ""}" data-qm="${k}" role="button" tabindex="0"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][m - 1])}${ky !== year ? " " + ky : ""}</span><b>${s ? s.first : "–"}</b>` +
-      `<b class="q-extra q-x ${ox === "p" ? "on" : ""}" ${P ? `data-qx="${k}|p"` : ""}>${P ? "+" + P : "–"}</b>` +
+      `<b class="q-extra q-x ${ox === "p" ? "on" : ""}" ${P ? `data-qx="${k}|p"` : ""}>${P ? "+" + P : "–"}${r.plus.some(x => (x.k || "").startsWith("😇")) ? `<small class="q-char">😇${r.plus.filter(x => (x.k || "").startsWith("😇")).length}</small>` : ""}</b>` +
       `<b class="q-minus q-x ${ox === "m" ? "on" : ""}" ${M ? `data-qx="${k}|m"` : ""}>${M ? "−" + M : "–"}</b>` +
       `<b>${s || P ? end : "–"}</b>` +
       `<b class="q-done">${d || "–"}${end ? `<span class="q-bar"><i style="width:${pct}%"></i></span>` : ""}</b></div>` +
@@ -17811,7 +17961,8 @@ function devInfo() {
   if (d.mv !== 2) { d.f = {}; Object.values(d.a).forEach(l => l.forEach(e => { e.mg = null; })); d.mv = 2; }
   // starejša leta (npr. v letu 2027 vse pred 2026) odstranimo
   const minY = devMinYear();
-  Object.keys(d.a).forEach(k => { d.a[k] = d.a[k].filter(e => (e.d || "") >= minY); if (!d.a[k].length) delete d.a[k]; });
+  // 17.12.2026: postaje ostanejo TRAJNO (se ne spreminjajo); Mängel samo iz lanskega in letošnjega leta – starejše se pobrišejo (mo = Mängel potekle)
+  Object.keys(d.a).forEach(k => d.a[k].forEach(e => { if ((e.d || "") < minY && !e.mo) { e.mg = []; e.mo = 1; } }));
   // postaje takoj iz že uvoženih poročil (statistika); Mängel pridejo ob ponovnem uvozu PDF (mg: null = še ni prebrano)
   try { Object.values(gutState().items).forEach(r => { if (r && r.k !== "z" && r.a) devPut(d, r, r.d, null); }); } catch (e) {}
   delete d.old;
@@ -17820,13 +17971,15 @@ function devInfo() {
 function saveDevInfo(d) { delete d.old; devInfoCache = d; return bigSet(DEV_KEY, JSON.stringify(d)); }
 // en zapis na napravo (Anlagennummer / STG): novejši pregled prepiše starejšega; enak datum – ostane zapis z Mängel
 function devPut(d, r, date, mg) {
-  const key = devAddrKey(r.a); if (!key || !date || date < devMinYear()) return;
+  const key = devAddrKey(r.a); if (!key || !date) return;
+  const old = date < devMinYear(); if (old) mg = [];   // 17.12.2026: starejše poročilo – samo postaje, brez Mängel
   const stg = (String(r.a).match(/\b(?:stg|stiege)\.?\s*0*(\d+)/i) || [])[1] || "";
   const id = r.an || stg || "-";
   const list = d.a[key] || (d.a[key] = []);
   const i = list.findIndex(x => (x.an || x.stg || "-") === id);
   if (i >= 0 && ((list[i].d || "") > date || ((list[i].d || "") === date && mg === null))) return;
-  const e = {an: r.an || "", stg, hs: r.hs || (i >= 0 && list[i].d === date ? list[i].hs : 0) || 0, d: date, mg};
+  const e = {an: r.an || "", stg, hs: r.hs || (i >= 0 ? list[i].hs : 0) || 0, d: date, mg};   // 17.12.2026: novejše poročilo popravi postaje; če jih ne prebere, ostanejo stare
+  if (old) e.mo = 1;
   if (i >= 0) list[i] = e; else list.push(e);
 }
 // "novo – prvi pregled" samo, če so uvožena tudi lanska (starejša) poročila – sicer bi bila »nova« vsa še odprta naprava
@@ -17943,7 +18096,7 @@ function toggleDevMg(btn, ev) {
   box.className = "dev-mg";
   box.innerHTML = e.slice().sort((a, b) => (b.d || "").localeCompare(a.d || "")).map(x =>
     `<div class="dm-h">${esc(L.last)} ${esc(dt(x.d))}${x.hs && lift ? ` · ${x.hs} ${esc(L.stops)}` : ""}${e.length > 1 ? ` · ${esc(x.stg ? "STG " + x.stg : x.an)}` : ""}</div>` +
-    (x.mg === null || x.mg === undefined ? `<div class="dm-h">${esc(L.re)}</div>` : x.mg.length ? `<ol>${x.mg.map(m => { const s = fixMangel(m), i = s.lastIndexOf(" · Nachfrist:"); return `<li>${i < 0 ? esc(s) : esc(s.slice(0, i)) + ` <b class="dm-nf">· ${esc(s.slice(i + 3))}</b>`}</li>`; }).join("")}</ol>` : `<div class="dm-ok">✓ Keine Mängel</div>`)).join("");
+    (x.mo ? "" : x.mg === null || x.mg === undefined ? `<div class="dm-h">${esc(L.re)}</div>` : x.mg.length ? `<ol>${x.mg.map(m => { const s = fixMangel(m), i = s.lastIndexOf(" · Nachfrist:"); return `<li>${i < 0 ? esc(s) : esc(s.slice(0, i)) + ` <b class="dm-nf">· ${esc(s.slice(i + 3))}</b>`}</li>`; }).join("")}</ol>` : `<div class="dm-ok">✓ Keine Mängel</div>`)).join("");
   info.appendChild(box);
   btn.classList.add("open");
 }
@@ -18607,7 +18760,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "16.12.2026 18:36";
+const APP_VER = "16.12.2026 21:25";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
