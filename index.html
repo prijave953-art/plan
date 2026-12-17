@@ -767,8 +767,10 @@
   .badge.manual-badge { background: #fff4e0; color: #8a4b00; border: 1px solid #f0c27a; }
   .stb-chk { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; padding: 3px 10px; border: 1px solid #c62828; border-radius: 999px; font-size: .8rem; font-weight: 600; color: #8e1b1b; background: #fff; cursor: pointer; }
   .stb-chk input { width: 16px; height: 16px; margin: 0; }
-  .inop-row { display: flex; justify-content: flex-end; }
-  .inop-row:empty { display: none; }
+  /* 17.12.2026: »🔧 V obratovanju« spodaj desno ob ⛔, velikost kot polje s postajami (dev-hs) */
+  .stb-chk.inop-chk { margin: 0; padding: 1px 7px; gap: 4px; border-radius: 10px; font-size: .78rem; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+  .stb-chk.inop-chk input { width: 13px; height: 13px; }
+  .plan-box .stb-chk.inop-chk { display: none; }
   .stb-chk.on { border-color: #2e7d32; color: #1f5f22; background: #e3f1e4; }
   .termin-free.stb-done { border-color: #2e7d32 !important; background: #eef8ef !important; animation: none !important; }
   .tl-inplan { font-weight: 500; color: #1f5f22; }
@@ -14221,13 +14223,12 @@ function ticketHTML(group, options = {}) {
         : `<span class="badge warning">${esc(n)}</span>`; }).join("")}
       ${unique(group.map(x => x.info)).map(n => `<div class="info-note">ℹ ${esc(n)}</div>`).join("")}
       ${group.some(isExcluded) ? `<span class="badge alert">⚠ ${esc(t.coordReason)}</span>` : ""}
-      ${allDone ? "" : `<div class="inop-row">${inOpHTML(group)}</div>`}
     </div>
     <div class="done-col">
       <div class="act-row">${devBadge(group)}${terminBtn}${action}</div>
       <button type="button" class="icon-btn done-btn ${allDone ? "on" : ""}" title="${esc(tip.done)}" aria-label="${esc(tip.done)}"
         aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">✓</button>
-      ${allDone ? "" : `<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔</button>`}
+      ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔</button></div>`}
     </div>
   </div>`;
 }
@@ -16906,7 +16907,7 @@ function inOpHTML(group) {
   if (!ids.length) return "";
   const ok = ids.every(id => !failed[id] && (io[id] || (cst[id] && cst[id].ok)));
   const L = {sl: "V obratovanju", de: "In Betrieb", en: "In operation", hr: "U pogonu"}[lang()] || "In Betrieb";
-  return `<label class="stb-chk ${ok ? "on" : ""}"><input type="checkbox" ${ok ? "checked" : ""} data-ids="${esc(ids.join(","))}" onchange="toggleInOp(this.dataset.ids, this.checked)"> 🔧 ${esc(L)}${ok ? " ✓" : ""}</label>`;
+  return `<label class="stb-chk inop-chk ${ok ? "on" : ""}"><input type="checkbox" ${ok ? "checked" : ""} data-ids="${esc(ids.join(","))}" onchange="toggleInOp(this.dataset.ids, this.checked)"> 🔧 ${esc(L)}${ok ? " ✓" : ""}</label>`;
 }
 window.toggleInOp = (ids, on) => {
   remember();
@@ -18956,7 +18957,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "17.12.2026 17:10";
+const APP_VER = "17.12.2026 17:29";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
