@@ -769,7 +769,8 @@
   .stb-chk input { width: 16px; height: 16px; margin: 0; }
   /* 17.12.2026: »🔧 V obratovanju« spodaj desno ob ⛔, velikost kot polje s postajami (dev-hs) */
   .stb-chk.inop-chk { margin: 0; padding: 1px 7px; gap: 4px; border-radius: 10px; font-size: .78rem; font-weight: 500; line-height: 1.4; white-space: nowrap; }
-  .stb-chk.inop-chk input { width: 13px; height: 13px; }
+  .stb-chk.inop-chk input, .done-col .stb-chk.inop-chk input[type="checkbox"] { width: 12px !important; height: 12px !important; margin: 0 !important; }
+  .done-col .stb-chk.inop-chk { padding: 0 6px; line-height: 1.3; min-height: 0; }
   .plan-box .stb-chk.inop-chk { display: none; }
   .stb-chk.on { border-color: #2e7d32; color: #1f5f22; background: #e3f1e4; }
   .termin-free.stb-done { border-color: #2e7d32 !important; background: #eef8ef !important; animation: none !important; }
@@ -18957,7 +18958,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "17.12.2026 17:29";
+const APP_VER = "17.12.2026 17:49";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
