@@ -13649,10 +13649,15 @@ function recordTermini() {
       if (byEv.has(evK) && byEv.get(evK) !== newK) { delete log[byEv.get(evK)]; changed = true; }
       const m = (EVENT_MATCH && [...EVENT_MATCH.entries()].find(([, l]) => l.includes(e))) || null;
       const tk = m ? logInfo(m[0]) : null;
-      put(`o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`,
-        {s: "o", d: e.date, t: e.time || "", a: tk && !tk.fromCal ? tk.address : ad.a, u: tk && !tk.fromCal ? tk.unit || "" : ad.u, n: e.matched || 0,
+      // 17.12.2026: Prüfmonat samo z naprave na listi (pmL = 1). Termin brez naprave ga ne podeduje – razen starega zapisa,
+      // če je na naslovu na listi naprava z istim Prüfmonatom in iste vrste (termin za dvigalo ne vzame meseca vrat).
+      const key = `o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`, old = log[key] || {}, fromList = !!(tk && !tk.fromCal);
+      const ttl = " " + normText(e.title) + " ", lift = /\b(?:aufzug|lift|stg|stiege)\b/.test(ttl);
+      const legacy = !old.pmL && old.pm && TICKETS.some(x => !x.fromCal && Number(x.month) === old.pm && devAddrKey(x.address) === devAddrKey(ad.a) && !(lift && x.type === "door"));
+      put(key,
+        {s: "o", d: e.date, t: e.time || "", a: fromList ? tk.address : ad.a, u: fromList ? tk.unit || "" : ad.u, n: e.matched || 0,
           ti: String(e.title || "").slice(0, 160), lo: String(e.location || "").slice(0, 160), ty: tk ? tk.type || "" : "",
-          pm: tk && !tk.fromCal ? Number(tk.month) || 0 : (log[`o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`] || {}).pm || 0});
+          pm: fromList ? Number(tk.month) || 0 : (old.pmL || legacy) ? old.pm || 0 : 0, pmL: fromList || old.pmL || legacy ? 1 : 0});
     });
     // 17.12.2026: prihodnji termin iz Outlooka, ki ga v koledarju ni več (prestavljen ali odpovedan) → iz dnevnika ven
     // (sicer ostane star datum kot »podvojitev« v Arhivu → Termini). Pretekli ostanejo – Outlook pošilja samo obdobje.
@@ -18558,7 +18563,7 @@ function terminYearRows(year) {
   // 9.12.2026: termin spada v mesec iz Excel liste (Prüfmonat), ne v mesec datuma termina
   // (termin za januar je lahko šele marca). Leto: najbližje datumu termina (Prüfmonat 12, termin januarja → lani).
   const rows = [], seen = new Set();
-  const inY = e => (e.d || "").slice(0, 4) >= String(Number(year) - 1) && (e.d || "").slice(0, 4) <= String(Number(year) + 1) && terminMon(e).startsWith(year);
+  const inY = e => ((e.d || "").slice(0, 4) === year || (e.d || "").slice(0, 4) === String(Number(year) + 1)) && terminMon(e).startsWith(year);
   Object.values(log).filter(e => e.s === "o" && inY(e)).forEach(e => { seen.add(`${e.d}|${devAddrKey(e.a)}`); rows.push(e); });
   Object.values(log).filter(e => e.s === "m" && inY(e) && !seen.has(`${e.d}|${devAddrKey(e.a)}`)).forEach(e => rows.push(e));
   Object.values(log).filter(e => e.s === "x" && e.y === year).forEach(e => rows.push(e));
@@ -18614,12 +18619,33 @@ function gutRepKeys(x) {
   if (/^\d{4}\s/.test(f)) { const k = devAddrKey(f.replace(/\.pdf$/i, "")); if (k && !ks.includes(k)) ks.push(k); }
   return ks;
 }
+// opravljeni pregledi (kljukice iz letnega dnevnika) po naslovih – za terminMon
+let tdbaMemo = null;
+// enota za primerjavo: »STG 01« = »Stiege 1« = »stg1«; prazno = cel naslov
+const tdbaUnit = u => { const s = normText(u || ""), n = s.match(/\b(?:stg|stiege)\.?\s*0*(\d+)/); return n ? "s" + n[1] : s.replace(/[^a-z0-9]/g, ""); };
+function terminDoneByAddr() {
+  const n = Object.keys(yearLog).length;
+  if (tdbaMemo && tdbaMemo.n === n) return tdbaMemo.m;
+  const m = new Map();
+  Object.values(yearLog).forEach(x => { if (x && x.t === "d" && x.d) { const k = devAddrKey(x.a); if (k) (m.get(k) || m.set(k, []).get(k)).push({d: x.d, u: tdbaUnit(x.u)}); } });
+  tdbaMemo = {n, m};
+  return m;
+}
 function terminMon(e) {
   if (!e.d) return "";
   if (!e.pm) return e.d.slice(0, 7);
   let y = Number(e.d.slice(0, 4));
   const dm = Number(e.d.slice(5, 7));
-  if (e.pm - dm > 6) y--; else if (dm - e.pm > 6) y++;
+  // 17.12.2026 (uporabnik): letni pregled VEDNO šteje pod svoj Prüfmonat, tudi če je opravljen mesece kasneje
+  // (dvigalo v popravilu, rok potekel). Drugo delo (Abnahme, prevzem, AW, šolanje) → mesec, ko je bilo narejeno.
+  if (ABNAHME_RE.test(e.ti || "") || /schulung|prevzem|übernahme|uebernahme|au(?:ß|ss)erordentlich|\bAO\b|\ba\.\s?o\.(?=\s|$)/i.test(e.ti || "")) return e.d.slice(0, 7);
+  // Prüfmonat je z liste (naprava za december s terminom januarja → december, ker ni bila zaključena decembra)
+  let off = dm - e.pm;
+  if (off < -1) { y--; off += 12; }   // termin v naslednjem koledarskem letu za lanski Prüfmonat (npr. 12 → januar)
+  // pregled na tem naslovu je bil že odkljukan PRED terminom (od meseca pred Prüfmonatom) → termin je drugo delo → mesec termina
+  const k = devAddrKey(e.a || ""), from = `${e.pm === 1 ? y - 1 : y}-${String(e.pm === 1 ? 12 : e.pm - 1).padStart(2, "0")}-01`;
+  const eu = tdbaUnit(e.u);
+  if (k && (terminDoneByAddr().get(k) || []).some(x => x.d >= from && x.d < e.d && (!eu || !x.u || x.u === eu))) return e.d.slice(0, 7);
   return `${y}-${String(e.pm).padStart(2, "0")}`;
 }
 function terminRepHTML(year, exp) {
@@ -18863,7 +18889,7 @@ document.addEventListener("click", event => {
   }
 }, true);function awYears() {
   const cy = localDateStr(new Date()).slice(0, 4), ys = new Set([cy]);
-  const add = d => { const y = String(d || "").slice(0, 4); if (/^\d{4}$/.test(y) && y >= "2000" && y <= String(Number(cy) + 1)) ys.add(y); };
+  const add = d => { const y = String(d || "").slice(0, 4); if (/^\d{4}$/.test(y) && y >= "2000" && y <= cy) ys.add(y); };   // 17.12.2026: naslednje leto se v Arhivu pokaže šele januarja
   Object.values(gutState().items).forEach(x => add(x.d));
   Object.values(yearLog).forEach(e => add(e && e.d));
   Object.values(terminLog()).forEach(e => add(e.d || e.f));
@@ -18880,7 +18906,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "17.12.2026 15:32";
+const APP_VER = "17.12.2026 16:04";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
