@@ -293,6 +293,9 @@
   .gut-lbl { font-size: .85rem; color: #5d6b7a; margin: 10px 0 4px; }
   .gut-bar { display: grid; grid-template-columns: 132px 1fr 30px; white-space: nowrap; align-items: center; gap: 8px; font-size: .8rem; margin: 3px 0; }
   .gut-bar span:last-child { text-align: right; }
+  /* 17.12.2026: ime kraja vedno v celoti (prelom v 2. vrstico, če je predolgo); proga krajša */
+  .gut-bar { grid-template-columns: minmax(0, 3fr) minmax(50px, 2fr) 34px; }
+  .gut-bar .gb-l { white-space: normal; overflow-wrap: anywhere; min-width: 0; line-height: 1.25; }
   .gut-track { background: #f1f2f4; border-radius: 4px; height: 10px; overflow: hidden; }
   .gut-track > span { display: block; height: 100%; background: #2e7bd6; border-radius: 4px; }
   .gut-fixed > summary { pointer-events: none; cursor: default; }
@@ -1060,7 +1063,21 @@
   .q-row.q-click { cursor: pointer; border-radius: 6px; }
   .q-row.q-click:hover, .q-row.q-click.on { background: #eef3f9; }
   .q-dist { margin: 2px 0 8px 10px; padding: 6px 8px; border-left: 3px solid #12345a; background: #f7f9fc; border-radius: 0 6px 6px 0; font-size: .8rem; }
-  .qd-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px 50px; gap: 6px; align-items: center; padding: 2px 0; }
+  .qd-row { display: grid; grid-template-columns: minmax(0, 1fr) 52px 62px 50px; gap: 6px; align-items: center; padding: 2px 0; }
+  .qd-det > summary { list-style: none; cursor: pointer; border-radius: 4px; }
+  .qd-det > summary::-webkit-details-marker { display: none; }
+  .qd-det > summary:hover { background: #eaf0f7; }
+  .qd-det[open] > summary span:first-child { font-weight: 700; }
+  .qd-n { text-align: right; color: #12345a; }
+  .qd-ar { font-style: normal; } .qd-ar::before { content: "▸ "; } .qd-det[open] .qd-ar::before { content: "▾ "; }
+  .qd-list { margin: 2px 0 6px 12px; padding-left: 6px; border-left: 2px solid #c9d4e1; }
+  .qd-it { display: flex; gap: 6px; align-items: baseline; padding: 1px 0; }
+  .qd-it[data-goto] { cursor: pointer; }
+  .qd-it[data-goto]:hover .qd-a { text-decoration: underline; }
+  .qd-it .qd-k { flex: none; width: 1em; color: #5d6b7a; }
+  .qd-it.ok .qd-k { color: #2e7d32; }
+  .qd-it .qd-a { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .qd-it small { flex: none; color: #5d6b7a; }
   .q-pdf { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #c8d1db; color: #5b2a86; }
   .q-pdf > div { display: flex; gap: 8px; justify-content: space-between; padding: 1px 0; color: #1d2733; }
   .q-pdf > div span { min-width: 0; overflow-wrap: anywhere; }
@@ -13567,6 +13584,11 @@ function buildMatches() {
         if (!m) return true;
         return new RegExp("(^|\\D)" + m[2].toLowerCase() + "(?![\\da-z])").test(text);
       });
+      // 17.12.2026: termin omenja drugo vrsto naprave (dvigalo ↔ vrata) → ne pripnemo ga napravi druge vrste na istem naslovu
+      const saysLift = /\b(?:aufzug|personenaufzug|lastenaufzug|lift|stg|stiege)\b/.test(text);
+      const saysDoor = /\b(?:tor|garagentor|rolltor|schiebetor|einfahrtstor)\b|\bt(?:ü|ue)r(?![a-zäöü])/.test(text);
+      if (saysLift && !saysDoor) matched = matched.filter(x => x.type !== "door");
+      else if (saysDoor && !saysLift) matched = matched.filter(x => x.type === "door");
     }
     // 16.12.2026: več naprav na naslovu, termin pa omenja Stiege (»Stg 2«) ali stran (links/rechts) → samo ta naprava
     if (matched.length > 1) {
@@ -15870,13 +15892,9 @@ function qxListHTML(items, minus) {
 function qxStatHTML() {
   const W = qxWords(), k = localDateStr(new Date()).slice(0, 7), r = quotaParts(k);
   const op = id => !!($(id) && $(id).open);
-  const ch = r.plus.filter(x => (x.k || "").startsWith("😇")), ex = r.plus.filter(x => !(x.k || "").startsWith("😇"));
-  return (ch.length ? `<details class="overdue-stat qx-stat" id="qxCharStat" ${op("qxCharStat") ? "open" : ""}><summary class="stats-row qx-plus"><span>😇 ${esc(W.charM)} ▾</span><b>${ch.length}</b></summary>` +
-      `<div class="overdue-stat-list qx-list">${qxListHTML(ch)}</div></details>` : "") +
-    (ex.length ? `<details class="overdue-stat qx-stat" id="qxPlusStat" ${op("qxPlusStat") ? "open" : ""}><summary class="stats-row qx-plus"><span>➕ ${esc(W.plusM)} ▾</span><b>${ex.length}</b></summary>` +
-      `<div class="overdue-stat-list qx-list">${qxListHTML(ex)}</div></details>` : "") +
-    (r.minus.length ? `<details class="overdue-stat qx-stat" id="qxMinusStat" ${op("qxMinusStat") ? "open" : ""}><summary class="stats-row qx-minus"><span>➖ ${esc(W.minusM)} ▾</span><b>${r.minus.length}</b></summary>` +
-      `<div class="overdue-stat-list qx-list">${qxListHTML(r.minus, true)}</div></details>` : "");
+  // 17.12.2026: 😇 dobrodelno in ➕ dodatno ta mesec sta samo še v Arhivu → Mesečna bilanca
+  return r.minus.length ? `<details class="overdue-stat qx-stat" id="qxMinusStat" ${op("qxMinusStat") ? "open" : ""}><summary class="stats-row qx-minus"><span>➖ ${esc(W.minusM)} ▾</span><b>${r.minus.length}</b></summary>` +
+      `<div class="overdue-stat-list qx-list">${qxListHTML(r.minus, true)}</div></details>` : "";
 }
 let quotaOpenX = "";
 function quotaSnapshot() {
@@ -15965,7 +15983,7 @@ document.addEventListener("toggle", event => {
 var quotaOpenMonth = 0;
 function monthDistricts(qk) {
   const today = localDateStr(new Date());
-  const D = new Map(), get = k => D.get(k) || D.set(k, {d: 0, o: 0}).get(k);
+  const D = new Map(), get = k => D.get(k) || D.set(k, {d: 0, o: 0, items: []}).get(k);
   const ofAddr = a => { const r = String(a || "").match(/\b(\d{4})\s+([^,]+)/); return r ? (VIENNA_DISTRICTS[r[1]] || r[2].trim()) : "–"; };
   const seen = new Set();
   Object.entries(yearLog).forEach(([k, e]) => {
@@ -15974,22 +15992,34 @@ function monthDistricts(qk) {
     if (seen.has(id)) return;
     seen.add(id);
     const x = TICKETS.find(t => t.id === id);
-    get(x && x.district ? x.district : ofAddr(e.a)).d++;
+    const g = get(x && x.district ? x.district : ofAddr(e.a));
+    g.d++;
+    g.items.push({id: x ? x.id : "", a: String(e.a || "").split(",")[0], u: e.u || (x ? x.unit : "") || "", ok: true, dt: e.d || ""});
   });
-  TICKETS.filter(x => !completed[x.id] && quotaKey(x, today) === qk).forEach(x => get(x.district || ofAddr(x.address)).o++);
+  TICKETS.filter(x => !completed[x.id] && quotaKey(x, today) === qk).forEach(x => {
+    const g = get(x.district || ofAddr(x.address));
+    g.o++;
+    g.items.push({id: x.id, a: x.address.split(",")[0], u: x.unit || "", ok: false, dt: ""});
+  });
+  D.forEach(g => g.items.sort((a, b) => a.a.localeCompare(b.a, "de", {numeric: true}) || a.u.localeCompare(b.u, "de", {numeric: true})));
   return [...D.entries()].sort((a, b) => (b[1].d + b[1].o) - (a[1].d + a[1].o) || a[0].localeCompare(b[0]));
 }
+const qdOpen = new Set();
+document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.classList && d.classList.contains("qd-det")) { if (d.open) qdOpen.add(d.dataset.qd); else qdOpen.delete(d.dataset.qd); } }, true);
 function monthDistrictHTML(qk) {
-  const L = {sl: ["Okraj", "opravljeno", "odprto", "Ni podatkov za ta mesec."], de: ["Bezirk", "erledigt", "offen", "Keine Daten für diesen Monat."],
-    en: ["District", "done", "open", "No data for this month."], hr: ["Okrug", "obavljeno", "otvoreno", "Nema podataka za ovaj mjesec."]}[lang()];
+  const L = {sl: ["Okraj", "opravljeno", "odprto", "Ni podatkov za ta mesec.", "naprav"], de: ["Bezirk", "erledigt", "offen", "Keine Daten für diesen Monat.", "Anlagen"],
+    en: ["District", "done", "open", "No data for this month.", "devices"], hr: ["Okrug", "obavljeno", "otvoreno", "Nema podataka za ovaj mjesec.", "uređaja"]}[lang()];
   const rows = monthDistricts(qk), pdf = gutPdfExtras()[qk] || [];
   const P = {sl: "📄 Iz PDF-jev (pregledano, ni bilo na listi)", de: "📄 Aus PDFs (geprüft, nicht auf der Liste)", en: "📄 From PDFs (inspected, not on the list)", hr: "📄 Iz PDF-ova (pregledano, nije bilo na spisku)"}[lang()];
   const pdfHTML = pdf.length ? `<div class="q-pdf"><b>${esc(P)}: ${pdf.length}</b>` +
     pdf.map(x => `<div><span>${esc(x.a)}</span><small>${esc(x.d.slice(8, 10) + "." + x.d.slice(5, 7) + ".")}</small></div>`).join("") + `</div>` : "";
   if (!rows.length) return `<div class="q-dist">${pdfHTML || `<p class="muted">${esc(L[3])}</p>`}</div>`;
-  return `<div class="q-dist"><div class="qd-row qd-head"><span>${esc(L[0])}</span><span>✓ ${esc(L[1])}</span><span>${esc(L[2])}</span></div>` +
-    rows.map(([k, v]) => `<div class="qd-row"><span>${esc(k)}<i class="qd-bar"><i style="width:${Math.round(v.d / Math.max(1, v.d + v.o) * 100)}%"></i></i></span>` +
-      `<b class="qd-done">${v.d || "–"}</b><b class="qd-open">${v.o || "–"}</b></div>`).join("") + pdfHTML + `</div>`;
+  // 17.12.2026: vsak okraj ima število naprav; klik na okraj odpre naslove (✓ opravljeno / ○ odprto)
+  const item = x => `<div class="qd-it ${x.ok ? "ok" : ""}"${x.id && TICKETS.some(tk => tk.id === x.id) ? ` data-goto="${esc(x.id)}"` : ""}><span class="qd-k">${x.ok ? "✓" : "○"}</span>` +
+    `<span class="qd-a">${esc(x.a)}${x.u ? " – " + esc(x.u) : ""}</span>${x.dt ? `<small>${esc(x.dt.slice(8, 10) + "." + x.dt.slice(5, 7) + ".")}</small>` : ""}</div>`;
+  return `<div class="q-dist"><div class="qd-row qd-head"><span>${esc(L[0])}</span><span>${esc(L[4])}</span><span>✓ ${esc(L[1])}</span><span>${esc(L[2])}</span></div>` +
+    rows.map(([k, v]) => { const dk = qk + "|" + k; return `<details class="qd-det" data-qd="${esc(dk)}" ${qdOpen.has(dk) ? "open" : ""}><summary class="qd-row"><span><i class="qd-ar"></i>${esc(k)}<i class="qd-bar"><i style="width:${Math.round(v.d / Math.max(1, v.d + v.o) * 100)}%"></i></i></span>` +
+      `<b class="qd-n">${v.d + v.o}</b><b class="qd-done">${v.d || "–"}</b><b class="qd-open">${v.o || "–"}</b></summary><div class="qd-list">${v.items.map(item).join("")}</div></details>`; }).join("") + pdfHTML + `</div>`;
 }
 // 9.12.2026: PDF poročila brez para med kljukicami (isti naslov, ±3 dni) = pregledi, ki jih ni bilo na listi
 // (nenapovedane naprave) → štejejo pod »Dodatno« v mesecu pregleda. Rezultat po mesecih "YYYY-MM" → [{a, d}].
@@ -16291,10 +16321,15 @@ function alignPlanBox() {
   const rows = [...list.querySelectorAll(".ticket")];
   if (rows.length > 7) { const lt = list.getBoundingClientRect().top - list.scrollTop; list.style.maxHeight = Math.ceil(rows[6].getBoundingClientRect().bottom - lt + 8) + "px"; }
   else list.style.maxHeight = "";
-  box.style.marginTop = ""; if (done) { done.style.position = ""; done.style.top = ""; }
+  box.style.marginTop = ""; if (done) { done.style.position = ""; done.style.top = ""; done.style.marginTop = ""; }
   if (!done || innerWidth < 761) return;
   const d = done.getBoundingClientRect().top - box.getBoundingClientRect().top;
-  if (d > 1) box.style.marginTop = Math.round(d) + "px"; else if (d < -1) { done.style.position = "relative"; done.style.top = Math.round(-d) + "px"; }
+  if (d > 1) box.style.marginTop = Math.round(d) + "px"; else if (d < -1) done.style.marginTop = Math.round(parseFloat(getComputedStyle(done).marginTop) - d) + "px";
+  for (let k = 0; k < 3; k++) {   // rob pri »Opravljeno« lahko premakne tudi plan (ista vrstica) – popravimo do poravnave
+    const d2 = done.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    if (d2 < -1) done.style.marginTop = Math.round(parseFloat(getComputedStyle(done).marginTop) - d2) + "px";
+    else if (d2 > 1) box.style.marginTop = Math.round((parseFloat(box.style.marginTop) || 0) + d2) + "px"; else break;
+  }   // 17.12.2026: rob namesto top – odprto »Opravljeno« ne prekriva več »Izbrane naprave«
 }
 window.addEventListener("resize", () => { try { alignPlanBox(); } catch (e) {} });
 window.addEventListener("load", () => { window.__mdLive = true; });
@@ -17615,6 +17650,7 @@ function applyTickets(list, name) {
   list.forEach(x => TICKETS.push(x));
   fixListTexts();
   markEscalators();
+  try { geoApply(); } catch (e) {}
   listSource = {name, at, manual: true};
   Object.keys(DISTRICT_PLZ).forEach(k => delete DISTRICT_PLZ[k]);
   TICKETS.forEach(x => (DISTRICT_PLZ[x.district] = DISTRICT_PLZ[x.district] || new Set()).add(x.plz));
@@ -17639,7 +17675,75 @@ function applyTickets(list, name) {
   fillMonths();
   renderAll();
   renderWelcome();
+  geoRun();
 }
+// ===== 📍 Lokacije naslovov (17.12.2026) =====
+// Aplikacija sama poišče koordinate NOVIH naslovov prek OpenStreetMap (Nominatim). Pošlje se SAMO
+// »ulica, PLZ kraj, Österreich« – nič drugega (ne stranka, ne tov. št., ne datumi). Največ 1 poizvedba na sekundo.
+// Rezultat ostane samo v tej napravi; nenajden naslov se poskusi znova čez 30 dni.
+const GEO_KEY = "inspectionPlanner_geo";
+let geoBusy = false, geoLeft = 0, geoTimer = 0;
+function geoCache() { try { return JSON.parse(localStorage.getItem(GEO_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function geoApply() {
+  const c = geoCache(), known = {};
+  let n = 0;
+  // naslov, ki ga že pozna druga naprava (npr. druga Stiege), ne iščemo znova
+  TICKETS.forEach(x => { if (typeof x.lat === "number" && !x.geo && x.address) known[x.address] = [x.lat, x.lon]; });
+  TICKETS.forEach(x => {
+    if (typeof x.lat === "number" && !x.geo) return;
+    const v = known[x.address] || c[x.address];
+    if (Array.isArray(v)) { x.lat = v[0]; x.lon = v[1]; x.geo = 1; n++; }
+  });
+  return n;
+}
+function geoTodo() {
+  const c = geoCache(), today = localDateStr(new Date()), seen = new Set();
+  return TICKETS.filter(x => {
+    if (x.fromCal || !x.address || seen.has(x.address) || typeof x.lat === "number") return false;
+    seen.add(x.address);
+    const v = c[x.address];
+    if (Array.isArray(v)) return false;
+    return !(v && v.miss && (new Date(today) - new Date(v.miss)) / 864e5 < 30);
+  }).map(x => x.address);
+}
+async function geoAsk(q) {
+  const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=0&countrycodes=at&q=" + encodeURIComponent(q);
+  const r = await fetch(url, {headers: {"Accept-Language": "de"}});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const d = await r.json();
+  return d.length ? [Number(d[0].lat), Number(d[0].lon)] : null;
+}
+async function geoRun() {
+  if (geoBusy || (navigator.onLine === false)) return;
+  const todo = geoTodo();
+  if (!todo.length) return;
+  geoBusy = true; geoLeft = todo.length;
+  if (typeof renderListInfo === "function") renderListInfo();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    for (const a of todo) {
+      const [street, rest = ""] = a.split(/,(.*)/s).map(s => s.trim());
+      const tries = [...new Set([`${street}, ${rest}, Österreich`,
+        `${street.replace(/(\d+)[a-z]?\s*[-–\/]\s*\d+[a-z]?/i, "$1")}, ${rest}, Österreich`,
+        `${street.replace(/\s+\d.*$/, "")}, ${rest}, Österreich`])];
+      let found = null;
+      for (const q of tries) {
+        await wait(1100);   // pravila OpenStreetMap: največ 1 poizvedba na sekundo
+        try { found = await geoAsk(q); } catch (e) { geoBusy = false; geoLeft = 0; if (typeof renderListInfo === "function") renderListInfo(); return; }   // brez povezave → naslednjič
+        if (found) break;
+      }
+      const c = geoCache();
+      c[a] = found || {miss: localDateStr(new Date())};
+      try { localStorage.setItem(GEO_KEY, JSON.stringify(c)); } catch (e) {}
+      if (found) TICKETS.forEach(x => { if (x.address === a && typeof x.lat !== "number") { x.lat = found[0]; x.lon = found[1]; x.geo = 1; } });
+      geoLeft--;
+      clearTimeout(geoTimer);
+      geoTimer = setTimeout(() => { try { renderAll(); } catch (e) {} }, 1500);
+    }
+  } finally { geoBusy = false; geoLeft = 0; }
+  try { renderAll(); } catch (e) {}
+}
+window.addEventListener("online", () => geoRun());
 // Gumbi za uvoz odprejo izbiro datoteke neposredno (deluje tudi v predogledu datotek na iPhonu).
 [["xlsImport", "xlsFile"], ["pdfImport", "pdfFile"], ["icsImport", "icsFile"], ["wXls", "xlsFile"], ["wPdf", "pdfFile"], ["wIcs", "icsFile"]]
   .forEach(([btn, input]) => $(btn).addEventListener("click", () => { $(input).click(); $("importMenu").open = false; }));
@@ -18347,7 +18451,7 @@ function gutGroups(list, key, groups) { return groups.map(([l, a, b]) => [l, lis
 function gutBars(rows) {
   const max = Math.max(1, ...rows.map(r => r[1]));
   return rows.map(([l, n, items]) => {
-    const bar = `<span>${esc(l)}${items && n ? " ▾" : ""}</span><span class="gut-track"><span style="width:${Math.round(n / max * 100)}%"></span></span><span>${n}</span>`;
+    const bar = `<span class="gb-l" title="${esc(l)}">${esc(l)}${items && n ? " ▾" : ""}</span><span class="gut-track"><span style="width:${Math.round(n / max * 100)}%"></span></span><span>${n}</span>`;
     if (!items || !n) return `<div class="gut-bar">${bar}</div>`;
     const li = items.map(x => `<li><span>${esc(x.f || x.a || "–")}</span><small>${esc(formatDateShort(x.d))} · ${esc(x.k === "z" ? "Zeugnis" : (x.typ || "–"))}${x.pk ? " · " + esc(x.pk) : ""}</small></li>`).join("");
     return `<details class="gut-unk"><summary class="gut-bar">${bar}</summary><ul>${li}</ul></details>`;
@@ -18764,7 +18868,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "16.12.2026 21:37";
+const APP_VER = "17.12.2026 15:01";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
@@ -18982,7 +19086,7 @@ function renderListInfo() {
   const short = nd ? `${t.listWord} ${nd[1].padStart(2, "0")}.${nd[2].padStart(2, "0")}.`
     : (name.replace(/\.[^.]+$/, "").slice(0, 22) || "—");
   $("listInfo").textContent = `${/\.pdf$/i.test(name) ? "📄" : "📊"} ${short}` +
-    (d ? ` · ${formatDateShort(d)} ${h || ""}` : "") + ` · ${TICKETS.length} ${t.devices}`;
+    (d ? ` · ${formatDateShort(d)} ${h || ""}` : "") + ` · ${TICKETS.length} ${t.devices}` + (geoBusy && geoLeft ? ` · 📍⏳ ${geoLeft}` : "");
   $("listInfo").title = `${listSource.manual ? t.listManual : t.listAuto}: ${name || "—"}`;
   $("listReset").hidden = !listSource.manual || !BUILD_STAMP;   // brez samodejnega seznama (telefon) ni kaj vrniti
   // Gumb "📋 Nov seznam": obarvan od petka 2.00 (takrat pride mail z listo), dokler ni uvožen novejši seznam.
@@ -19922,8 +20026,10 @@ $("language").addEventListener("change", () => {
 
 ensureWorkday(false);   // danes vikend/praznik → naslednji delovni dan
 try { syncYearLog(); } catch (e) {}   // že opravljene preteklih dni zapišemo v letni dnevnik
+try { geoApply(); } catch (e) {}   // 17.12.2026: shranjene lokacije naslovov
 applyLanguage();
 renderWelcome();
+setTimeout(() => { try { geoRun(); } catch (e) {} }, 4000);   // nove naslove poiščemo v ozadju
 </script>
 <script>
 (function () {
