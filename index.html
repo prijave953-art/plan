@@ -13705,9 +13705,12 @@ function addCalendarTickets() {
     const plz = pm ? pm[1] : "";
     const known = TICKETS.find(x => x.plz === plz && !x.fromCal);
     const id = calTicketId(e);
+    // 17.12.2026: mesec = mesec pregleda naprav z liste na istem naslovu (termin januarja za decembrski kompleks šteje v december);
+    // naslova ni na listi → mesec termina
+    const ak = devAddrKey(src), same = ak ? TICKETS.find(x => !x.fromCal && x.month && devAddrKey(x.address) === ak) : null;
     const ticket = {id, fromCal: true, address: src || title || "–", unit: ta ? ta.unit : "",
       customer: ta ? (ta.kind || "📅 Outlook") : title && title !== src ? title : "📅 Outlook", district: known ? known.district : (pm ? pm[2].trim() : ""),
-      plz, factory: "", month: Number(e.date.slice(5, 7)), note: "", order: "", type: ta ? ta.type : "elevator"};
+      plz, factory: "", month: same ? same.month : Number(e.date.slice(5, 7)), note: "", order: "", type: ta ? ta.type : "elevator"};
     TICKETS.push(ticket);
     EVENT_MATCH.set(id, [e]);
     e.evTicket = id;
@@ -18868,7 +18871,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "17.12.2026 15:01";
+const APP_VER = "17.12.2026 15:15";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
