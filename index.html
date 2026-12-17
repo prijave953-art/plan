@@ -16162,7 +16162,8 @@ function renderStats() {
   // "📆 Kasneje": rok se še ni začel – ne štejemo med odprte in ne v odstotek
   // 17.12.2026: termin brez naprave na listi, ki je že v naslednjem letu (npr. januar 2027) – nima veze z letošnjim letom → kot »📆 Kasneje«
   const yNow = String($("date").value || localDateStr(new Date())).slice(0, 4);
-  const nyCard = x => x.fromCal && String(((EVENT_MATCH.get(x.id) || [])[0] || {}).date || "").slice(0, 4) > yNow;
+  // naprava z liste za naslednje leto (decembra Prüfmonat 1 = januar 2027) enako: šteje šele, ko je opravljena
+  const nyCard = x => x.fromCal ? String(((EVENT_MATCH.get(x.id) || [])[0] || {}).date || "").slice(0, 4) > yNow : isNextYear(x);
   const later = list.filter(x => !completed[x.id] && (isLater(x) || nyCard(x)));
   const open = list.filter(x => !completed[x.id] && !isLater(x) && !nyCard(x));
   const addresses = arr => new Set(arr.map(x => x.address)).size;
@@ -18879,7 +18880,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "17.12.2026 15:25";
+const APP_VER = "17.12.2026 15:32";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
