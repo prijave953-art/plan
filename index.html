@@ -790,6 +790,13 @@
   .dw-fut-row:hover { background: #f3f7fd; }
   .dw-fut-hint { font-size: .72rem; margin: 4px 2px 0; }
   .badge.manual-badge { background: #fff4e0; color: #8a4b00; border: 1px solid #f0c27a; }
+  .icon-btn .btn-lbl { display: none; }
+  @media (min-width: 761px) {
+    html body .plan-box .done-col .icon-btn.remove-btn, html body .plan-box .done-col .icon-btn.done-btn, html body .plan-box .done-col .icon-btn.fail-btn { width: auto !important; min-width: 0 !important; height: auto !important; min-height: 34px !important; padding: 4px 11px !important; border-radius: 9px !important; font-size: .9rem !important; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: 0 0 auto; }
+    html body .plan-box .done-col { gap: 6px; }
+    html body .plan-box .done-col .act-row { display: flex; gap: 6px; align-items: center; width: auto; }
+    .plan-box .icon-btn .btn-lbl { display: inline; font-size: .82rem; font-weight: 600; }
+  }
   .icon-btn.help-btn { opacity: .45; filter: grayscale(1); }
   .icon-btn.help-btn.on { opacity: 1; filter: none; background: #fff4e0; border-color: #f0c27a; }
   .stb-chk { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; padding: 3px 10px; border: 1px solid #c62828; border-radius: 999px; font-size: .8rem; font-weight: 600; color: #8e1b1b; background: #fff; cursor: pointer; }
@@ -920,6 +927,9 @@
     .topbar { top: calc(env(safe-area-inset-top, 0px) + 30px); }
     body::before { height: calc(env(safe-area-inset-top, 0px) + 30px); }
   }
+  /* 18.12.2026: cela glava (logotip, naslov, iskanje) pripeta zgoraj; vrstica z gumbi pripeta tik pod njo (--hdr-h iz JS) */
+  html body header { position: sticky; top: 0; z-index: 41; }
+  html body .topbar { top: var(--hdr-h, 0px); }
   @media (max-width: 760px) {
     header { padding-left: var(--gut-l); padding-right: var(--gut-r); padding-top: max(8px, env(safe-area-inset-top)); }
     .topbar { padding-left: var(--gut-l); padding-right: var(--gut-r); }
@@ -1106,6 +1116,11 @@
   .qd-list { margin: 2px 0 6px 12px; padding-left: 6px; border-left: 2px solid #c9d4e1; }
   .qd-it { display: flex; gap: 6px; align-items: baseline; padding: 1px 0; }
   .qd-it[data-goto] { cursor: pointer; }
+  html body .qd-it .qd-tick { all: unset; flex: none; width: 1em; font: inherit; color: #5d6b7a; cursor: pointer; text-align: left; }   /* enako kot navaden ○/✓, samo klikljiv */
+  html body .qd-it.ok .qd-tick { color: #2e7d32; }
+  html body .qd-it .qd-tick:hover { color: #1f6b2c; font-weight: 700; }
+  .q-gone { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #d5dce3; }
+  .q-gone > b { display: block; font-size: .8rem; color: #8a5a00; margin-bottom: 3px; }
   .qd-it[data-goto]:hover .qd-a { text-decoration: underline; }
   .qd-it .qd-k { flex: none; width: 1em; color: #5d6b7a; }
   .qd-it.ok .qd-k { color: #2e7d32; }
@@ -1570,8 +1585,6 @@
     <button id="otTop" type="button" class="leave-top">⏱</button>
     <button id="tempoTop" type="button" class="leave-top tempo-top">🎯</button>
   </div>
-  <!-- 18.12.2026: iskanje v pripeti vrstici – vidno, ko glava z iskalnim poljem odpelje z zaslona (isto iskanje kot zgoraj) -->
-  <div class="tb-search" id="tbSearch" hidden><input type="search" id="searchMini" autocomplete="off"></div>
   <div class="topbar-lang">
     <label for="language" id="languageLabel">Jezik</label>
     <select id="language">
@@ -12415,7 +12428,7 @@ const TEXT = {
     mDistrict:"Bezirk", mCustomer:"stranka", mMonth:"mjesec", hours:"h", minutes:"min",
     stiege:"Stiege", stiegenAt:"Stiegen na adresi", largeLoc:"Velika lokacija", split:"podijeljeno na više dana",
     stiegenMerged:"Stiegen", allCustomers:"Sve stranke", nCustomers:"izabranih stranaka",
-    addAll:"Dodaj sve", removeAll:"Ukloni sve", proposalTitle:"Prijedlog za dnevni plan", sortCustomers:"Razvrstaj po strankama", onlyCustomers:"Prikaži samo izabrane stranke",
+    addAll:"Dodaj sve", removeAll:"↩ Sve iz plana", proposalTitle:"Prijedlog za dnevni plan", sortCustomers:"Razvrstaj po strankama", onlyCustomers:"Prikaži samo izabrane stranke",
     undo:"Poništi", undone:"Zadnja promjena je poništena.",
     ownAddress:"Polazna adresa", ownAddressPh:"npr. Hauptstraße 1, 2560 Berndorf", useOwn:"Primijeni",
     noCoords:"radijus nije dostupan – upišite poštanski broj", changeOrigin:"Promijeni adresu",
@@ -12461,7 +12474,7 @@ const TEXT = {
     mDistrict:"Bezirk", mCustomer:"stranka", mMonth:"mesec", hours:"h", minutes:"min",
     stiege:"Stiege", stiegenAt:"Stiegen na naslovu", largeLoc:"Velika lokacija", split:"razdeljeno na več dni",
     stiegenMerged:"Stiegen", allCustomers:"Vse stranke", nCustomers:"izbranih strank",
-    addAll:"Dodaj vse", removeAll:"Odstrani vse", proposalTitle:"Predlog za dnevni plan", sortCustomers:"Razvrsti po strankah", onlyCustomers:"Prikaži samo izbrane stranke",
+    addAll:"Dodaj vse", removeAll:"↩ Vse iz plana", proposalTitle:"Predlog za dnevni plan", sortCustomers:"Razvrsti po strankah", onlyCustomers:"Prikaži samo izbrane stranke",
     undo:"Razveljavi", undone:"Zadnja sprememba je razveljavljena.",
     ownAddress:"Začetni naslov", ownAddressPh:"npr. Hauptstraße 1, 2560 Berndorf", useOwn:"Uporabi",
     noCoords:"radij ni na voljo – vpišite poštno številko", changeOrigin:"Spremeni naslov",
@@ -12507,7 +12520,7 @@ const TEXT = {
     mDistrict:"Bezirk", mCustomer:"Kunde", mMonth:"Monat", hours:"h", minutes:"min",
     stiege:"Stiege", stiegenAt:"Stiegen an der Adresse", largeLoc:"Großer Standort", split:"auf mehrere Tage aufgeteilt",
     stiegenMerged:"Stiegen", allCustomers:"Alle Kunden", nCustomers:"Kunden ausgewählt",
-    addAll:"Alle hinzufügen", removeAll:"Alle entfernen", proposalTitle:"Vorschlag für den Tagesplan", sortCustomers:"Nach Kunden sortieren", onlyCustomers:"Nur ausgewählte Kunden anzeigen",
+    addAll:"Alle hinzufügen", removeAll:"↩ Alle aus dem Plan", proposalTitle:"Vorschlag für den Tagesplan", sortCustomers:"Nach Kunden sortieren", onlyCustomers:"Nur ausgewählte Kunden anzeigen",
     undo:"Rückgängig", undone:"Letzte Änderung rückgängig gemacht.",
     ownAddress:"Startadresse", ownAddressPh:"z. B. Hauptstraße 1, 2560 Berndorf", useOwn:"Übernehmen",
     noCoords:"Radius nicht verfügbar – bitte PLZ angeben", changeOrigin:"Adresse ändern",
@@ -12553,7 +12566,7 @@ const TEXT = {
     mDistrict:"district", mCustomer:"customer", mMonth:"month", hours:"h", minutes:"min",
     stiege:"Staircase", stiegenAt:"staircases at address", largeLoc:"Large site", split:"split over several days",
     stiegenMerged:"staircases", allCustomers:"All customers", nCustomers:"customers selected",
-    addAll:"Add all", removeAll:"Remove all", proposalTitle:"Proposal for the daily plan", sortCustomers:"Sort by customer", onlyCustomers:"Show selected customers only",
+    addAll:"Add all", removeAll:"↩ All out of plan", proposalTitle:"Proposal for the daily plan", sortCustomers:"Sort by customer", onlyCustomers:"Show selected customers only",
     undo:"Undo", undone:"Last change undone.",
     ownAddress:"Start address", ownAddressPh:"e.g. Hauptstraße 1, 2560 Berndorf", useOwn:"Use",
     noCoords:"radius not available – please include a postcode", changeOrigin:"Change address",
@@ -14287,7 +14300,7 @@ function ticketHTML(group, options = {}) {
     // Predlog B (1.12.2026): kompaktni gumbi samo z ikono v desnem stolpcu (opis v title)
     action = `<button class="icon-btn add-btn" title="${esc(tip.add)}" aria-label="${esc(t.add)}" onclick="addTicket('${ids}')" ${options.full ? "disabled" : ""}>+</button>`;
   } else if (options.action === "remove") {
-    action = `<button class="icon-btn remove-btn" title="${esc(tip.remove)}" aria-label="${esc(t.remove)}" onclick="removeTicket('${ids}')">✕</button>`;
+    action = `<button class="icon-btn remove-btn" title="${esc(tip.remove)}" aria-label="${esc(t.remove)}" onclick="removeTicket('${ids}')">↩<span class="btn-lbl">${esc(btnLbl().rm)}</span></button>`;
   } else if (options.action === "undoAdd") {
     action = `<button class="icon-btn undo-add" title="${esc(tip.undoAdd)}" aria-label="${esc(t.undo)}" onclick="undoAdd('${ids}')">↶</button>`;
   }
@@ -14333,8 +14346,8 @@ function ticketHTML(group, options = {}) {
     <div class="done-col">
       <div class="act-row">${devBadge(group)}${terminBtn}${action}</div>
       <button type="button" class="icon-btn done-btn ${allDone ? "on" : ""}" title="${esc(tip.done)}" aria-label="${esc(tip.done)}"
-        aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">✓</button>
-      ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}${helpBtnHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔</button></div>`}
+        aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">✓<span class="btn-lbl">${esc(btnLbl().done)}</span></button>
+      ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}${helpBtnHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔<span class="btn-lbl">${esc(btnLbl().fail)}</span></button></div>`}
     </div>
   </div>`;
 }
@@ -15657,6 +15670,9 @@ document.addEventListener("change", event => {
 // (pripne se tik pod zgornjo vrstico z gumbi – njena višina je na telefonu/PC različna)
 (function () {
   const bar = document.querySelector(".topbar"); if (!bar) return;
+  const hdr = document.querySelector("header");
+  const setH = () => { if (hdr) document.documentElement.style.setProperty("--hdr-h", hdr.offsetHeight + "px"); };   // 18.12.2026: pripeta glava
+  setH(); if (hdr && window.ResizeObserver) new ResizeObserver(() => { setH(); set(); }).observe(hdr);
   const set = () => { const sticky = getComputedStyle(bar).position === "sticky" || getComputedStyle(bar).position === "fixed";
     document.documentElement.style.setProperty("--topbar-h", (sticky ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).top) || 0) : 0) + "px"); };   // 16.12.2026: + zamik zgornje vrstice (iPad kot aplikacija: pod uro/baterijo)
   set();
@@ -16060,7 +16076,7 @@ function quotaGoneUpdate(e, curIds, doneIds, today) {
   e.inf = e.inf || {}; e.gone = e.gone || {};
   e.ids.forEach(id => {
     const x = TICKETS.find(t => t.id === id);
-    if (x) e.inf[id] = `${x.address.split(",")[0]}|${x.unit || ""}|${kindTag(x)}`;
+    if (x) e.inf[id] = `${x.address.split(",")[0]}|${x.unit || ""}|${kindTag(x)}|${(x.address.split(",")[1] || "").trim()}`;   // 18.12.2026: + PLZ/kraj (okraj v Arhivu)
     if (curIds.has(id) || doneIds.has(id)) delete e.gone[id];
     else if (!e.gone[id]) e.gone[id] = today;
   });
@@ -16080,7 +16096,7 @@ function qxItem(id, s) {
   const x = TICKETS.find(t => t.id === id);
   if (x) return {id, a: x.address.split(",")[0], u: x.unit || "", k: kindTag(x)};
   const inf = s && s.inf && s.inf[id];
-  if (inf) { const [a, u, k] = inf.split("|"); return {id, a, u, k: k || "➕"}; }
+  if (inf) { const [a, u, k, pz] = inf.split("|"); return {id, a, u, k: k || "➕", pz: pz || ""}; }
   const lk = Object.keys(yearLog).find(k => k.startsWith(`d|${id}|`));
   const e = lk ? yearLog[lk] : null;
   return {id, a: e ? String(e.a || "").split(",")[0] : id, u: e ? e.u || "" : "", k: (e && e.k) || "➕"};
@@ -16092,7 +16108,8 @@ function quotaParts(k) {
   if (s && s.ids) {
     const first = new Set(s.firstIds || s.ids.slice(0, s.first || 0));
     [...new Set(s.ids)].filter(id => !first.has(id)).forEach(id => plus.push(qxItem(id, s)));
-    Object.keys(s.gone || {}).forEach(id => minus.push(Object.assign(qxItem(id, s), {d: s.gone[id]})));
+    const doneLog = new Set(Object.keys(yearLog).filter(kk => kk.startsWith("d|")).map(kk => kk.split("|")[1]));   // 18.12.2026: kasneje vpisano kot opravljeno → ni več »odvzeto«
+    Object.keys(s.gone || {}).filter(id => !doneLog.has(id)).forEach(id => minus.push(Object.assign(qxItem(id, s), {d: s.gone[id], qk: k})));
   } else if (s && s.last > s.first) for (let i = s.first; i < s.last; i++) plus.push({a: "", u: "", k: "➕"});   // stari zapis: samo število
   Object.entries(yearLog).forEach(([key, e]) => {
     if (e.t !== "d" || e.pm !== 0 || !(e.d || "").startsWith(k)) return;
@@ -16116,6 +16133,48 @@ function qxListHTML(items, minus) {
   return chips + items.filter(x => x.a).map(x => `<div class="qx-item"${x.id && TICKETS.some(tk => tk.id === x.id) ? ` data-goto="${esc(x.id)}"` : ""}><span class="qx-k">${esc(minus ? "➖" : (x.k || "➕").replace(/^(😇|➕)(?=.)/u, "$1 "))}</span>` +
     `<span class="qx-a">${esc(x.a)}${x.u ? " – " + esc(x.u) : ""}</span>${x.d ? `<small>${esc(x.d.slice(8, 10) + "." + x.d.slice(5, 7) + ".")}</small>` : ""}</div>`).join("");
 }
+// 18.12.2026: Arhiv → Mesečna kvota → okraj: klik na ○ = naprava opravljena danes (pozabljena / napačna kljukica); Razveljavi vrne
+function quotaTickDone(id, qk) {
+  const dt = localDateStr(new Date());
+  remember();
+  const q = quotaState(), s = q.months[qk], it = qxItem(id, s);
+  if (TICKETS.some(x => x.id === id)) { completed[id] = dt; yearLogIgnore.delete(`d|${id}|${dt}`); try { saveLogIgnore(); } catch (e) {} save(); }
+  else {
+    yearLog[`d|${id}|${dt}`] = {t: "d", id, d: dt, a: (it.a || "") + (it.pz ? ", " + it.pz : ""), u: it.u || "", f: "", m: 60, pm: Number(String(qk).slice(5, 7)) || 0, k: ""};
+    yearLogIgnore.delete(`d|${id}|${dt}`); try { saveLogIgnore(); } catch (e) {}
+    saveYearLog();
+  }
+  renderAll();
+  try { showToast(`✓ ${words().toastDone}: ${it.a}${it.u ? " – " + it.u : ""}`); } catch (e) {}
+}
+function tickTip(un) { return (un ? {sl: "Klik: odstrani kljukico (naprava spet odprta)", de: "Klick: Haken entfernen (wieder offen)", en: "Click: remove tick (open again)", hr: "Klik: ukloni kvačicu (opet otvoreno)"}
+  : {sl: "Klik: opravljeno (danes)", de: "Klick: erledigt (heute)", en: "Click: done (today)", hr: "Klik: obavljeno (danas)"})[lang()] || ""; }
+// ✓ → ○: kljukica odstranjena (kot odkljukanje v planu); naprava, ki je ni več na listi, gre nazaj med »Odvzeto z liste«
+function quotaTickUndo(lk, qk) {
+  const e = yearLog[lk]; if (!e) return;
+  const id = lk.split("|")[1];
+  remember();
+  delete yearLog[lk]; yearLogIgnore.add(lk); try { saveLogIgnore(); } catch (e2) {}
+  if (completed[id] === e.d) delete completed[id];
+  const q = quotaState(), s = q.months[qk];
+  if (s && s.ids && s.ids.includes(id) && !TICKETS.some(x => x.id === id)) {
+    s.gone = s.gone || {}; s.inf = s.inf || {};
+    if (!s.gone[id]) s.gone[id] = localDateStr(new Date());
+    if (!s.inf[id]) { const p = String(e.a || "").split(","); s.inf[id] = `${p[0]}|${e.u || ""}|${e.k || ""}|${(p[1] || "").trim()}`; }
+    try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch (e2) {}
+  }
+  saveYearLog(); save(); renderAll();
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-quntick]"); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  quotaTickUndo(b.dataset.quntick, b.dataset.qk);
+}, true);
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-qtick]"); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  quotaTickDone(b.dataset.qtick, b.dataset.qk);
+}, true);
 function qxStatHTML() {
   const W = qxWords(), k = localDateStr(new Date()).slice(0, 7), r = quotaParts(k);
   const op = id => !!($(id) && $(id).open);
@@ -16232,7 +16291,7 @@ function monthDistricts(qk) {
     const x = TICKETS.find(t => t.id === id);
     const g = get(x && x.district ? x.district : ofAddr(e.a));
     g.d++;
-    g.items.push({id: x ? x.id : "", a: String(e.a || "").split(",")[0], u: e.u || (x ? x.unit : "") || "", ok: true, dt: e.d || ""});
+    g.items.push({id: x ? x.id : "", a: String(e.a || "").split(",")[0], u: e.u || (x ? x.unit : "") || "", ok: true, dt: e.d || "", lk: id.startsWith("arch:") ? "" : k});
   });
   TICKETS.filter(x => !completed[x.id] && quotaKey(x, today) === qk).forEach(x => {
     const g = get(x.district || ofAddr(x.address));
@@ -16248,12 +16307,19 @@ function monthDistrictHTML(qk) {
   const L = {sl: ["Okraj", "opravljeno", "odprto", "Ni podatkov za ta mesec.", "naprav"], de: ["Bezirk", "erledigt", "offen", "Keine Daten für diesen Monat.", "Anlagen"],
     en: ["District", "done", "open", "No data for this month.", "devices"], hr: ["Okrug", "obavljeno", "otvoreno", "Nema podataka za ovaj mjesec.", "uređaja"]}[lang()];
   const rows = monthDistricts(qk), pdf = gutPdfExtras()[qk] || [];
+  const goneIt = (() => { try { return quotaParts(qk).minus; } catch (e) { return []; } })();
+  const G = {sl: "➖ Odvzeto z liste (brez kljukice)", de: "➖ Von der Liste entfernt (ohne Haken)", en: "➖ Removed from the list (not ticked)", hr: "➖ Oduzeto sa spiska (bez kvačice)"}[lang()];
   const P = {sl: "📄 Iz PDF-jev (pregledano, ni bilo na listi)", de: "📄 Aus PDFs (geprüft, nicht auf der Liste)", en: "📄 From PDFs (inspected, not on the list)", hr: "📄 Iz PDF-ova (pregledano, nije bilo na spisku)"}[lang()];
-  const pdfHTML = pdf.length ? `<div class="q-pdf"><b>${esc(P)}: ${pdf.length}</b>` +
-    pdf.map(x => `<div><span>${esc(x.a)}</span><small>${esc(x.d.slice(8, 10) + "." + x.d.slice(5, 7) + ".")}</small></div>`).join("") + `</div>` : "";
+  const pdfHTML = (pdf.length ? `<div class="q-pdf"><b>${esc(P)}: ${pdf.length}</b>` +
+    pdf.map(x => `<div><span>${esc(x.a)}</span><small>${esc(x.d.slice(8, 10) + "." + x.d.slice(5, 7) + ".")}</small></div>`).join("") + `</div>` : "") +
+    (goneIt.length ? `<div class="q-gone"><b>${esc(G)}: ${goneIt.length}</b>` + goneIt.map(x => `<div class="qd-it"><button type="button" class="qd-k qd-tick" title="${esc(tickTip())}" data-qtick="${esc(x.id)}" data-qk="${esc(qk)}">○</button>` +
+      `<span class="qd-a">${esc(x.a)}${x.u ? " – " + esc(x.u) : ""}</span></div>`).join("") + `</div>` : "");
   if (!rows.length) return `<div class="q-dist">${pdfHTML || `<p class="muted">${esc(L[3])}</p>`}</div>`;
   // 17.12.2026: vsak okraj ima število naprav; klik na okraj odpre naslove (✓ opravljeno / ○ odprto)
-  const item = x => `<div class="qd-it ${x.ok ? "ok" : ""}"${x.id && TICKETS.some(tk => tk.id === x.id) ? ` data-goto="${esc(x.id)}"` : ""}><span class="qd-k">${x.ok ? "✓" : "○"}</span>` +
+  // 18.12.2026: klik na ○ → datum + ✓ Opravljeno (pozabljena / napačna kljukica)
+  const item = x => `<div class="qd-it ${x.ok ? "ok" : ""}"${x.id && TICKETS.some(tk => tk.id === x.id) ? ` data-goto="${esc(x.id)}"` : ""}>` +
+    (x.ok ? (x.lk ? `<button type="button" class="qd-k qd-tick" title="${esc(tickTip(1))}" data-quntick="${esc(x.lk)}" data-qk="${esc(qk)}">✓</button>` : `<span class="qd-k">✓</span>`)
+      : !x.id ? `<span class="qd-k">○</span>` : `<button type="button" class="qd-k qd-tick" title="${esc(tickTip())}" data-qtick="${esc(x.id)}" data-qk="${esc(qk)}">○</button>`) +
     `<span class="qd-a">${esc(x.a)}${x.u ? " – " + esc(x.u) : ""}</span>${x.dt ? `<small>${esc(x.dt.slice(8, 10) + "." + x.dt.slice(5, 7) + ".")}</small>` : ""}</div>`;
   return `<div class="q-dist"><div class="qd-row qd-head"><span>${esc(L[0])}</span><span>${esc(L[4])}</span><span>✓ ${esc(L[1])}</span><span>${esc(L[2])}</span></div>` +
     rows.map(([k, v]) => { const dk = qk + "|" + k; return `<details class="qd-det" data-qd="${esc(dk)}" ${qdOpen.has(dk) ? "open" : ""}><summary class="qd-row"><span><i class="qd-ar"></i>${esc(k)}<i class="qd-bar"><i style="width:${Math.round(v.d / Math.max(1, v.d + v.o) * 100)}%"></i></i></span>` +
@@ -17223,6 +17289,11 @@ function stbHTML(e) {
 // Odkljukano si zapomnimo (z morebitnim ⛔), da polje ostane vidno in se da kljukico vzeti nazaj
 // (pisarna sporoči »deluje«, na terenu pa ne dela → odkljukaš nazaj, ⛔ se vrne).
 // 18.12.2026: 😇 gumb na napravi z liste – označi / odznači »dobrodelno (prevzeto od sodelavca)«; ne šteje v tempo, v bilanci pod 😇
+// 18.12.2026: napisi na gumbih v Dnevnem planu (iPad/PC – dovolj prostora); na telefonu in na seznamu samo ikone
+function btnLbl() {
+  return {sl: {rm: "Iz plana", done: "Opravljeno", fail: "Razjasnitev"}, de: {rm: "Aus dem Plan", done: "Erledigt", fail: "Klärungsbedarf"},
+    en: {rm: "Out of plan", done: "Done", fail: "Clarify"}, hr: {rm: "Iz plana", done: "Obavljeno", fail: "Razjašnjenje"}}[lang()] || {rm: "", done: "", fail: ""};
+}
 function helpBtnHTML(group) {
   const ids = group.filter(x => !x.manual && !x.fromCal).map(x => x.id);
   if (!ids.length) return "";
@@ -19307,7 +19378,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "18.12.2026 15:13";
+const APP_VER = "18.12.2026 15:44";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
