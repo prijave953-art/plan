@@ -1115,6 +1115,39 @@
   .qd-ar { font-style: normal; } .qd-ar::before { content: "▸ "; } .qd-det[open] .qd-ar::before { content: "▾ "; }
   .qd-list { margin: 2px 0 6px 12px; padding-left: 6px; border-left: 2px solid #c9d4e1; }
   .qd-it { display: flex; gap: 6px; align-items: baseline; padding: 1px 0; }
+  .icon-btn.note-btn { position: relative; opacity: .5; filter: grayscale(1); }
+  .icon-btn.note-btn.old { opacity: .8; filter: none; }
+  .icon-btn.note-btn.has { opacity: 1; filter: none; background: #fff1d6 !important; border-color: #f0a830 !important; }
+  .note-btn .nb-n { position: absolute; top: -6px; right: -6px; background: #e8890c; color: #fff; font-size: .62rem; min-width: 15px; height: 15px; line-height: 15px; border-radius: 8px; text-align: center; padding: 0 3px; }
+  .plan-box .note-btn { display: none !important; }   /* 18.12.2026: uporabnik – zapiski niso v Dnevnem planu */
+  .dn-line { background: #fff6e3; border-left: 3px solid #f0a830; border-radius: 6px; padding: 3px 8px; margin: 3px 0; font-size: .84rem; color: #5a3d00; cursor: pointer; overflow-wrap: anywhere; }
+  .dn-win { max-width: 560px; }
+  .dn-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #e3e8ee; }
+  .dn-head > b { flex: none; white-space: nowrap; display: inline; }
+  .dn-head .dn-addr { flex: 1 1 auto; min-width: 0; color: #5d6b7a; font-size: .9rem; }
+  html body .dn-head .dn-x { flex: none; width: auto !important; min-width: 0 !important; min-height: 0 !important; padding: 2px 6px !important; border: 0; background: none; font-size: 1.1rem; cursor: pointer; }
+  .dn-body { overflow: auto; padding: 8px 14px; flex: 1; }
+  .dn-it { border: 1px solid #f0d49a; background: #fffaf0; border-radius: 9px; padding: 7px 10px; margin: 6px 0; }
+  .dn-it.ok { border-color: #cfe6d3; background: #f3faf4; opacity: .8; }
+  .dn-meta { font-size: .78rem; color: #6b7785; }
+  .dn-open { color: #b06a00; font-weight: 700; }
+  .dn-t { margin: 3px 0 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dn-act { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dn-new { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid #e3e8ee; }
+  .dn-new textarea { width: 100%; font: inherit; border: 1px solid #c9d3dd; border-radius: 8px; padding: 6px 8px; resize: vertical; }
+  .wh-box { border: 1.5px solid #9cc3e6; background: #f4f9fe; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; }
+  .wh-h { display: block; color: #12345a; margin-bottom: 4px; }
+  .wh-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 4px 0; border-top: 1px solid #e1ebf5; font-size: .88rem; }
+  .wh-row[data-goto], .wh-row[data-dwgo] { cursor: pointer; }
+  .wh-row[data-goto]:hover .wh-a, .wh-row[data-dwgo]:hover .wh-a { text-decoration: underline; }
+  .wh-a { flex: 1 1 12em; min-width: 0; font-weight: 600; color: #12345a; }
+  .wh-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .wh-t { font-size: .76rem; padding: 1px 7px; border-radius: 9px; background: #e8eef4; color: #33475b; white-space: nowrap; }
+  .wh-t.wh-done { background: #e3f3e6; color: #1f6b2c; }
+  .wh-t.wh-plan { background: #fff1d6; color: #7a4d00; }
+  .wh-t.wh-term { background: #dcecff; color: #0b4f9c; }
+  .wh-t.wh-fail { background: #fde4e4; color: #a12020; }
+  .wh-t.wh-note { background: #fff1d6; color: #7a4d00; cursor: pointer; white-space: normal; }
   .qd-it[data-goto] { cursor: pointer; }
   html body .qd-it .qd-tick { all: unset; flex: none; width: 1em; font: inherit; color: #5d6b7a; cursor: pointer; text-align: left; }   /* enako kot navaden ○/✓, samo klikljiv */
   html body .qd-it.ok .qd-tick { color: #2e7d32; }
@@ -14332,6 +14365,7 @@ function ticketHTML(group, options = {}) {
     <div class="ticket-info">
       ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => helpCat(x)) ? ` <span class="badge manual-badge">${mdBadgeTxt(group)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
       ${fromCal ? calAlertHTML(calEv(group.find(x => x.fromCal)), t.notOnListLong) + mdEvBtn(calEv(group.find(x => x.fromCal))) : ""}
+      ${devNoteLine(group)}
       <div>${customerText} · ${districtText} · ${esc(typeName)} · ${count}</div>
       <div class="muted">${t.factory}: ${esc(group.map(x => x.factory).join(", "))} · ${t.monthShort}: <span class="urg-month">${monthText}</span>${specialOrder ? ` · ${esc(specialOrder)}` : ""}${distanceKm(first) !== null ? ` · ~${Math.round(distanceKm(first))} km` : ""}</div>
       ${options.action === "undoAdd" ? `<span class="badge in-plan">✓ ${t.inPlanBadge}</span>` : ""}
@@ -14344,7 +14378,7 @@ function ticketHTML(group, options = {}) {
       ${group.some(isExcluded) ? `<span class="badge alert">⚠ ${esc(t.coordReason)}</span>` : ""}
     </div>
     <div class="done-col">
-      <div class="act-row">${devBadge(group)}${terminBtn}${action}</div>
+      <div class="act-row">${devNoteBtn(group)}${devBadge(group)}${terminBtn}${action}</div>
       <button type="button" class="icon-btn done-btn ${allDone ? "on" : ""}" title="${esc(tip.done)}" aria-label="${esc(tip.done)}"
         aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">✓<span class="btn-lbl">${esc(btnLbl().done)}</span></button>
       ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}${helpBtnHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔<span class="btn-lbl">${esc(btnLbl().fail)}</span></button></div>`}
@@ -15382,7 +15416,62 @@ document.addEventListener("toggle", event => {
     try { localStorage.setItem("inspectionPlanner_overdueOpen", event.target.open ? "1" : "0"); } catch (e) {}
   }
 }, true);
+// 18.12.2026: iskanje → »🔍 Kje je«: vsak zadetek (tudi opravljen, v planu, v terminu) z mestom, kjer je naprava
+function whereWords() {
+  return {sl: {title: "Kje je", done: "opravljeno", plan: "v planu", termin: "termin", fail: "razjasnitev", later: "kasneje / naslednje leto", list: "na seznamu", gone: "ni več na listi", more: "še {n} zadetkov – natančneje vpiši"},
+    de: {title: "Wo ist es", done: "erledigt", plan: "im Plan", termin: "Termin", fail: "Klärungsbedarf", later: "später / nächstes Jahr", list: "auf der Liste", gone: "nicht mehr auf der Liste", more: "noch {n} Treffer – genauer suchen"},
+    en: {title: "Where is it", done: "done", plan: "in plan", termin: "appointment", fail: "to clarify", later: "later / next year", list: "on the list", gone: "no longer on the list", more: "{n} more hits – refine the search"},
+    hr: {title: "Gdje je", done: "obavljeno", plan: "u planu", termin: "termin", fail: "razjašnjenje", later: "kasnije / sljedeća godina", list: "na spisku", gone: "više nije na spisku", more: "još {n} pogodaka – preciznije upiši"}}[lang()] || {};
+}
+function renderWhere() {
+  let box = document.getElementById("whereBox");
+  const sug = document.getElementById("suggestions");
+  if (!box && sug) { box = document.createElement("div"); box.id = "whereBox"; sug.parentNode.insertBefore(box, sug); }
+  if (!box) return;
+  const q = $("search").value.trim();
+  if (!q) { box.innerHTML = ""; box.hidden = true; return; }
+  const W = whereWords(), dm = d => d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." : "";
+  const op = otherPlanned(), inCur = new Set(plan.map(x => x.id));
+  const qn = q.toLowerCase(), hits = TICKETS.filter(x => x && (matchesSearch(x) || dnOf(x).some(n => n.t.toLowerCase().includes(qn)))).sort(compareTickets);   // + besedilo 📝 zapiska
+  const rows = hits.map(x => {
+    const tags = [];
+    let go = "";
+    if (completed[x.id]) tags.push(`<span class="wh-t wh-done">✓ ${esc(W.done)} ${esc(dm(completed[x.id]))}</span>`);
+    if (inCur.has(x.id)) { tags.push(`<span class="wh-t wh-plan">📋 ${esc(W.plan)} · ${esc(dayHeadingText(curPD))}</span>`); go = curPD; }
+    else if (op.has(x.id)) { const d = op.get(x.id); tags.push(`<span class="wh-t wh-plan">📋 ${esc(W.plan)} · ${esc(dayHeadingText(d))}</span>`); go = d; }
+    const ev = !completed[x.id] && nextTermin(x);
+    if (ev) tags.push(`<span class="wh-t wh-term">📅 ${esc(W.termin)} ${esc(dm(ev.date))}${ev.time ? " " + esc(ev.time) : ""}</span>`);
+    if (!completed[x.id] && failActive(x)) tags.push(`<span class="wh-t wh-fail">⛔ ${esc(W.fail)}</span>`);
+    if (!completed[x.id] && !go && isLater(x)) tags.push(`<span class="wh-t">📆 ${esc(W.later)}</span>`);
+    const hc = helpCat(x); if (hc) tags.push(`<span class="wh-t">${hc === "extra" ? "➕" : "😇"}</span>`);
+    const dnN = dnOf(x); if (dnN.length) { const o = dnN.filter(n => !n.ok); tags.push(`<span class="wh-t wh-note" data-dnote="${esc(x.id)}">📝 ${o.length ? esc(o[o.length - 1].t.slice(0, 40)) + (o[o.length - 1].t.length > 40 ? "…" : "") : dnN.length}</span>`); }
+    if (!tags.length || (tags.length === 1 && hc)) tags.unshift(`<span class="wh-t">📄 ${esc(W.list)}${x.district ? " · " + esc(x.district) : ""}</span>`);
+    const attr = go ? ` data-dwgo="${esc(go)}"` : completed[x.id] ? "" : ` data-goto="${esc(x.id)}"`;
+    return `<div class="wh-row"${attr}><span class="wh-a">${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</span><span class="wh-tags">${tags.join("")}</span></div>`;
+  });
+  // opravljene, ki jih ni več na listi (letni dnevnik)
+  const ql = q.toLowerCase(), seen = new Set(hits.map(x => x.id));
+  Object.entries(yearLog).forEach(([k, e]) => {
+    if (e.t !== "d") return; const id = k.split("|")[1];
+    if (seen.has(id) || !(`${e.a} ${e.u} ${e.f}`.toLowerCase().includes(ql))) return; seen.add(id);
+    rows.push(`<div class="wh-row"><span class="wh-a">${esc(String(e.a || "").split(",")[0])}${e.u ? " – " + esc(e.u) : ""}</span><span class="wh-tags"><span class="wh-t wh-done">✓ ${esc(W.done)} ${esc(dm(e.d))}</span><span class="wh-t">${esc(W.gone)}</span></span></div>`);
+  });
+  // 📝 zapiski naprav, ki jih ni več na listi
+  const liveKeys = new Set(TICKETS.map(x => dnKey(x)));
+  Object.entries(dnLoad()).forEach(([k, en]) => {
+    if (liveKeys.has(k) || !en || !Array.isArray(en.n) || !en.n.length) return;
+    if (!(`${en.a} ${en.u} ${k} ${en.n.map(n => n.t).join(" ")}`.toLowerCase().includes(ql))) return;
+    const last = en.n[en.n.length - 1];
+    rows.push(`<div class="wh-row"><span class="wh-a">${esc(en.a || "")}${en.u ? " – " + esc(en.u) : ""}</span><span class="wh-tags"><span class="wh-t">${esc(W.gone)}</span><span class="wh-t wh-note wh-note-full">📝 ${esc(dnDm(last.d))}: ${esc(last.t)}${en.n.length > 1 ? ` (+${en.n.length - 1})` : ""}</span></span></div>`);
+  });
+  if (!rows.length) { box.innerHTML = ""; box.hidden = true; return; }
+  const MAX = 25;
+  box.hidden = false;
+  box.innerHTML = `<div class="wh-box"><b class="wh-h">🔍 ${esc(W.title)} <small>(${rows.length})</small></b>${rows.slice(0, MAX).join("")}` +
+    (rows.length > MAX ? `<p class="muted">${esc(W.more.replace("{n}", rows.length - MAX))}</p>` : "") + `</div>`;
+}
 function renderSuggestions() {
+  try { renderWhere(); } catch (e) {}
   const t = words();
   const list = candidates();
   // dodane v tej seji prikažemo naprej na istem mestu (z gumbom Razveljavi)
@@ -17311,6 +17400,64 @@ window.toggleHelp = (ids, on) => {
   lcSave(lc);
   renderAll();
 };
+// 18.12.2026: 📝 zapiski pri napravi (dogovor z monterjem ipd.) – vezani na tov. št. (sicer naslov + enota), ostanejo čez liste in leta
+const DN_KEY = "inspectionPlanner_devNotes";
+function dnLoad() { try { return JSON.parse(localStorage.getItem(DN_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function dnSave(o) { try { localStorage.setItem(DN_KEY, JSON.stringify(o)); } catch (e) {} try { touchLocal(); } catch (e) {} }
+function dnKey(x) { const f = String((x && x.factory) || "").trim(); return f ? "F:" + f : "A:" + String((x && x.address) || "").split(",")[0].trim().toLowerCase() + "|" + String((x && x.unit) || "").trim().toLowerCase(); }
+function dnOf(x) { const e = dnLoad()[dnKey(x)]; return e && Array.isArray(e.n) ? e.n : []; }
+function dnOpen(group) { return group.reduce((s, x) => s + dnOf(x).filter(n => !n.ok).length, 0); }
+function dnWords() {
+  return {sl: {insp: "Pregled", btn: "Zapiski k napravi (npr. dogovor z monterjem)", title: "📝 Zapiski", ph: "npr. Z monterjem dogovorjeno: … zamenja do …", save: "Shrani", close: "Zapri", ok: "✓ urejeno", reopen: "spet odpri", del: "Izbriši", delQ: "Izbrišem ta zapisek?", none: "Še ni zapiskov.", open: "odprto"},
+    de: {insp: "Prüfung", btn: "Notizen zur Anlage (z. B. Absprache mit Monteur)", title: "📝 Notizen", ph: "z. B. Mit Monteur vereinbart: … tauscht bis …", save: "Speichern", close: "Schließen", ok: "✓ erledigt", reopen: "wieder öffnen", del: "Löschen", delQ: "Diese Notiz löschen?", none: "Noch keine Notizen.", open: "offen"},
+    en: {insp: "Inspection", btn: "Notes for the device (e.g. agreement with the technician)", title: "📝 Notes", ph: "e.g. Agreed with technician: … replaces by …", save: "Save", close: "Close", ok: "✓ resolved", reopen: "reopen", del: "Delete", delQ: "Delete this note?", none: "No notes yet.", open: "open"},
+    hr: {insp: "Pregled", btn: "Bilješke uz uređaj (npr. dogovor s monterom)", title: "📝 Bilješke", ph: "npr. Dogovoreno s monterom: … mijenja do …", save: "Spremi", close: "Zatvori", ok: "✓ riješeno", reopen: "ponovo otvori", del: "Obriši", delQ: "Obrisati ovu bilješku?", none: "Još nema bilježaka.", open: "otvoreno"}}[lang()] || {};
+}
+// datum zapiska = dan pregleda (kljukica); če naprava še ni opravljena, danes
+function dnInspDate(id) {
+  if (typeof completed[id] === "string") return completed[id];
+  const lk = Object.keys(yearLog).filter(k => k.startsWith(`d|${id}|`)).sort().pop();
+  return lk ? lk.split("|")[2] : localDateStr(new Date());
+}
+function dnDm(d) { return d ? d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : ""; }
+function devNoteBtn(group) {
+  const all = group.reduce((s, x) => s + dnOf(x).length, 0), open = dnOpen(group), W = dnWords();
+  return `<button type="button" class="icon-btn note-btn ${open ? "has" : all ? "old" : ""}" title="${esc(W.btn)}" aria-label="${esc(W.btn)}" data-dnote="${esc(group.map(x => x.id).join(","))}">📝${open ? `<b class="nb-n">${open}</b>` : ""}</button>`;
+}
+function devNoteLine(group) {
+  const open = []; group.forEach(x => dnOf(x).forEach(n => { if (!n.ok) open.push(n); }));
+  if (!open.length) return "";
+  open.sort((a, b) => b.d.localeCompare(a.d));
+  return `<div class="dn-line" data-dnote="${esc(group.map(x => x.id).join(","))}">⏰ 📝 <b>${esc(dnWords().insp)} ${esc(dnDm(open[0].d))}:</b> ${esc(open[0].t)}${open.length > 1 ? ` <small>(+${open.length - 1})</small>` : ""}</div>`;
+}
+function dnRender(ids) {
+  const W = dnWords(), group = ids.split(",").map(id => TICKETS.find(x => x.id === id)).filter(Boolean); if (!group.length) return;
+  let ov = document.getElementById("dnOv");
+  if (!ov) { ov = document.createElement("div"); ov.id = "dnOv"; ov.className = "aw-ov dn-ov"; document.body.appendChild(ov); }
+  const x0 = group[0], list = [];
+  group.forEach(x => dnOf(x).forEach((n, i) => list.push({x, n, i})));
+  list.sort((a, b) => b.n.d.localeCompare(a.n.d));
+  ov.innerHTML = `<div class="aw-win dn-win" role="dialog"><div class="dn-head"><b>${esc(W.title)}</b><span class="dn-addr">${esc(x0.address.split(",")[0])}${x0.unit ? " – " + esc(x0.unit) : ""}</span><button type="button" class="dn-x" data-dnclose="1" aria-label="${esc(W.close)}">✕</button></div>` +
+    `<div class="dn-body">${list.length ? list.map(({x, n, i}) => `<div class="dn-it ${n.ok ? "ok" : ""}"><div class="dn-meta"><b>${esc(W.insp)} ${esc(dnDm(n.d))}</b>${n.ok ? ` · ${esc(W.ok)} ${esc(dnDm(n.ok))}` : ` · <span class="dn-open">${esc(W.open)}</span>`}${group.length > 1 && x.unit ? ` · ${esc(x.unit)}` : ""}</div><div class="dn-t">${esc(n.t)}</div>` +
+      `<div class="dn-act"><button type="button" class="small" data-dnok="${esc(x.id)}|${i}">${esc(n.ok ? W.reopen : W.ok)}</button><button type="button" class="small dn-del" data-dndel="${esc(x.id)}|${i}">🗑 ${esc(W.del)}</button></div></div>`).join("") : `<p class="muted">${esc(W.none)}</p>`}</div>` +
+    `<div class="dn-new"><textarea id="dnText" rows="3" maxlength="600" placeholder="${esc(W.ph)}"></textarea><button type="button" class="primary" data-dnsave="${esc(ids)}">${esc(W.save)}</button></div></div>`;
+  ov.dataset.ids = ids; ov.hidden = false;
+}
+function dnUpd(id, fn) { const x = TICKETS.find(t => t.id === id); if (!x) return; const all = dnLoad(), k = dnKey(x); const e = all[k] || {a: x.address.split(",")[0], u: x.unit || "", n: []}; e.a = x.address.split(",")[0]; e.u = x.unit || ""; fn(e.n); if (e.n.length) all[k] = e; else delete all[k]; dnSave(all); }
+document.addEventListener("click", ev => {
+  const t = ev.target; if (!t.closest) return;
+  const open = t.closest("[data-dnote]");
+  if (open) { ev.preventDefault(); ev.stopPropagation(); dnRender(open.dataset.dnote); return; }
+  const ov = document.getElementById("dnOv"); if (!ov || ov.hidden || !ov.contains(t)) return;
+  if (t.closest("[data-dnclose]") || t === ov) { ov.hidden = true; renderAll(); return; }
+  const sv = t.closest("[data-dnsave]");
+  if (sv) { const txt = (document.getElementById("dnText").value || "").trim(); if (!txt) return; sv.dataset.dnsave.split(",").forEach(id => { const d = dnInspDate(id); dnUpd(id, n => n.push({d, t: txt})); }); dnRender(ov.dataset.ids); return; }
+  const ok = t.closest("[data-dnok]");
+  if (ok) { const [id, i] = ok.dataset.dnok.split("|"); dnUpd(id, n => { if (n[+i]) { if (n[+i].ok) delete n[+i].ok; else n[+i].ok = localDateStr(new Date()); } }); dnRender(ov.dataset.ids); return; }
+  const del = t.closest("[data-dndel]");
+  if (del) { askConfirm(dnWords().delQ).then(yes => { if (!yes) return; const [id, i] = del.dataset.dndel.split("|"); dnUpd(id, n => n.splice(+i, 1)); dnRender(ov.dataset.ids); }); return; }
+}, true);
+document.addEventListener("click", ev => { const ov = document.getElementById("dnOv"); if (ov && !ov.hidden && ev.target === ov) { ov.hidden = true; renderAll(); } });
 const INOP_KEY = "inspectionPlanner_inOp";
 function inOpState() { try { return JSON.parse(localStorage.getItem(INOP_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function inOpHTML(group) {
@@ -19378,7 +19525,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "18.12.2026 15:44";
+const APP_VER = "18.12.2026 16:14";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
