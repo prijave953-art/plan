@@ -363,6 +363,20 @@
   .leave-top .vac-of { font-size: .78em; font-weight: 500; color: #5b6b85; }
   .leave-top small { display: block; font-size: .62rem; font-weight: 500; color: #5b6b85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .leave-top.neg { color: #a32d2d; }
+  /* 18.12.2026: 🎯 Tempo – naprave na dan do konca leta */
+  .tempo-top.bad { background: #fdecea; border-color: #e58c8c; color: #a12626; }
+  .tempo-top .tp-num { font-weight: 800; }
+  .tempo-panel { position: fixed; z-index: 60; top: 110px; left: 50%; transform: translateX(-50%); width: min(520px, 94vw); max-height: 78vh; overflow: auto; box-sizing: border-box; padding: 10px 12px; border: 1px solid #c9ced6; border-radius: 12px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.22); font-size: .85rem; }
+  .tempo-panel .tp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: .95rem; }
+  .tempo-panel .tp-sec { margin: 8px 0; }
+  .tempo-panel ul { margin: 3px 0 0; padding-left: 18px; }
+  .tempo-panel .tp-tab { border-collapse: collapse; margin-top: 4px; width: 100%; }
+  .tempo-panel .tp-tab th, .tempo-panel .tp-tab td { padding: 3px 8px; border-bottom: 1px solid #eceff3; text-align: left; }
+  .tempo-panel .tp-tab tr.off td { color: #5b6b85; background: #f6f8fb; }
+  .tempo-panel .tp-tab tr.full td:last-child { color: #a12626; }
+  .tempo-panel .tp-bad { color: #a12626; font-weight: 700; }
+  .tempo-panel .tp-sug { padding: 8px 10px; border-radius: 8px; background: #f3f7fd; border: 1px solid #d6e4fb; }
+  .tempo-panel .tp-days > summary { cursor: pointer; }
   dialog#leaveDialog { width: min(420px, 94vw); padding: 16px; border: 0; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
   dialog#leaveDialog::backdrop { background: rgba(0,0,0,.4); }
   #leaveDialog h3 { margin: 0 0 8px; font-size: 1rem; color: var(--ca-navy); }
@@ -765,6 +779,8 @@
   .md-row small { display: block; color: var(--muted, #5d6b7a); }
   .md-row small.md-dup { color: #b71c1c; font-weight: 600; }
   .badge.manual-badge { background: #fff4e0; color: #8a4b00; border: 1px solid #f0c27a; }
+  .icon-btn.help-btn { opacity: .45; filter: grayscale(1); }
+  .icon-btn.help-btn.on { opacity: 1; filter: none; background: #fff4e0; border-color: #f0c27a; }
   .stb-chk { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; padding: 3px 10px; border: 1px solid #c62828; border-radius: 999px; font-size: .8rem; font-weight: 600; color: #8e1b1b; background: #fff; cursor: pointer; }
   .stb-chk input { width: 16px; height: 16px; margin: 0; }
   /* 17.12.2026: »🔧 V obratovanju« spodaj desno ob ⛔, velikost kot polje s postajami (dev-hs) */
@@ -772,6 +788,7 @@
   .stb-chk.inop-chk input, .done-col .stb-chk.inop-chk input[type="checkbox"] { width: 12px !important; height: 12px !important; margin: 0 !important; }
   .done-col .stb-chk.inop-chk { padding: 0 6px; line-height: 1.3; min-height: 0; }
   .plan-box .stb-chk.inop-chk { display: none; }
+  .plan-box .help-btn:not(.on) { display: none; }
   .stb-chk.on { border-color: #2e7d32; color: #1f5f22; background: #e3f1e4; }
   .termin-free.stb-done { border-color: #2e7d32 !important; background: #eef8ef !important; animation: none !important; }
   .tl-inplan { font-weight: 500; color: #1f5f22; }
@@ -1155,7 +1172,8 @@
   }
   /* 14.12.2026: iPad/PC – Dnevni plan čez 2 stolpca, v višini »Opravljeno – tedenski pregled« */
   @media (min-width: 761px) {
-    .filters { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; align-items: start; }
+    /* 18.12.2026: grid-template-rows auto 1fr – dolg odprt »Opravljeno« (levi stolpec čez 2 vrsti) ne raztegne več zgornje vrste → ni praznega pasu nad planom */
+    .filters { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-rows: auto 1fr; align-items: start; }
     .filters > .stack { display: contents; }
     .filters > :first-child { grid-column: 1; grid-row: 1 / span 2; }
     .filters .side-tools { grid-column: 2; grid-row: 1; }
@@ -1171,13 +1189,32 @@
   .ticket.next-year { outline: 1.5px dashed #8a94a6; outline-offset: -3px; background: #f6f7f9; }
   .ticket.next-year .ticket-info { opacity: .78; }
   #askText { white-space: pre-line; }
-  .badge.ny-badge { background: #eeedfe; color: #3c3489; font-weight: 600; }
+  /* 18.12.2026: 2027 utripa s sijem okoli – besedilo ves čas polno vidno */
+  .badge.ny-badge { background: #1f5fbf; color: #fff; font-weight: 700; animation: nyPulse 1.4s ease-in-out infinite; }
+  @keyframes nyPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(31, 95, 191, 0); } 50% { box-shadow: 0 0 0 4px rgba(31, 95, 191, .45); } }
+  .ny-sec > summary { border-radius: 8px; animation: nyText 1.4s ease-in-out infinite; }
+  @keyframes nyText { 0%, 100% { background: transparent; } 50% { background: #d6e4fb; } }
+  .late-warn { margin: 2px 0 4px; padding: 3px 8px; border-radius: 6px; background: #fdecea; color: #a12626; font-size: .8rem; font-weight: 700; }
+  .cx-late { color: #a12626; }
+  .cx-add { display: block; width: 100%; margin: 6px 0 2px; border: 1.5px dashed #1f5fbf !important; background: #f3f7fd !important; color: #1f5fbf !important; font-weight: 600; }
+  .ny-sec { margin: 14px 0 6px; border: 1.5px dashed #1f5fbf; border-radius: 12px; padding: 0 8px 6px; background: #f3f7fd; }
+  .ny-sec > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 6px; font-weight: 700; color: #1f5fbf; }
+  .ny-sec > summary::-webkit-details-marker { display: none; }
+  .ny-mon { margin: 6px 0; border: 1px solid #c7d7f3; border-radius: 10px; background: #fff; padding: 0 6px 4px; }
+  .ny-mon > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 6px; font-weight: 700; color: #1f2a44; text-transform: capitalize; }
+  .ny-mon > summary .count { text-transform: none; font-weight: 600; color: #1f5fbf; }
+  .ny-mon > summary::-webkit-details-marker { display: none; }
+  .ny-mon > summary::before { content: "▸"; margin-right: 4px; color: #1f5fbf; }
+  .ny-mon[open] > summary::before { content: "▾"; }
+  .ny-sec > summary::before { content: "▸"; margin-right: 4px; }
+  .ny-sec[open] > summary::before { content: "▾"; }
   /* 📊 mesečna kvota in 📍 poročila po okrajih (4.12.) */
   .quota-stat > summary, .gut-dist > summary, .quota-m > summary { cursor: pointer; list-style: none; }
   .quota-stat > summary::-webkit-details-marker, .gut-dist > summary::-webkit-details-marker, .quota-m > summary::-webkit-details-marker { display: none; }
   .quota-stat > summary, .gut-dist > summary { font-weight: 500; color: var(--ca-text, #1d2733); }
   /* meni Mesec: odprto (odebeljeno) · opravljeno, zaključeni meseci, nova naprava (4.12.) */
-  #monthPanel .mq, .sp-mp .mq { display: grid; grid-template-columns: 18px minmax(0, 1fr) minmax(3em, auto) minmax(4.6em, auto); align-items: center; gap: 6px; }
+  #monthPanel .mq, .sp-mp .mq { display: grid !important; grid-template-columns: 18px minmax(0, 1fr) 54px 72px; align-items: center; gap: 6px; padding: 5px 4px !important; font-size: .85rem; }
+  #monthPanel .mq > span:nth-child(2), .sp-mp .mq > span:nth-child(2) { white-space: nowrap; overflow-wrap: normal !important; }
   /* 9.12.2026: glava ostane vidna med drsenjem; oznake (pretekel mesec, nova naprava, +N) v drugi vrstici pod mesecem */
   #monthPanel, .sp-mp { position: relative; }
   #monthPanel .msel-all, .sp-mp .msel-all { position: sticky; top: 0; z-index: 2; background: #fff; }
@@ -1196,6 +1233,21 @@
   #monthPanel .mq-tag, .sp-mp .mq-tag { font-size: .66rem; color: #8a96a3; white-space: nowrap; }
   #monthPanel .mq-tag.mq-new, .sp-mp .mq-tag.mq-new { color: #a32d2d; font-weight: 600; }
   #monthPanel .mq-tag.mq-ny, .sp-mp .mq-tag.mq-ny { color: #3c3489; }
+  #monthPanel .mq-open .mq-ny, .sp-mp .mq-open .mq-ny { font-size: .7em; margin-right: 3px; font-weight: 400; }
+  #monthPanel .mq-ny-open, .sp-mp .mq-ny-open { color: #1f5fbf !important; }
+  /* 18.12.2026: meni po mesecu dovolj visok za vseh 12 mesecev + Skupaj (brez pomikanja) */
+  .sug-chips .sp-dd .checklist.sp-mp, .dropdown-panel #monthPanel.checklist, #monthPanel { max-height: none; overflow: visible; }
+  #monthPanel .mq-head, .sp-mp .mq-head { border-bottom: 1px solid #c9d3de; padding-bottom: 3px; margin-bottom: 2px; }
+  #monthPanel .mq-head .mq-h, .sp-mp .mq-head .mq-h { font-size: .72rem; font-weight: 700; text-align: right; }
+  #monthPanel .mq-h-open, .sp-mp .mq-h-open { color: var(--ca-text, #1d2733); }
+  #monthPanel .mq-h-done, .sp-mp .mq-h-done { color: #2e7d32 !important; }
+  #monthPanel .mq-tot .mq-done, .sp-mp .mq-tot .mq-done { font-weight: 700; }
+  #monthPanel .mq-done, .sp-mp .mq-done { text-align: right; }
+  #monthPanel .mq .mq-open.mq-okd, .sp-mp .mq .mq-open.mq-okd { color: #2e7d32; }
+  #monthPanel .mq .mq-open.mq-soon, .sp-mp .mq .mq-open.mq-soon { color: #d9822b; }
+  #monthPanel .mq .mq-open.mq-late, .sp-mp .mq .mq-open.mq-late { color: #8b1a1a; }
+  #monthPanel .mq-yr, .sp-mp .mq-yr { color: #1f5fbf; font-weight: 700; }
+  #monthPanel .mq-tot, .sp-mp .mq-tot { border-top: 1px solid #d5dde6; margin-top: 4px; padding-top: 5px; font-weight: 700; }
   #monthPanel .mq-extra, .sp-mp .mq-extra { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--ca-line, #dde3ea); font-size: .72rem; color: #5b2a86; }
   .dropdown.month-due > summary { background: #fcebeb !important; border-color: #a32d2d !important; color: #791f1f !important; animation: custPulse 1.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .dropdown.month-due > summary { animation: none; } }
@@ -1343,7 +1395,7 @@
   .district-head .count { font-size: .8rem; font-weight: 500; opacity: .9; white-space: nowrap; }
   /* Vrsta termina iz liste (📌 / 👷 / 📢 + ⏳ / ✅) */
   .termin-kind { white-space: nowrap; }
-  .badge.termin-note { color: #0f4c81; background: #e3effb; font-weight: 500; }
+  .badge.termin-note { color: #374151; background: #f1f3f5; border: 1px solid #d5d9de; font-weight: 500; }   /* 18.12.2026: status s liste = samo info (sivo) */
   /* Barva po roku pregleda: debel levi rob + oznaka "⏳ do 31.03." */
   /* Močnejše barvanje (30.11.): debel rob + rahlo obarvano ozadje kartice + večja oznaka roka in obarvan mesec.
      Korak nazaj: skripte\verzije\template_pred_mocnejsim_barvanjem.html */
@@ -1505,6 +1557,7 @@
     <button id="workdaysTop" type="button" class="workdays-top">🗓️</button>
     <button id="vacTop" type="button" class="leave-top">🏖️</button>
     <button id="otTop" type="button" class="leave-top">⏱</button>
+    <button id="tempoTop" type="button" class="leave-top tempo-top">🎯</button>
   </div>
   <div class="topbar-lang">
     <label for="language" id="languageLabel">Jezik</label>
@@ -12179,6 +12232,12 @@ function fixListTexts() { TICKETS.forEach(x => { if (x) { x.note = fixListText(x
 // Ko je naprava na uradni listi (ista oznaka, tov. št. ali naslov + Zusatz), uradna prepiše ročno dodano.
 function mdLoad() { try { return JSON.parse(localStorage.getItem("inspectionPlanner_manualDevices") || "[]") || []; } catch (e) { return []; } }
 function mdSave(list) { try { localStorage.setItem("inspectionPlanner_manualDevices", JSON.stringify(list)); } catch (e) {} }
+// 18.12.2026: 😇/➕ oznaka na napravi Z LISTE (prevzeto od sodelavca ali ročni vnos, ki je kasneje prišel na listo) – id → "charity" | "extra"
+var LC_CACHE = null;
+function lcLoad() { if (!LC_CACHE) { try { LC_CACHE = JSON.parse(localStorage.getItem("inspectionPlanner_listCat") || "{}") || {}; } catch (e) { LC_CACHE = {}; } } return LC_CACHE; }
+function lcSave(o) { LC_CACHE = o; try { localStorage.setItem("inspectionPlanner_listCat", JSON.stringify(o)); } catch (e) {} try { touchLocal(); } catch (e) {} }
+// 😇 / ➕ / "" za katerokoli napravo (ročno dodano ali z liste)
+function helpCat(x) { if (!x) return ""; if (x.manual) return x.cat === "extra" ? "extra" : "charity"; return lcLoad()[x.id] || ""; }
 const mdNorm = s => String(s || "").toLowerCase().replace(/ß/g, "ss").replace(/strasse|str\./g, "str").replace(/[^a-z0-9äöü]/g, "");
 function mergeManualDevices() {
   for (let i = TICKETS.length - 1; i >= 0; i--) if (TICKETS[i] && TICKETS[i].manual) TICKETS.splice(i, 1);
@@ -12188,7 +12247,10 @@ function mergeManualDevices() {
   list.forEach(m => {
     const o = off.find(x => x.id === m.id || (m.factory && String(x.factory) === String(m.factory)) ||
       (x.plz === m.plz && mdNorm(x.address.split(",")[0]) === mdNorm(m.address.split(",")[0]) && mdNorm(x.unit) === mdNorm(m.unit)));
-    if (o) { if (o.id !== m.id) remap[m.id] = o.id; } else keep.push(m);
+    if (o) {
+      if (o.id !== m.id) remap[m.id] = o.id;
+      const lc = lcLoad(); if (!lc[o.id]) { lc[o.id] = m.cat === "extra" ? "extra" : "charity"; lcSave(lc); }   // oznaka 😇/➕ ostane na napravi z liste
+    } else keep.push(m);
   });
   if (keep.length !== list.length) mdSave(keep);
   keep.forEach(m => {
@@ -13174,7 +13236,11 @@ function customerOptions() {
   }).sort((a, b) => (a.dl ? 0 : 1) - (b.dl ? 0 : 1) || (a.dl && b.dl ? (a.dl.d || "9").localeCompare(b.dl.d || "9") : 0) || a.value.localeCompare(b.value));
 }
 const multiOptions = {customers: customerOptions,
-  month: () => MONTHS[lang()].map((name, i) => ({value: String(i + 1), label: name}))};
+  // 18.12.2026: mesec, ki ima samo naprave za naslednje leto → z letnico (npr. »januar 2027«); ko pride to leto, letnica izgine
+  month: () => MONTHS[lang()].map((name, i) => ({value: String(i + 1), label: name + monthYearTag(i + 1)}))};
+function monthYearTag(m) {
+  try { const r = monthQuota(m); return r.ny > 0 && !r.open ? " " + (new Date().getFullYear() + 1) : ""; } catch (e) { return ""; }
+}
 const multiAllLabel = {customers: () => words().allCustomers, month: () => words().allMonths};
 function cdBtn() { const W = cdWords(); return `<button type="button" class="cd-open" data-cdopen="1">⚙ ${esc(W.btn)} (${custDl().list.length}) – ${esc(W.edit)} …</button>`; }
 function fillMulti(id) {
@@ -13410,9 +13476,10 @@ function hasTermin(ticket) {
 function terminKind(note) {
   const n = String(note || "");
   if (!/termin|verst(ä|ae|a)ndigung/i.test(n)) return null;
-  const icon = /verst(ä|ae|a)ndigung/i.test(n) ? "📢" : /\bMB\b/.test(n) ? "👷" : "📌";
-  const state = /angefordert|erforderlich|ausständig/i.test(n) ? "⏳" : /best(ä|ae|a)tigt|erfolgt/i.test(n) ? "✅" : "";
-  return {icon, state, label: icon + state};
+  // 18.12.2026: status s liste je samo info – samo vrsta (Termin / Termin + MB / Verständigung), brez ⏳/✅; Termin = 📅
+  const ver = /verst(ä|ae|a)ndigung/i.test(n), mb = !ver && /\bMB\b/.test(n);
+  const icon = ver ? "📢" : mb ? "👷" : "📅";
+  return {icon, state: "", label: icon, name: ver ? "Verständigung" : mb ? "Termin + MB" : "Termin"};
 }
 // Abnahme (prevzem): "Abnahme…", "Erstprüfung", "Auwae" / "AuWä" – v listi zapisano tudi polno kot
 // "die Prüfung nach (un)wesentlicher Änderung"; iščemo v Auftragsart in v opombi.
@@ -13776,7 +13843,17 @@ function termKey(ticket, date) { const ev = outlookOn(ticket, date).map(e => e.t
 let autoSkip = new Set();
 try { autoSkip = new Set(JSON.parse(localStorage.getItem("inspectionPlanner_autoSkip") || "[]")); } catch (e) {}
 function saveAutoSkip() { const now = localDateStr(new Date()); try { localStorage.setItem("inspectionPlanner_autoSkip", JSON.stringify([...autoSkip].filter(k => (k.split("|")[1] || "") >= now))); } catch (e) {} }
-function skipTermin(ids) { let n = 0; ids.forEach(id => { const x = TICKETS.find(y => y.id === id); const k = x && termKey(x, curPD); if (k && !autoSkip.has(k)) { autoSkip.add(k); n++; } }); if (n) saveAutoSkip(); }
+function skipTermin(ids) { let n = 0; ids.forEach(id => { const x = TICKETS.find(y => y.id === id); const k = x && (termKey(x, curPD) || `${x.id}|${curPD}|sib`); if (k && !autoSkip.has(k)) { autoSkip.add(k); n++; } }); if (n) saveAutoSkip(); }
+// 18.12.2026: ob terminu gredo v plan tudi ostale odprte naprave na ISTEM naslovu (dvigala, vrata, KFZ, Hebebühne …):
+// samo tekoče leto, brez ⛔ / problema s liste (razen »🔧 V obratovanju«), ne če so planirane na drug dan ali odstranjene (✕)
+function terminSiblings(x, date, complex) {
+  const cst = coordState(), io = inOpState(), op = otherPlanned();
+  // kompleks = ista ulica + ista hišna številka, drugačna črka (28 / 28a / 28b …) – devAddrKey šteje samo številko
+  const xk = complex ? devAddrKey(x.address, x.plz) : "";
+  return TICKETS.filter(y => y.id !== x.id && (complex ? y.address !== x.address && !!xk && devAddrKey(y.address, y.plz) === xk : y.address === x.address) && !y.fromCal && !completed[y.id] && !isNextYear(y, date) && !failed[y.id] &&
+    !(isExcluded(y) && !io[y.id] && !(cst[y.id] && cst[y.id].ok)) && !(EVENT_MATCH.get(y.id) || []).some(e => e.date >= localDateStr(new Date())) &&
+    !(op.has(y.id) && op.get(y.id) !== date) && (complex || !autoSkip.has(`${y.id}|${date}|sib`)));   // gumb za kompleks se vrne tudi po odstranitvi
+}
 // na dan termina naprava sama v dnevni plan (ob uri termina); zaključen dan in odstranjeni termini ne
 function autoTerminPlan() {
   if (!plans || curPD === null) return;
@@ -13787,6 +13864,10 @@ function autoTerminPlan() {
     const k = termKey(x, e.date); if (!k || autoSkip.has(k)) return;
     if (e.date === curPD) { if (!plan.some(p => p.id === x.id)) { plan.push(x); ch = true; } }
     else if (!(plans[e.date] || []).includes(x.id)) { plans[e.date] = (plans[e.date] || []).concat(x.id); ch = true; }
+    terminSiblings(x, e.date).forEach(y => {
+      if (e.date === curPD) { if (!plan.some(p => p.id === y.id)) { plan.push(y); ch = true; } }
+      else if (!(plans[e.date] || []).includes(y.id)) { plans[e.date] = (plans[e.date] || []).concat(y.id); ch = true; }
+    });
   });
   if (ch) save();
 }
@@ -13830,6 +13911,7 @@ function addressDeadline(ticket, date) {
 function addressHasTermin(ticket) {
   return TICKETS.some(x => x.address === ticket.address && hasTermin(x));
 }
+function monthPicked(x) { return multi.month.size > 0 && multi.month.has(String(Number(x.month))); }
 function compareTickets(a, b) {
   const nya = isNextYear(a) ? 1 : 0, nyb = isNextYear(b) ? 1 : 0;   // naprave za naslednje leto na konec
   if (nya !== nyb) return nya - nyb;
@@ -13849,8 +13931,7 @@ function compareTickets(a, b) {
   // 1. Bezirk (izbrani → sosednji → ostali)
   if (ra.districtTier !== rb.districtTier) return ra.districtTier - rb.districtTier;
   // 1b. Termini (Termin bestätigt / Termin und MB ...) na čelu skupine – velja za cel naslov (naprave naslova skupaj)
-  const ta = addressHasTermin(a), tb = addressHasTermin(b);
-  if (ta !== tb) return ta ? -1 : 1;
+  // 18.12.2026: status »Termin« s liste je samo info – ne premika več naslova na čelo okraja
   // 1c. Po roku pregleda: najprej rok potekel / rdeče, nato rumeno, na koncu zeleno.
   //     Rok velja za cel naslov (najbližji rok na naslovu), da Stiege ostanejo skupaj.
   const da = addressDeadline(a, date), db = addressDeadline(b, date);
@@ -13908,6 +13989,10 @@ function candidates() {
 //   (ne termini, ne druge lokacije); naprave se enakomerno razdelijo (17 = 6 + 6 + 5);
 // - ostali dnevi se polnijo po vrstnem redu predlogov.
 // Ali je izbran vsaj en filter (Bezirk, stranka ali mesec)? Brez filtra predloga ni.
+let nySecOpen = false;
+const nyMonOpen = new Set();
+document.addEventListener("toggle", ev => { const el = ev.target; if (el && el.matches && el.matches("details[data-nymon]")) { const m = Number(el.dataset.nymon); if (el.open) nyMonOpen.add(m); else nyMonOpen.delete(m); } }, true);
+document.addEventListener("toggle", ev => { if (ev.target && ev.target.matches && ev.target.matches("details[data-nysec]")) nySecOpen = ev.target.open; }, true);
 function hasActiveFilter() {
   return !!$("district").value || multi.customers.size > 0 || multi.month.size > 0;
 }
@@ -13992,7 +14077,7 @@ function proposal() {
   // Naprave, ki imajo v Outlooku termin na drug (poznejši) dan, ta dan ne predlagamo.
   // 17.12.2026: tudi »Potrebna uskladitev« z liste (außer Betrieb vorgefunden, Schlüssel fehlt …) ne gre v predlog, dokler ni »✓ Urejeno«
   const cst = coordState(), coordOpen = t => !t.fromCal && isExcluded(t) && !(cst[t.id] && cst[t.id].ok);
-  const list = candidates().filter(t => !bookedLater(t, date) && !isNextYear(t, date) && !failed[t.id] && !coordOpen(t));   // ⛔: ne v predlog, dokler ni urejeno
+  const list = candidates().filter(t => !bookedLater(t, date) && !isNextYear(t, date) && !isLater(t, date) && !failed[t.id] && !coordOpen(t));   // ⛔: ne v predlog, dokler ni urejeno
   // Termin na izbrani dan (Outlook ali vpisan) – tudi če je naprava že v planu.
   const planTermin = plan.find(t => outlookOn(t, date).length);
   const hasTerminToday = !!planTermin || list.some(t => outlookOn(t, date).length);
@@ -14047,7 +14132,7 @@ function proposal() {
     .map((ticket, index) => {
       const km = kmTo(ticket);
       // isti naslov kot izhodišče najprej, nato naslovi s statusom Termin v bližini, nato po razdalji
-      const d = seeds.some(s => s.address === ticket.address) ? -2 : (hasTermin(ticket) && km <= NEAR_KM ? -1 : km);
+      const d = seeds.some(s => s.address === ticket.address) ? -2 : km;   // 18.12.2026: status Termin s liste brez prednosti
       return {ticket, index, km, d, score: filterScore(ticket)};
     })
     // ob terminu / izbrani napravi: najprej najbližje; sicer imajo filtri prednost (v bližini)
@@ -14090,6 +14175,11 @@ function propRingsText() {
 function outlookBadges(group) {
   const date = $("date").value;
   const seen = new Set();
+  // 18.12.2026: naprava brez svojega termina, na naslovu pa je termin ta dan → »🔗 ob terminu 09:00«
+  if (!group.some(t => (EVENT_MATCH.get(t.id) || []).some(e => e.date === date))) {
+    const ev = TICKETS.filter(y => y.address === group[0].address && !group.includes(y)).flatMap(y => EVENT_MATCH.get(y.id) || []).filter(e => e.date === date).sort((a, b) => (a.time || "").localeCompare(b.time || ""))[0];
+    if (ev) return `<span class="badge outlook-today">🔗 ${esc({sl: "ob terminu", de: "beim Termin", en: "with appointment", hr: "uz termin"}[lang()] || "ob terminu")}${ev.time ? " " + esc(ev.time) : ""}</span>`;
+  }
   return group.flatMap(t => EVENT_MATCH.get(t.id) || [])
     .filter(e => e.date === date && !seen.has(e.date + e.time + e.title) && seen.add(e.date + e.time + e.title))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
@@ -14147,7 +14237,8 @@ function groupHTML(group, options = {}) {
     action = `<button class="small undo-add" onclick="undoAdd('${ids}')">↶ ${t.undo}</button>`;
   }
   const terminBtn = options.action && options.action !== "undoAdd" && group.some(needsTermin)
-    ? `<div class="termin-under"><button class="small" onclick="editTermin('${ids}')">🤝 ${t.terminAll}</button></div>` : "";
+    ? (() => { const k = group.map(x => terminKind(x.note)).find(Boolean);   // 18.12.2026: gumb pove vrsto termina
+        return `<div class="termin-under"><button class="small" onclick="editTermin('${ids}')">${k ? k.icon + " " + esc(t.terminAll.replace(/Termin|Appointment/, k.name)) : "🤝 " + t.terminAll}</button></div>`; })() : "";
   const u = urgencyOf(group, $("date").value);
   return `<div class="stg-group ${options.proposed ? "proposed" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="stg-head">
@@ -14189,7 +14280,8 @@ function ticketHTML(group, options = {}) {
   }
   // Gumb "🤝 Termin" je v desnem stolpcu levo ob gumbu "+" (ne več pod rokom)
   const terminBtn = options.action && options.action !== "undoAdd" && group.some(needsTermin)
-    ? `<button type="button" class="icon-btn termin-btn" title="${esc(tip.termin)}" aria-label="${esc(t.terminBtn)}" onclick="editTermin('${ids}')">🤝<span class="tb-label"> ${t.terminBtn}</span></button>` : "";
+    ? (() => { const k = group.map(x => terminKind(x.note)).find(Boolean);   // 18.12.2026: gumb pove vrsto termina (Termin / Termin + MB / Verständigung)
+        return `<button type="button" class="icon-btn termin-btn" title="${esc(tip.termin)}" aria-label="${esc(k ? k.name : t.terminBtn)}" onclick="editTermin('${ids}')">${k ? k.icon : "🤝"}<span class="tb-label"> ${esc(k ? k.name : t.terminBtn)}</span></button>`; })() : "";
 
   const stiegeBadge = !isStiege(first) ? "" : many
     ? `<span class="badge stiege">${group.length} ${t.stiegenMerged} · ${STIEGEN_AT_ADDRESS[first.address]} ${t.stiegenAt}</span>`
@@ -14212,7 +14304,7 @@ function ticketHTML(group, options = {}) {
   return `<div class="ticket ${doneClass} ${proposedClass} ${fromCal ? "from-cal" : ""} ${nyYear ? "next-year" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""} ${options.action === "pick" && group.every(x => proposalSkip.has(x.id)) ? "skipped" : ""}" data-tid="${ids}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="ticket-actions">${typeIconsHTML(group)}</div>
     <div class="ticket-info">
-      ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => x.manual) ? ` <span class="badge manual-badge">${mdBadgeTxt(group)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
+      ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => helpCat(x)) ? ` <span class="badge manual-badge">${mdBadgeTxt(group)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
       ${fromCal ? calAlertHTML(calEv(group.find(x => x.fromCal)), t.notOnListLong) + mdEvBtn(calEv(group.find(x => x.fromCal))) : ""}
       <div>${customerText} · ${districtText} · ${esc(typeName)} · ${count}</div>
       <div class="muted">${t.factory}: ${esc(group.map(x => x.factory).join(", "))} · ${t.monthShort}: <span class="urg-month">${monthText}</span>${specialOrder ? ` · ${esc(specialOrder)}` : ""}${distanceKm(first) !== null ? ` · ~${Math.round(distanceKm(first))} km` : ""}</div>
@@ -14220,7 +14312,7 @@ function ticketHTML(group, options = {}) {
       ${isLargeLocation(first) ? `<span class="badge large">${t.largeLoc}: ${esc(locationName(first))} – ${LOCATION_COUNT[locationKey(first)]} ${t.devices}</span>` : ""}
       ${outlookBadges(group)}
       ${notes.map(n => { const k = terminKind(n); return k
-        ? `<span class="badge termin-note">${k.label} ${esc(n)}</span>`
+        ? ""   /* 18.12.2026: vrsta termina je že ikona pred naslovom in na gumbu desno */
         : `<span class="badge warning">${esc(n)}</span>`; }).join("")}
       ${unique(group.map(x => x.info)).map(n => `<div class="info-note">ℹ ${esc(n)}</div>`).join("")}
       ${group.some(isExcluded) ? `<span class="badge alert">⚠ ${esc(t.coordReason)}</span>` : ""}
@@ -14229,7 +14321,7 @@ function ticketHTML(group, options = {}) {
       <div class="act-row">${devBadge(group)}${terminBtn}${action}</div>
       <button type="button" class="icon-btn done-btn ${allDone ? "on" : ""}" title="${esc(tip.done)}" aria-label="${esc(tip.done)}"
         aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">✓</button>
-      ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔</button></div>`}
+      ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}${helpBtnHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔</button></div>`}
     </div>
   </div>`;
 }
@@ -14539,7 +14631,7 @@ function renderManualMenu() {
           (mdLinkOpen === m.id ? `<div class="md-link-list">${mdFree.map(e => `<button type="button" data-mdlinkto="${esc(m.id)}" data-k="${esc(evKey(e))}"><b>${esc(formatDateShort(e.date))} ${esc(e.time || "")}</b> <small>${esc((e.title || "").slice(0, 70))}</small></button>`).join("")}</div>` : "") : "");
   }).join("");
 }
-function mdBadgeTxt(g) { const m = g.find(x => x.manual); return m && m.cat === "extra" ? "➕ " + esc(mdWords().badgeX) : "😇 " + esc(mdWords().badge); }
+function mdBadgeTxt(g) { const m = g.find(x => helpCat(x)); return helpCat(m) === "extra" ? "➕ " + esc(mdWords().badgeX) : "😇 " + esc(mdWords().badge); }
 function mdCatWords() {
   return {sl: {l: "Kaj je to", charity: "😇 Dobrodelno delo (pomoč drugim)", extra: "➕ Dodatno delo (moje območje)", hist: "📂 Iz tvojega arhiva (klik izpolni):", last: "zadnjič"},
     de: {l: "Art der Arbeit", charity: "😇 Ehrenamt (Hilfe für andere)", extra: "➕ Zusatzarbeit (mein Gebiet)", hist: "📂 Aus deinem Archiv (Klick füllt aus):", last: "zuletzt"},
@@ -15337,7 +15429,8 @@ function renderSuggestions() {
   }
   // 14.12.2026: 📅 Termini naslednjih dni (do 14 dni) – na vrhu; »+« doda v plan dneva termina
   const laterOf = x => (EVENT_MATCH.get(x.id) || []).filter(e => e.date > today).sort((p, q) => (p.date + (p.time || "")).localeCompare(q.date + (q.time || "")))[0];
-  const lim14 = addDaysStr(today, 14), opl = otherPlanned();
+  // 18.12.2026: samo 7 dni naprej in samo tekoče leto (januarski termini šele s 1.1.)
+  const lim7 = addDaysStr(today, 7), lim14 = lim7 < `${today.slice(0, 4)}-12-31` ? lim7 : `${today.slice(0, 4)}-12-31`, opl = otherPlanned();
   const terminLater = TICKETS.filter(x => !completed[x.id] && !terminTopIds.has(x.id) && !outlookOn(x, today).length && laterOf(x) && laterOf(x).date <= lim14)   // 16.12.2026: tudi planirane in »ni na listi«
     .sort((p, q) => (laterOf(p).date + (laterOf(p).time || "")).localeCompare(laterOf(q).date + (laterOf(q).time || "")) || compareTickets(p, q));
   if (terminLater.length) {
@@ -15443,8 +15536,14 @@ function renderSuggestions() {
     // 2. Ostale naprave po Bezirkih: vsak Bezirk svoj naslov (izbrani → sosednji → ostali po PLZ);
     //    znotraj Bezirka ostane vrstni red (termin, rok …).
     const rest = groupTickets(listWithAdded.filter(x => !proposedIds.has(x.id) && !shownWithProposal.has(x.id) && !overdueIds.has(x.id) && !(terminTopIds.has(x.id) && !nextTermin(x)) && !addedTopIds.has(x.id)), proposedIds);   // 16.12.2026: termin tudi v Bezirku
+    // 18.12.2026: naprave za naslednje leto v svoj zaprt razdelek na dnu – zgoraj samo tekoče leto
+    const nyRest0 = rest.filter(g => g.every(x => isNextYear(x) && !completed[x.id] && !inPlan(x)));
+    // + naprave za naslednje leto, ki so še »kasneje« (okno se še ni začelo, npr. februar) – da vidiš vse mesece s številom
+    const nyIn = new Set(nyRest0.flat().map(x => x.id));
+    const nyLater = TICKETS.filter(x => !x.fromCal && !x.manual && !completed[x.id] && !inPlan(x) && !proposedIds.has(x.id) && isNextYear(x) && !nyIn.has(x.id) && !terminTopIds.has(x.id) && !rest.some(g => g.includes(x)) && matchesCustomers(x));
+    const nyRest = nyRest0.concat(groupTickets(nyLater.sort(compareTickets), proposedIds));
     const byDistrict = new Map();
-    rest.forEach(group => {
+    rest.filter(g => !nyRest.includes(g)).forEach(group => {
       const d = group[0].district || "—";
       if (!byDistrict.has(d)) byDistrict.set(d, []);
       byDistrict.get(d).push(group);
@@ -15452,6 +15551,7 @@ function renderSuggestions() {
     const tierOf = d => Math.min(...byDistrict.get(d).map(g => rank(g[0]).districtTier));
     const districtsInOrder = [...byDistrict.keys()].sort((a, b) =>
       tierOf(a) - tierOf(b) || districtLabel(a).localeCompare(districtLabel(b), undefined, {numeric: true}));
+    const nyAt = html.length;   // 18.12.2026: sem gre razdelek naslednjega leta, če je izbran njegov mesec (na vrh, pred okraje)
     if (districtsInOrder.length) html += `<div class="rest-title">${esc(t.restTitle)}</div>`;
     districtsInOrder.forEach(d => {
       const groups = byDistrict.get(d);
@@ -15464,6 +15564,36 @@ function renderSuggestions() {
         html += groupHTML(group, {proposed: proposedIds.has(ticket.id), action: inPlan(ticket) ? "undoAdd" : "add", full});
       });
     });
+    if (nyRest.length) {
+      const before = html; html = "";
+      const nyY = Math.max(...nyRest.flat().map(x => inspYear(x)));
+      const nyN = nyRest.reduce((n, g) => n + g.length, 0);
+      const W = {sl: "Za leto", de: "Für das Jahr", en: "For", hr: "Za godinu"}[lang()] || "Za leto";
+      // 18.12.2026: izbran mesec naslednjega leta v »po mesecu« → razdelek in ta mesec se odpreta sama (leto ostane ločeno od okrajev)
+      const nyPicked = nyRest.some(g => g.some(monthPicked));
+      html += `<details class="ny-sec" data-nysec ${nySecOpen || nyPicked ? "open" : ""}><summary>📆 ${esc(W)} ${nyY} <span class="count">${nyN} ${esc(t.devices)}</span></summary>`;
+      // 18.12.2026: po mesecih (Prüfmonat) – vsak mesec svoj spustni meni s številom odprtih naprav in rokom (konec M+3)
+      const byM = new Map();
+      nyRest.forEach(g => { const m = Number(g[0].month) || 0; if (!byM.has(m)) byM.set(m, []); byM.get(m).push(g); });
+      const mName = m => m ? new Intl.DateTimeFormat(LOCALES[lang()] || "sl-SI", {month: "long"}).format(new Date(2000, m - 1, 15)) : "—";
+      const RW = {sl: "rok", de: "Frist", en: "due", hr: "rok"}[lang()] || "rok";
+      [...byM.keys()].sort((a, b) => a - b).forEach(m => {
+        const gs = byM.get(m), n = gs.reduce((s, g) => s + g.length, 0);
+        const due = m ? new Date(nyY, m + 3, 0) : null;   // zadnji dan meseca M+3
+        html += `<details class="ny-mon" data-nymon="${m}" ${nyMonOpen.has(m) || (multi.month.size > 0 && multi.month.has(String(m))) ? "open" : ""}><summary><span>${esc(mName(m))} ${nyY}</span><span class="count">${n} ${esc(t.devices)}${due ? ` · ${esc(RW)} ${formatDateShort(localDateStr(due))}` : ""}</span></summary>`;
+        const byD = new Map();
+        gs.forEach(g => { const d = g[0].district || "—"; if (!byD.has(d)) byD.set(d, []); byD.get(d).push(g); });
+        [...byD.keys()].sort((a, b) => districtLabel(a).localeCompare(districtLabel(b), undefined, {numeric: true})).forEach(d => {
+          const dg = byD.get(d);
+          html += `<div class="district-head"><span>📍 ${esc(districtLabel(d))}</span><span class="count">${dg.reduce((s, g) => s + g.length, 0)} ${esc(t.devices)}</span></div>`;
+          dg.forEach(g => { html += groupHTML(g, {proposed: false, action: "add", full}); });
+        });
+        html += `</details>`;
+      });
+      html += `</details>`;
+      // izbran mesec naslednjega leta → ves razdelek na vrh (ločeno od okrajev); sicer na dno
+      html = nyPicked ? before.slice(0, nyAt) + html + before.slice(nyAt) : before + html;
+    }
     $("suggestions").innerHTML = html;
   }
 
@@ -15584,11 +15714,33 @@ function renderPlan() {
   $("plan").innerHTML = plan.length
     ? scheduleStops().map(stop => {
         const head = `<div class="time-slot ${stop.booked ? "booked" : ""}">🕘 ${hhmm(stop.start)}–${hhmm(stop.start + stop.duration)}` +
-          (stop.booked ? ` · 📌 ${esc(t.terminFixed)}` : "") + `</div>`;
+          (stop.booked ? ` · 📌 ${esc(t.terminFixed)}` : "") + `</div>` +
+          // 18.12.2026: pred terminom je preveč dela → rdeče opozorilo z zamudo
+          (stop.late ? `<div class="late-warn">⚠ ${esc({sl: "Termin ob {t} – zamuda {m}", de: "Termin um {t} – Verspätung {m}", en: "Appointment at {t} – {m} late", hr: "Termin u {t} – kašnjenje {m}"}[lang()] || "").replace("{t}", hhmm(stop.start - stop.late)).replace("{m}", formatTime(stop.late))}</div>` : "");
         return head + groupTickets(stop.tickets).map(group => groupHTML(group, {action: "remove"})).join("");
       }).join("")
     : `<p class="muted">${t.noPlan}</p>`;
+  // 18.12.2026: termin na naslovu kompleksa → gumb »🏢 V kompleksu še n naprav – dodaj« (odločiš sam)
+  const d0 = $("date").value, inP = new Set(plan.map(x => x.id)), extra = [];
+  plan.filter(x => outlookOn(x, d0).length).forEach(x => terminSiblings(x, d0, true).forEach(y => { if (!inP.has(y.id) && !extra.includes(y)) extra.push(y); }));
+  if (extra.length) {
+    const W = {sl: ["V kompleksu še", "naprav", "dodaj", "gre v čas do termina ob", "do termina ob {t} je prostih samo {m}"], de: ["In der Anlage noch", "Geräte", "hinzufügen", "passt bis zum Termin um", "bis zum Termin um {t} nur {m} frei"], en: ["In the complex", "more devices", "add", "fits before appointment at", "only {m} free before appointment at {t}"], hr: ["U kompleksu još", "uređaja", "dodaj", "stane do termina u", "do termina u {t} slobodno samo {m}"]}[lang()] || ["V kompleksu še", "naprav", "dodaj", "gre v čas do termina ob", "do termina ob {t} je prostih samo {m}"];
+    // prosti čas takoj po terminu na tej lokaciji do naslednjega termina (z vožnjo)
+    const st = scheduleStops();
+    const firstT = st.find(s => s.booked && s.tickets.some(x => outlookOn(x, d0).length && extra.some(y => devAddrKey(y.address, y.plz) === devAddrKey(x.address, x.plz))));
+    const nextB = firstT && st.filter(s => s.booked && s.start > firstT.start).sort((a, b) => a.start - b.start)[0];
+    const mins = extra.reduce((s, x) => s + minutesOf(x), 0);
+    const gap = nextB ? nextB.start - TRAVEL_MIN - (firstT.start + firstT.duration) : Infinity;
+    const info = !nextB ? "" : mins <= gap ? ` · ✓ ${esc(W[3])} ${hhmm(nextB.start)}`
+      : ` · <span class="cx-late">⚠ ${esc(W[4].replace("{t}", hhmm(nextB.start)).replace("{m}", formatTime(Math.max(0, gap))))}</span>`;
+    $("plan").insertAdjacentHTML("beforeend", `<button type="button" class="small cx-add" data-ids="${esc(extra.map(x => x.id).join(","))}" onclick="addComplex(this.dataset.ids)">🏢 ${esc(W[0])} ${extra.length} ${esc(W[1])} (${esc(formatTime(mins))}) – ${esc(W[2])}${info}</button>`);
+  }
 }
+window.addComplex = ids => {
+  remember();
+  ids.split(",").forEach(id => { const x = TICKETS.find(y => y.id === id); if (x && !plan.some(p => p.id === id)) plan.push(x); });
+  save(); renderAll();
+};
 // Opravljene naprave (kljukica). Iz predlogov izginejo; tu jih lahko vrnete nazaj.
 // Dnevni pregled opravljenih: po dnevih (datum, ko je bila naprava odkljukana), najnovejši zgoraj.
 function doneDate(ticket) { return typeof completed[ticket.id] === "string" ? completed[ticket.id] : ""; }
@@ -15840,7 +15992,8 @@ function kindTag(x) {
   if (!x) return "➕";
   const k = x.manual ? (x.kind && x.kind !== "regular" ? x.kind : "") : x.fromCal ? "cal" : isAbnahme(x) ? "auwae" : isSchulung(x) ? "aw" :
     /au(ss|ß)erordentlich/i.test(`${x.order || ""} ${x.note || ""}`) ? "ao" : /unfall/i.test(`${x.order || ""} ${x.note || ""}`) ? "unfall" : "";
-  return (x.manual ? (x.cat === "extra" ? "➕" : "😇") : "") + (k ? ({cal: "📅", auwae: "🏗️", aw: "🎓", ao: "AO", unfall: "Unfall"}[k]) : "") || (x.manual ? "" : "➕");
+  const hc = helpCat(x);
+  return (hc ? (hc === "extra" ? "➕" : "😇") : "") + (k ? ({cal: "📅", auwae: "🏗️", aw: "🎓", ao: "AO", unfall: "Unfall"}[k]) : "") || (x.manual ? "" : "➕");
 }
 function qxWords() {
   return {sl: {plus: "Dodatno", minus: "Odvzeto", plusM: "Dodatno ta mesec", charM: "Dobrodelno delo ta mesec", minusM: "Odvzeto z liste", none: "–",
@@ -15989,21 +16142,32 @@ function monthPanelHTML(set, allLabel) {
     de: ["offen", "erledigt", "vergangener Monat", "neues Gerät", "Erste Liste", "Monatsende", "Zusätzlich diesen Monat (Abnahmen, AW-Schulungen, Termine außerhalb der Liste)"],
     en: ["open", "done", "past month", "new device", "First list", "end of month", "Extra this month (acceptances, AW trainings, appointments not on the list)"],
     hr: ["otvoreno", "obavljeno", "prošli mjesec", "novi uređaj", "Prvi spisak", "kraj mjeseca", "Dodatno ovaj mjesec (prijemi, AW obuke, termini van spiska)"]}[lang()];
+  let totOpen = 0, totDone = 0;
   const rows = MONTHS[lang()].map((name, i) => {
     const m = i + 1, v = String(m), r = monthQuota(m);
+    const nyOnly = r.ny > 0 && !r.open;   // 18.12.2026: mesec samo z napravami za naslednje leto → število pod »odprto« (z letnico ob imenu)
+    totOpen += r.open + (nyOnly ? r.ny : 0); totDone += r.done;
+    // 18.12.2026: barva števila »odprto« po roku meseca (konec M+3, najkasneje 31.12.) – kot legenda na seznamu
+    const yNow = new Date().getFullYear(), dueD = new Date(Math.min(new Date(yNow, m + 3, 0).getTime(), new Date(yNow, 11, 31).getTime()));
+    const dLeft = Math.round((dueD - new Date(localDateStr(new Date()) + "T00:00:00")) / 864e5);
+    const dueCls = !r.open ? "" : dLeft < 0 ? "mq-late" : dLeft <= 31 ? "mq-soon" : "mq-okd";
     const tip = r.s && r.s.first != null ? `${L[4]} ${r.s.first} · ${L[5]} ${r.s.last}` : "";
     const tag = r.alert ? ` <small class="mq-tag mq-new">⚠ ${esc(L[3])}</small>` : r.frozen && (r.done || r.open) ? ` <small class="mq-tag">${esc(L[2])}</small>` : "";
     // pretekel mesec brez odprtih naprav na listi: samo prikaz, brez izbire (izbira se vrne, ko se na listi kaj pojavi)
-    const pick = !r.frozen || r.open > 0 || r.ny > 0 || set.has(v);
+    const pick = !r.frozen || r.open > 0 || r.ny > 0 || set.has(v);   // tudi z napravami za naslednje leto (filter jih pokaže zgoraj)
     const tagEl = pick ? "label" : "div";
     return `<${tagEl} class="mq ${r.alert ? "mq-alert" : r.frozen ? "mq-frozen" : ""} ${pick ? "" : "mq-nopick"}" ${tip ? `title="${esc(tip)}"` : ""}>` +
       (pick ? `<input type="checkbox" value="${v}" ${set.has(v) ? "checked" : ""}>` : `<span class="mq-cb"></span>`) +
-      `<span>${esc(name)}${tag}${r.ny ? ` <small class="mq-tag mq-ny">📆 +${r.ny}</small>` : ""}</span>` +
-      `<b class="mq-open">${r.open || (r.done ? 0 : "")}</b><span class="mq-done">${r.done || ""}</span></${tagEl}>`;
+      // 18.12.2026: naprave za naslednje leto se tu ne kažejo (so v razdelku »📆 Za leto …« na dnu seznama)
+      `<span>${esc(name)}${nyOnly ? ` <b class="mq-yr">${new Date().getFullYear() + 1}</b>` : ""}${tag}</span>` +
+      `<b class="mq-open ${nyOnly ? "mq-ny-open" : dueCls}">${nyOnly ? r.ny : r.open || (r.done ? 0 : "")}</b><span class="mq-done">${r.done || ""}</span></${tagEl}>`;
   }).join("");
   const x = extraThisMonth();
-  return `<label class="msel-all mq"><input type="checkbox" data-all ${set.size ? "" : "checked"}><span>${esc(allLabel)}</span><small class="mq-h">${esc(L[0])}</small><small class="mq-h">${esc(L[1])}</small></label>` +
-    rows + (x ? `<div class="mq-extra">${esc(L[6])}: <b>${x}</b></div>` : "");
+  const SUM = {sl: "Skupaj", de: "Gesamt", en: "Total", hr: "Ukupno"}[lang()] || "Skupaj";
+  // 18.12.2026: glava »meseci | odprto | opravljeno« v vrstici »Vsi meseci«; stolpci stalne širine → števila točno pod glavo
+  return `<label class="msel-all mq mq-head"><input type="checkbox" data-all ${set.size ? "" : "checked"}><span>${esc(allLabel)}</span><span class="mq-h mq-h-open">${esc(L[0])}</span><span class="mq-h mq-h-done">${esc(L[1])}</span></label>` +
+    rows + `<div class="mq mq-tot"><span class="mq-cb"></span><span>${esc(SUM)}</span><b class="mq-open">${totOpen}</b><span class="mq-done">${totDone || ""}</span></div>` +
+    (x ? `<div class="mq-extra">${esc(L[6])}: <b>${x}</b></div>` : "");
 }
 function monthAlert() { try { for (let m = 1; m <= 12; m++) if (monthQuota(m).alert) return true; } catch (e) {} return false; }
 function detailsOpen(id) { try { return localStorage.getItem("inspectionPlanner_open_" + id) === "1"; } catch (e) { return false; } }
@@ -16376,8 +16540,114 @@ window.addEventListener("load", () => { window.__mdLive = true; });
 document.addEventListener("toggle", e => { if (e.target && e.target.closest && e.target.closest("#stats")) { try { alignPlanBox(); } catch (er) {} } }, true);
 // 16.12.2026: spustni meni ob desnem robu (npr. »Radius« v nemščini na iPadu) se odpre v levo, da ne gleda čez zaslon
 document.addEventListener("toggle", e => { const d = e.target; if (!d || !d.open || !d.classList || !d.classList.contains("dropdown")) return; const p = d.querySelector(":scope > .dropdown-panel"); if (!p) return; p.style.left = ""; p.style.right = ""; const r = p.getBoundingClientRect(), W = document.documentElement.clientWidth; if (r.right > W - 4) { p.style.left = "auto"; p.style.right = "0"; } }, true);
+// 18.12.2026: 🎯 Tempo – koliko naprav na dan, da se izide do konca leta.
+// Štejejo: odprte naprave z liste za tekoče leto + termini iz Outlooka (tudi brez naprave na listi) do 31.12.
+// Ne štejejo: 😇/➕ (ročno dodane), naslednje leto, termin šele naslednje leto. Dnevi: delovni do 31.12. brez dopusta in ZA (Outlook);
+// zmogljivost: pon–čet TEMPO_MAX, petek TEMPO_FRI. Danes ne šteje, če je dan zaključen.
+const TEMPO_MAX = 5, TEMPO_FRI = 3;
+let tempoExpanded = false;
+function tempoInfo() {
+  const now = localDateStr(new Date()), y = now.slice(0, 4), end = `${y}-12-31`;
+  const vac = leaveDays(LEAVE_VAC_RE), za = leaveDays(LEAVE_OT_RE);
+  let d = dayClosed && dayClosed >= now ? nextWorkday(now) : now;
+  const days = [];
+  for (let guard = 0; d <= end && guard < 400; guard++) {
+    if (isWorkday(d) && !vac.has(d) && !za.has(d)) days.push(d);
+    const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + 1); d = localDateStr(x);
+  }
+  const capOf = x => new Date(x + "T12:00:00").getDay() === 5 ? TEMPO_FRI : TEMPO_MAX;
+  const cap = days.reduce((s, x) => s + capOf(x), 0);
+  // vsi delovni dnevi (tudi dopust/ZA) za tabelo
+  const allDays = []; let dd = dayClosed && dayClosed >= now ? nextWorkday(now) : now;
+  for (let guard = 0; dd <= end && guard < 400; guard++) { if (isWorkday(dd)) allDays.push(dd); const x = new Date(dd + "T12:00:00"); x.setDate(x.getDate() + 1); dd = localDateStr(x); }
+  const plannedOn = x => (x === curPD ? plan.map(p => p.id) : (plans && plans[x]) || []).filter(id => !completed[id]);
+  const table = allDays.map(x => ({d: x, off: vac.has(x) ? "vac" : za.has(x) ? "za" : "", max: vac.has(x) || za.has(x) ? 0 : capOf(x),
+    inPlan: plannedOn(x).length, termin: plannedOn(x).filter(id => { const tk = TICKETS.find(y => y.id === id); return tk && outlookOn(tk, x).length; }).length}));
+  const cst = coordState();
+  const devs = TICKETS.filter(x => {
+    if (completed[x.id] || x.manual || helpCat(x)) return false;   // 😇/➕ (tudi z liste) ne šteje v tempo
+    const ev = nextTermin(x);
+    if (x.fromCal) return !!ev && ev.date <= end;
+    if (isNextYear(x, now)) return false;
+    return !(ev && ev.date > end);
+  });
+  const prob = devs.filter(x => failActive(x) || (isExcluded(x) && !(cst[x.id] && cst[x.id].ok))).length;
+  const need = devs.length, avgMin = need ? devs.reduce((s, x) => s + minutesOf(x), 0) / need : 60;
+  const over = Math.max(0, need - cap), extraMin = Math.round(over * avgMin), perDayExtra = days.length ? Math.round(extraMin / days.length) : 0;
+  const per = days.length ? need / days.length : need;
+  const ratio = cap ? need / cap : (need ? 9 : 0);
+  const fromList = devs.filter(x => !x.fromCal).length, fromCal = devs.length - fromList;
+  const skipped = {charity: TICKETS.filter(x => !x.fromCal && !completed[x.id] && helpCat(x) === "charity").length, extra: TICKETS.filter(x => !x.fromCal && !completed[x.id] && helpCat(x) === "extra").length,
+    ny: TICKETS.filter(x => !x.fromCal && !x.manual && !completed[x.id] && isNextYear(x, now)).length};
+  return {need, prob, days: days.length, cap, per, over, extraMin, perDayExtra, cls: ratio <= .8 ? "ok" : ratio <= 1 ? "warn" : "bad",
+    fromList, fromCal, skipped, table, workdays: allDays.length, vacN: allDays.filter(x => vac.has(x)).length, zaN: allDays.filter(x => za.has(x)).length,
+    closedToday: !!(dayClosed && dayClosed >= now)};
+}
+function renderTempoTop() {
+  const b = document.getElementById("tempoTop"); if (!b) return;
+  const T = tempoInfo(), L = lang();
+  const W = {sl: {day: "dan", dev: "naprav", days: "dni", prob: "s problemom", over: "Z mejo {max} na dan (petek {fri}) ostane {n} naprav ≈ {h} → ≈ {m} dlje na dan", fits: "Z mejo {max} na dan (petek {fri}) gre: prostora za {c}", title: "Tempo do konca leta", none: "vse narejeno"},
+    de: {day: "Tag", dev: "Geräte", days: "Tage", prob: "mit Problem", over: "Mit max. {max} pro Tag (Freitag {fri}) bleiben {n} Geräte ≈ {h} → ≈ {m} länger pro Tag", fits: "Mit max. {max} pro Tag (Freitag {fri}) geht es: Platz für {c}", title: "Tempo bis Jahresende", none: "alles erledigt"},
+    en: {day: "day", dev: "devices", days: "days", prob: "with a problem", over: "With max {max} a day (Friday {fri}) {n} devices remain ≈ {h} → ≈ {m} longer per day", fits: "With max {max} a day (Friday {fri}) it fits: room for {c}", title: "Pace to year end", none: "all done"},
+    hr: {day: "dan", dev: "uređaja", days: "dana", prob: "s problemom", over: "S max. {max} dnevno (petak {fri}) ostaje {n} uređaja ≈ {h} → ≈ {m} duže dnevno", fits: "S max. {max} dnevno (petak {fri}) ide: mjesta za {c}", title: "Tempo do kraja godine", none: "sve obavljeno"}}[L] || {};
+  const per = String(T.per ? Math.ceil(T.per - 1e-9) : 0);   // 18.12.2026: okroglo, navzgor (da se izide)
+  const S = {sl: ["✓ gre", "⚠ tesno", "✗ ne gre"], de: ["✓ passt", "⚠ knapp", "✗ geht nicht"], en: ["✓ fits", "⚠ tight", "✗ doesn't fit"], hr: ["✓ ide", "⚠ tijesno", "✗ ne ide"]}[L] || ["✓", "⚠", "✗"];
+  const state = !T.need ? "" : T.cls === "ok" ? S[0] : T.cls === "warn" ? S[1] : S[2];
+  const sub = T.need ? `${T.need} ${W.dev} · ${T.days} ${W.days} · ${state}` : W.none;
+  const detail = !T.need ? "" : (T.over ? W.over.replace("{n}", T.over).replace("{h}", formatTime(T.extraMin)).replace("{m}", formatTime(T.perDayExtra))
+    : W.fits.replace("{c}", T.cap)).replace("{max}", TEMPO_MAX).replace("{fri}", TEMPO_FRI) + (T.prob ? ` · ${T.prob} ${W.prob}` : "");
+  // barva samo, ko ne gre
+  b.className = `leave-top tempo-top ${T.need && T.cls === "bad" ? "bad" : ""}`;
+  b.innerHTML = `🎯 <span class="tp-num">≈ ${esc(per)}/${esc(W.day)}</span><small>${esc(sub)}</small>`;
+  b.title = `${W.title}: ${sub}${detail ? " · " + detail : ""}`;
+  // okence s podrobnostmi
+  let pnl = document.getElementById("tempoPanel");
+  if (!pnl) { pnl = document.createElement("div"); pnl.id = "tempoPanel"; pnl.className = "tempo-panel"; document.body.appendChild(pnl); }
+  pnl.hidden = !tempoExpanded;
+  if (!tempoExpanded) return;
+  const P = {sl: {dev: "Odprte naprave", list: "z liste za letos", cal: "termini iz Outlooka (brez naprave na listi)", prob: "od tega s problemom (⛔ / außer Betrieb)", skip: "ne šteje", ny: "za naslednje leto",
+      sug: "Predlog", sugTxt: "Naredi {n} naprave na dan{fri} – tako se razdeli {end}", fri: " (petek največ {f})", endOn: "do {d}", sugOver: "Tudi z največ {max} na dan (petek {f}) ostane {n} naprav ≈ {h} – to je ≈ {m} dlje vsak dan.",
+      done: "Vse narejeno 🎉", byDay: "Razpored po dnevih", day: "Dan", max: "Največ", inPlan: "Že v planu", sugCol: "Predlog", vac: "dopust", za: "ZA", term: "termin", close: "Zapri"},
+    de: {dev: "Offene Geräte", list: "von der Liste für heuer", cal: "Termine aus Outlook (ohne Gerät auf der Liste)", prob: "davon mit Problem (⛔ / außer Betrieb)", skip: "zählt nicht", ny: "für nächstes Jahr",
+      sug: "Vorschlag", sugTxt: "Mach {n} Geräte pro Tag{fri} – so verteilt es sich {end}.", fri: " (Freitag max. {f})", endOn: "bis {d}", sugOver: "Auch mit max. {max} pro Tag (Freitag {f}) bleiben {n} Geräte ≈ {h} – das sind ≈ {m} länger pro Tag.",
+      done: "Alles erledigt 🎉", byDay: "Aufteilung nach Tagen", day: "Tag", max: "Max.", inPlan: "Im Plan", sugCol: "Vorschlag", vac: "Urlaub", za: "ZA", term: "Termin", close: "Schließen"},
+    en: {dev: "Open devices", list: "from the list for this year", cal: "Outlook appointments (no device on the list)", prob: "of which with a problem (⛔ / out of service)", skip: "not counted", ny: "for next year",
+      sug: "Suggestion", sugTxt: "Do {n} devices a day{fri} – then you finish {end}", fri: " (Friday max {f})", endOn: "by {d}", sugOver: "Even with max {max} a day (Friday {f}) {n} devices remain ≈ {h} – about {m} longer every day.",
+      done: "All done 🎉", byDay: "Plan by day", day: "Day", max: "Max", inPlan: "In plan", sugCol: "Suggested", vac: "leave", za: "comp. time", term: "appointment", close: "Close"},
+    hr: {dev: "Otvoreni uređaji", list: "s liste za ovu godinu", cal: "termini iz Outlooka (bez uređaja na listi)", prob: "od toga s problemom (⛔ / außer Betrieb)", skip: "ne broji se", ny: "za iduću godinu",
+      sug: "Prijedlog", sugTxt: "Napravi {n} uređaja dnevno{fri} – tako se raspodijeli {end}", fri: " (petak najviše {f})", endOn: "do {d}", sugOver: "I s najviše {max} dnevno (petak {f}) ostaje {n} uređaja ≈ {h} – to je ≈ {m} duže svaki dan.",
+      done: "Sve obavljeno 🎉", byDay: "Raspored po danima", day: "Dan", max: "Najviše", inPlan: "U planu", sugCol: "Prijedlog", vac: "godišnji", za: "ZA", term: "termin", close: "Zatvori"}}[L] || {};
+  const wd = d => new Intl.DateTimeFormat(LOCALES[L] || "sl-SI", {weekday: "short"}).format(new Date(d + "T12:00:00"));
+  // predlog po dnevih: enakomerno (zaokroženo navzgor), največ meja dneva, vsaj toliko, kot je že v planu
+  const base = T.days ? Math.ceil(T.need / T.days - 1e-9) : 0;
+  // enakomerno razdeljeno do konca leta: vsak dan (ostanek ÷ preostali dnevi), zaokroženo navzgor; vsaj toliko, kot je že v planu
+  let left = T.need, endDay = "", daysLeft = T.days;
+  const rowsData = T.table.map(r => {
+    if (r.off) return Object.assign({sug: null}, r);
+    const s = left <= 0 ? 0 : Math.min(left, Math.max(r.inPlan, Math.min(r.max, Math.ceil(left / Math.max(1, daysLeft) - 1e-9))));
+    left -= s; daysLeft--; if (s > 0) endDay = r.d;
+    return Object.assign({sug: s}, r);
+  });
+  const sugs = rowsData.filter(r => !r.off && r.sug > 0).map(r => r.sug);
+  const lo = sugs.length ? Math.min(...sugs) : 0, hi = sugs.length ? Math.max(...sugs) : 0;
+  const friCap = T.table.some(r => !r.off && r.max === TEMPO_FRI && base > TEMPO_FRI) ? P.fri.replace("{f}", TEMPO_FRI) : "";
+  const sugHTML = !T.need ? esc(P.done) : T.over
+    ? `<span class="tp-bad">${esc(P.sugOver.replace("{max}", TEMPO_MAX).replace("{f}", TEMPO_FRI).replace("{n}", T.over).replace("{h}", formatTime(T.extraMin)).replace("{m}", formatTime(T.perDayExtra)))}</span>`
+    : esc(P.sugTxt.replace("{n}", "≈ " + base).replace("{fri}", friCap).replace("{end}", endDay ? P.endOn.replace("{d}", `${wd(endDay)} ${formatDateShort(endDay)}`) : ""));
+  const rows = rowsData.map(r => `<tr class="${r.off ? "off" : ""}"><td>${esc(wd(r.d))} ${formatDateShort(r.d)}</td>` +
+    (r.off ? `<td colspan="2">${r.off === "vac" ? "🏖️ " + esc(P.vac) : "⏱ " + esc(P.za)}</td>` :
+      `<td>${r.inPlan || "–"}${r.termin ? ` (${r.termin} ${esc(P.term)})` : ""}</td><td><b>${r.sug || "–"}</b></td>`) + `</tr>`).join("");
+  const sk = [T.skipped.charity ? `😇 ${T.skipped.charity}` : "", T.skipped.extra ? `➕ ${T.skipped.extra}` : "", T.skipped.ny ? `${esc(P.ny)}: ${T.skipped.ny}` : ""].filter(Boolean).join(" · ");
+  pnl.innerHTML = `<div class="tp-head"><b>🎯 ${esc(W.title)}</b><button type="button" class="small" onclick="tempoExpanded=false;renderTempoTop()">✕ ${esc(P.close)}</button></div>` +
+    `<div class="tp-sec"><b>${esc(P.dev)} (${T.need})</b><ul><li>${esc(P.list)}: ${T.fromList}</li><li>${esc(P.cal)}: ${T.fromCal}</li>${T.prob ? `<li>${esc(P.prob)}: ${T.prob}</li>` : ""}</ul></div>` +
+    `<div class="tp-sec tp-sug"><b>💡 ${esc(P.sug)}</b><div>${sugHTML}</div></div>` +
+    `<details class="tp-sec tp-days" ${tempoDaysOpen ? "open" : ""}><summary><b>${esc(P.byDay)}</b></summary><table class="tp-tab"><tr><th>${esc(P.day)}</th><th>${esc(P.inPlan)}</th><th>${esc(P.sugCol)}</th></tr>${rows}</table></details>`;
+  pnl.querySelector(".tp-days").addEventListener("toggle", ev => { tempoDaysOpen = ev.target.open; });
+}
+let tempoDaysOpen = false;document.addEventListener("click", ev => { if (!ev.target.closest) return; if (ev.target.closest("#tempoTop")) { tempoExpanded = !tempoExpanded; renderTempoTop(); } else if (tempoExpanded && !ev.target.closest("#tempoPanel")) { tempoExpanded = false; renderTempoTop(); } });
 function renderAll() {
   syncPlanDate();   // 14.12.2026: plan izbranega dne
+  try { renderTempoTop(); } catch (e) {}
   try { autoTerminPlan(); } catch (e) {}   // 16.12.2026
   pruneStaleDone();
   quotaSnapshot();
@@ -16800,8 +17070,9 @@ function scheduleStops() {
     let pick = free[0];
     if (nextFixed && (!pick || (out.length ? now + TRAVEL_MIN : now) + pick.duration + TRAVEL_MIN > nextFixed.fixed)) pick = nextFixed;
     if (out.length) now += TRAVEL_MIN;
+    const late = pick.fixed !== null && now > pick.fixed ? now - pick.fixed : 0;   // 18.12.2026: zamuda pri terminu
     if (pick.fixed !== null) now = Math.max(now, pick.fixed);
-    out.push({tickets: pick.tickets, start: now, duration: pick.duration, booked: pick.fixed !== null, manual: pick.manual});
+    out.push({tickets: pick.tickets, start: now, duration: pick.duration, booked: pick.fixed !== null, manual: pick.manual, late});
     now += pick.duration;
     here = ticketCoords(pick.tickets[0]) || here;
     stops.splice(stops.indexOf(pick), 1);
@@ -16900,6 +17171,24 @@ function stbHTML(e) {
 // Odkljukano ostane, dokler se opomba na listi ne spremeni (nova opomba = nov problem).
 // Odkljukano si zapomnimo (z morebitnim ⛔), da polje ostane vidno in se da kljukico vzeti nazaj
 // (pisarna sporoči »deluje«, na terenu pa ne dela → odkljukaš nazaj, ⛔ se vrne).
+// 18.12.2026: 😇 gumb na napravi z liste – označi / odznači »dobrodelno (prevzeto od sodelavca)«; ne šteje v tempo, v bilanci pod 😇
+function helpBtnHTML(group) {
+  const ids = group.filter(x => !x.manual && !x.fromCal).map(x => x.id);
+  if (!ids.length) return "";
+  const lc = lcLoad(), on = ids.every(id => lc[id]);
+  const L = {sl: ["Označi kot dobrodelno (prevzeto od sodelavca) – ne šteje v moj tempo", "Odstrani oznako dobrodelno"],
+    de: ["Als Ehrenamt markieren (von Kollegen übernommen) – zählt nicht zu meinem Tempo", "Ehrenamt-Markierung entfernen"],
+    en: ["Mark as charity (taken over from a colleague) – not counted in my pace", "Remove charity mark"],
+    hr: ["Označi kao dobrotvorno (preuzeto od kolege) – ne broji se u moj tempo", "Ukloni oznaku dobrotvorno"]}[lang()] || [];
+  return `<button type="button" class="icon-btn help-btn ${on ? "on" : ""}" title="${esc(on ? L[1] : L[0])}" aria-label="${esc(on ? L[1] : L[0])}" data-ids="${esc(ids.join(","))}" onclick="toggleHelp(this.dataset.ids, ${on ? "false" : "true"})">😇</button>`;
+}
+window.toggleHelp = (ids, on) => {
+  remember();
+  const lc = Object.assign({}, lcLoad());
+  ids.split(",").forEach(id => { if (on) lc[id] = lc[id] || "charity"; else delete lc[id]; });
+  lcSave(lc);
+  renderAll();
+};
 const INOP_KEY = "inspectionPlanner_inOp";
 function inOpState() { try { return JSON.parse(localStorage.getItem(INOP_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function inOpHTML(group) {
@@ -18958,7 +19247,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "17.12.2026 17:49";
+const APP_VER = "18.12.2026 15:00";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
