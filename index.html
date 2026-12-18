@@ -370,8 +370,21 @@
   .leave-top.neg { color: #a32d2d; }
   /* 18.12.2026: 🎯 Tempo – naprave na dan do konca leta */
   .tempo-top.bad { background: #fdecea; border-color: #e58c8c; color: #a12626; }
+  .tempo-top.mid { background: #eaf2fb; border-color: #8fb3e0; color: #1d4f8f; }
+  .tempo-panel .tp-light.mid { background: #eaf2fb; color: #1d4f8f; }
+  .tempo-top.ok { background: #eaf7ea; border-color: #8cc98c; color: #1f6b25; }
+  .tempo-top.warn { background: #fff6dc; border-color: #e6c25a; color: #7a5a00; }
+  .tempo-panel .tp-light { padding: 6px 10px; border-radius: 8px; font-weight: 600; margin-bottom: 6px; }
+  .tempo-panel .tp-light.ok { background: #eaf7ea; color: #1f6b25; } .tempo-panel .tp-light.warn { background: #fff6dc; color: #7a5a00; } .tempo-panel .tp-light.bad { background: #fdecea; color: #a12626; }
   .tempo-top .tp-num { font-weight: 800; }
-  .tempo-panel { position: fixed; z-index: 60; top: 110px; left: 50%; transform: translateX(-50%); width: min(520px, 94vw); max-height: 78vh; overflow: auto; box-sizing: border-box; padding: 10px 12px; border: 1px solid #c9ced6; border-radius: 12px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.22); font-size: .85rem; }
+  .lnk-ev-btn { margin: 4px 6px 0 0; background: #eaf2ff; border-color: #9cc0f5; }
+.lnk-ev { margin: 6px 0; } .lnk-list { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow: auto; margin-top: 8px; }
+.lnk-it { flex-shrink: 0; height: auto !important; min-height: 0; white-space: normal; line-height: 1.35; text-align: left; padding: 6px 8px; border: 1px solid #d5dbe5; border-radius: 8px; background: #fff; cursor: pointer; } .lnk-it:hover { background: #eef5ff; }
+#lnkQ { width: 100%; box-sizing: border-box; padding: 6px 8px; }
+.lnk-line { font-size: .85em; color: #2a5ea8; margin-top: 2px; } .lnk-line button { margin-left: 6px; }
+.tempo-panel .tp-split { display: flex; gap: 12px; flex-wrap: wrap; margin: 4px 0 2px; padding: 4px 8px; background: #f3f6fb; border-radius: 8px; }
+.tempo-panel .tp-tab tr.short td { background: #fff6e0; }
+.tempo-panel { position: fixed; z-index: 60; top: 110px; left: 50%; transform: translateX(-50%); width: min(520px, 94vw); max-height: 78vh; overflow: auto; box-sizing: border-box; padding: 10px 12px; border: 1px solid #c9ced6; border-radius: 12px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.22); font-size: .85rem; }
   .tempo-panel .tp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: .95rem; }
   .tempo-panel .tp-sec { margin: 8px 0; }
   .tempo-panel ul { margin: 3px 0 0; padding-left: 18px; }
@@ -12470,7 +12483,7 @@ const TEXT = {
     terminiFromList:"Sa spiska (još bez datuma)", listWord:"Lista", laterMenu:"Kasnije / sljedeće godine",
     failReasons:{keys:"Nedostaju ključevi", broken:"Uređaj ne radi / izvan pogona", access:"Nema pristupa", contact:"Nema kontakt osobe / servisera", repair:"U popravku / servis", termin:"Potreban termin (javljeno firmi)", other:"Drugo"},
     urgUntil:"do", urgFrom:"od", urgOver:"rok istekao", urgLegStart:"dovoljno vremena", urgLegEnd:"rok ističe", urgLegOver:"istekao",
-    mapsExport:"Izvoz za Google Maps", mapsExported:"Sačuvano za Google My Maps", mapsHint:"Na mymaps.google.com → Nova mapa → Uvezi → izaberite ovu datoteku.", doneTitle:"Obavljeno – tjedni pregled", noDone:"Nema obavljenih uređaja.",
+    mapsExport:"Izvoz za Google Maps", mapsExported:"Sačuvano za Google My Maps", mapsHint:"Na mymaps.google.com → Nova mapa → Uvezi → izaberite ovu datoteku.", doneTitle:"Obavljeno – sedmični pregled", noDone:"Nema obavljenih uređaja.",
     doneHint:"Maknite kvačicu ako je greškom.", doneRecent:"Prikazano danas i prethodni radni dan", doneHintShort:"↶ ukloni kvačicu",
     clearAllDone:"Očisti spisak obavljenih", noDoneInPlan:"U planu nema označenih uređaja.",
     removedDone:"Uklonjeno obavljenih uređaja", confirmClearDone:"Stvarno ukloniti sve kvačice »obavljeno«? Svi uređaji ponovno će biti među prijedlozima.",
@@ -13411,7 +13424,19 @@ function dailyLimit() {
   const chosen = Math.floor(Number($("deviceCount").value));
   if (chosen >= 1) return Math.min(chosen, MAX_DEVICES);
   const day = new Date($("date").value + "T12:00:00").getDay();
+  // 18.12.2026: predlog sledi Tempu – hitra faza 7 (petek 3), mirna faza 4 (petek 2)
+  try { const g = tempoLimitFor($("date").value); if (g) return g; } catch (e) {}
   return day === 5 ? 3 : 7;
+}
+let tlCache = {k: "", t: 0, T: null};
+function tempoLimitFor(d) {
+  if (!d || typeof tempoInfo !== "function") return 0;
+  const now = Date.now();
+  if (!tlCache.T || now - tlCache.t > 1500) tlCache = {T: tempoInfo(), t: now};
+  const T = tlCache.T; if (!T || !T.need) return 0;
+  if (T.cls === "bad" || T.cls === "mid") return tempoFastOf(d);
+  if (T.cls === "warn" && T.fastUntil && d <= T.fastUntil) return tempoFastOf(d);
+  return tempoCalmOf(d);
 }
 
 // ---------- Radij (približno, po središču poštne številke) ----------
@@ -13709,6 +13734,48 @@ try { manualTermini = JSON.parse(localStorage.getItem(MANUAL_KEY) || "{}"); } ca
 function saveManualTermini() { try { localStorage.setItem(MANUAL_KEY, JSON.stringify(manualTermini)); } catch (e) {} touchLocal(); }
 
 // ključ termina (datum | ura | naslov) – isti kot pri »📄 Stammblatt prejet«
+// 18.12.2026: ročne povezave termin → naprava (ko se naslov v terminu zapiše drugače kot na listi)
+const EVL_KEY = "inspectionPlanner_evLinks";
+let evLinks = {};
+try { evLinks = JSON.parse(localStorage.getItem(EVL_KEY) || "{}") || {}; } catch (e) {}
+function saveEvLinks() { const now = localDateStr(new Date(Date.now() - 60 * 864e5)); Object.keys(evLinks).forEach(k => { if (k.slice(0, 10) < now) delete evLinks[k]; }); try { localStorage.setItem(EVL_KEY, JSON.stringify(evLinks)); } catch (e) {} touchLocal(); }
+function lnkWords() { return ({sl: {btn: "🔗 Poveži z napravo", title: "Poveži termin z napravo na listi", hint: "Izberi napravo, ki ji termin pripada. Termin se pripne nanjo (📅), kartica »Ni na listi« izgine.", search: "Išči naslov, tov. št. …", none: "Ni zadetkov.", close: "Zapri", unlink: "🔗✕ Odveži", linked: "povezano ročno"},
+  de: {btn: "🔗 Mit Gerät verknüpfen", title: "Termin mit Gerät auf der Liste verknüpfen", hint: "Gerät wählen, zu dem der Termin gehört. Der Termin wird angehängt (📅), die Karte »Nicht auf der Liste« verschwindet.", search: "Adresse, Fabr.-Nr. suchen …", none: "Keine Treffer.", close: "Schließen", unlink: "🔗✕ Lösen", linked: "manuell verknüpft"},
+  en: {btn: "🔗 Link to device", title: "Link appointment to a device on the list", hint: "Pick the device this appointment belongs to. It gets attached (📅) and the »Not on list« card disappears.", search: "Search address, serial no. …", none: "No matches.", close: "Close", unlink: "🔗✕ Unlink", linked: "linked manually"},
+  hr: {btn: "🔗 Poveži s uređajem", title: "Poveži termin s uređajem na listi", hint: "Izaberi uređaj kojem termin pripada. Termin se veže na njega (📅), kartica »Nije na listi« nestaje.", search: "Traži adresu, tvor. br. …", none: "Nema rezultata.", close: "Zatvori", unlink: "🔗✕ Odveži", linked: "ručno povezano"}})[lang()] || {}; }
+function evLinkedLine(group) {
+  const ks = []; group.forEach(x => (EVENT_MATCH.get(x.id) || []).forEach(e => { const k = evKey(e); if (evLinks[k] && evLinks[k].includes(x.id) && !ks.includes(k)) ks.push(k); }));
+  return ks.map(k => `<div class="lnk-line">🔗 ${esc(formatDateShort(k.slice(0, 10)))} ${esc(k.split("|")[1] || "")} · ${esc(lnkWords().linked)} <button type="button" class="small" onclick="unlinkEv(\x27${esc(k).replace(/\x27/g, "\\\x27")}\x27)">${esc(lnkWords().unlink)}</button></div>`).join("");
+}
+function linkEvBtn(e) { return e ? `<button type="button" class="small lnk-ev-btn" data-k="${esc(evKey(e))}" onclick="linkEvOpen(this.dataset.k)">${esc(lnkWords().btn)}</button>` : ""; }
+let lnkEvK = "", lnkQ = "";
+window.linkEvOpen = k => { lnkEvK = k; lnkQ = ""; linkEvRender(); };
+function linkEvRender() {
+  let ov = document.getElementById("lnkOv");
+  if (!lnkEvK) { if (ov) ov.remove(); return; }
+  const W = lnkWords(), e = calendar.find(x => evKey(x) === lnkEvK); if (!e) { lnkEvK = ""; if (ov) ov.remove(); return; }
+  if (!ov) { ov = document.createElement("div"); ov.id = "lnkOv"; ov.className = "aw-ov dn-ov"; document.body.appendChild(ov); ov.addEventListener("click", ev => { if (ev.target === ov) { lnkEvK = ""; linkEvRender(); } }); }
+  const text = " " + normText([e.title, e.location].join(" ")) + " ", plzE = (String(e.title + " " + e.location).match(/\b(\d{4})\s+[A-ZÄÖÜa-zäöü]/) || [])[1] || "";
+  const score = x => { const nm = normText(x.address.split(",")[0].replace(/\s*\d.*$/, "")).trim(); let s = 0;
+    if (plzE && x.plz === plzE) s += 2; nm.split(/\s+/).filter(w => w.length >= 4).forEach(w => { if (text.includes(w.slice(0, 5))) s += 3; }); return s; };
+  const q = normText(lnkQ).trim();
+  const list = TICKETS.filter(x => !x.fromCal && !completed[x.id] && (!q || normText([x.address, x.unit, x.factory, x.customer].join(" ")).includes(q)))
+    .map(x => ({x, s: score(x)})).sort((a, b) => b.s - a.s || a.x.address.localeCompare(b.x.address)).slice(0, 30);
+  ov.innerHTML = `<div class="aw-win dn-win" role="dialog"><div class="dn-head"><b>${esc(W.title)}</b><button type="button" class="dn-x" onclick="lnkEvK=\x27\x27;linkEvRender()" aria-label="${esc(W.close)}">✕</button></div><div class="dn-body">` +
+    `<div class="lnk-ev"><b>${esc(formatDateShort(e.date))} ${esc(e.time || "")}</b> · ${esc(eventText(e))}</div><p class="muted">${esc(W.hint)}</p>` +
+    `<input type="search" id="lnkQ" placeholder="${esc(W.search)}" value="${esc(lnkQ)}">` +
+    `<div class="lnk-list">${list.length ? list.map(({x}) => `<button type="button" class="lnk-it" onclick="linkEvDo(\x27${x.id}\x27)"><b>${esc(x.address)}</b>${x.unit ? " – " + esc(x.unit) : ""}<small> · ${esc((TYPE_NAMES[lang()] || {})[x.type] || x.type)}${x.factory ? " · " + esc(x.factory) : ""}</small></button>`).join("") : `<p class="muted">${esc(W.none)}</p>`}</div></div>`;
+  const inp = document.getElementById("lnkQ"); inp.addEventListener("input", () => { lnkQ = inp.value; const pos = inp.selectionStart; linkEvRender(); const n = document.getElementById("lnkQ"); n.focus(); n.setSelectionRange(pos, pos); });
+}
+window.linkEvDo = id => {
+  const e = calendar.find(x => evKey(x) === lnkEvK); if (!e) return;
+  const fromId = e.evTicket;
+  evLinks[lnkEvK] = [id]; saveEvLinks();
+  try { mdTakeOver(fromId, id); } catch (er) {}
+  lnkEvK = ""; linkEvRender();
+  buildMatches(); renderAll();
+};
+window.unlinkEv = k => { delete evLinks[k]; saveEvLinks(); buildMatches(); renderAll(); };
 function evKey(e) { return e ? `${e.date}|${e.time || ""}|${(e.title || "").trim()}` : ""; }
 function buildMatches() {
   // kartice iz koledarja (termin brez naprave na listi) se vsakič zgradijo na novo
@@ -13727,6 +13794,8 @@ function buildMatches() {
     // 0. (17.12.2026) dobrodelna naprava, dodana iz tega termina – trdna povezava, ne glede na zapis naslova
     const evk = evKey(e);
     let matched = TICKETS.filter(t => t.manual && t.ev && t.ev === evk);
+    // 0b. (18.12.2026) ročna povezava »🔗 Poveži z napravo«
+    if (!matched.length && evLinks[evk]) matched = TICKETS.filter(t => !t.fromCal && evLinks[evk].includes(t.id));
     // 1. po tovarniški številki (vsaj 4 znaki)
     if (!matched.length) matched = TICKETS.filter(t => {
       const f = normText((t.factory || "").replace(/-$/, "")).trim();
@@ -13965,6 +14034,11 @@ function termBadge(group, u) {
   return `<span class="badge termin-date">📅 ${esc(wd)} ${esc(formatDateShort(e.date))}${e.time ? " " + esc(e.time) : ""}</span>`;
 }
 // Ima termin v Outlooku na poznejši dan (in ne na izbrani dan) → tega dne ga ne predlagamo.
+// 18.12.2026: naprava s terminom (od danes naprej) na DRUG dan → nikoli v predlog za ta dan (prej ali pozneje); termin je termin
+function terminElsewhere(ticket, date) {
+  const now = localDateStr(new Date()), evs = (EVENT_MATCH.get(ticket.id) || []).filter(e => e.date >= now);
+  return evs.length > 0 && !evs.some(e => e.date === date);
+}
 function bookedLater(ticket, date) {
   const evs = EVENT_MATCH.get(ticket.id) || [];
   return evs.some(e => e.date > date) && !evs.some(e => e.date === date);
@@ -14163,7 +14237,7 @@ function proposal() {
   // Naprave, ki imajo v Outlooku termin na drug (poznejši) dan, ta dan ne predlagamo.
   // 17.12.2026: tudi »Potrebna uskladitev« z liste (außer Betrieb vorgefunden, Schlüssel fehlt …) ne gre v predlog, dokler ni »✓ Urejeno«
   const cst = coordState(), coordOpen = t => !t.fromCal && isExcluded(t) && !(cst[t.id] && cst[t.id].ok);
-  const list = candidates().filter(t => !bookedLater(t, date) && !isNextYear(t, date) && !isLater(t, date) && !failed[t.id] && !coordOpen(t));   // ⛔: ne v predlog, dokler ni urejeno
+  const list = candidates().filter(t => !terminElsewhere(t, date) && !isNextYear(t, date) && !isLater(t, date) && !failed[t.id] && !coordOpen(t));   // ⛔: ne v predlog, dokler ni urejeno
   // Termin na izbrani dan (Outlook ali vpisan) – tudi če je naprava že v planu.
   const planTermin = plan.find(t => outlookOn(t, date).length);
   const hasTerminToday = !!planTermin || list.some(t => outlookOn(t, date).length);
@@ -14391,7 +14465,7 @@ function ticketHTML(group, options = {}) {
     <div class="ticket-actions">${typeIconsHTML(group)}</div>
     <div class="ticket-info">
       ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => helpCat(x)) ? ` <span class="badge manual-badge">${mdBadgeTxt(group)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
-      ${fromCal ? calAlertHTML(calEv(group.find(x => x.fromCal)), t.notOnListLong) + mdEvBtn(calEv(group.find(x => x.fromCal))) : ""}
+      ${fromCal ? calAlertHTML(calEv(group.find(x => x.fromCal)), t.notOnListLong) + linkEvBtn(calEv(group.find(x => x.fromCal))) + mdEvBtn(calEv(group.find(x => x.fromCal))) : ""}${evLinkedLine(group)}
       ${devNoteLine(group)}
       <div>${customerText} · ${districtText} · ${esc(typeName)} · ${count}</div>
       <div class="muted">${t.factory}: ${esc(group.map(x => x.factory).join(", "))} · ${t.monthShort}: <span class="urg-month">${monthText}</span>${specialOrder ? ` · ${esc(specialOrder)}` : ""}${distanceKm(first) !== null ? ` · ~${Math.round(distanceKm(first))} km` : ""}</div>
@@ -14407,7 +14481,7 @@ function ticketHTML(group, options = {}) {
     <div class="done-col">
       <div class="act-row">${devNoteBtn(group)}${devBadge(group)}${terminBtn}${action}</div>
       <button type="button" class="icon-btn done-btn ${allDone ? "on" : ""}" title="${esc(tip.done)}" aria-label="${esc(tip.done)}"
-        aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">✓<span class="btn-lbl">${esc(btnLbl().done)}</span></button>
+        aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">${allDone ? "↶" : "✓"}<span class="btn-lbl">${esc(allDone ? btnLbl().undo : btnLbl().done)}</span></button>
       ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}${helpBtnHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔<span class="btn-lbl">${esc(btnLbl().fail)}</span></button></div>`}
     </div>
   </div>`;
@@ -15560,7 +15634,7 @@ function renderSuggestions() {
     freeToday.forEach(e => {
       const loc = (e.location || "").trim();
       // zelo opazno: manjka Stammblatt → poklicati pisarno
-      terminHTML += `<div class="termin-free ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, t.notOnListLong)}${mdEvBtn(e)}` +
+      terminHTML += `<div class="termin-free ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, t.notOnListLong)}${linkEvBtn(e)}${mdEvBtn(e)}` +
         `<b>${esc(e.time || "–")}</b> ${esc(e.title || loc || "–")}` +
         (loc && loc !== (e.title || "").trim() ? `<br>${mapsLink(loc, esc(loc))}` : "") + `</div>`;
     });
@@ -15591,7 +15665,7 @@ function renderSuggestions() {
     .sort((a, b) => (a.time || "99").localeCompare(b.time || "99"))
     .forEach(e => {
       const loc = (e.location || "").trim();
-      terminHTML += `<div class="termin-free termin-free-next ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, formatDateShort(nextDay) + ": " + t.notOnListLong)}${mdEvBtn(e)}` +
+      terminHTML += `<div class="termin-free termin-free-next ${stbHas(e) ? "stb-done" : ""}">${calAlertHTML(e, formatDateShort(nextDay) + ": " + t.notOnListLong)}${linkEvBtn(e)}${mdEvBtn(e)}` +
         `<b>${esc(e.time || "–")}</b> ${esc(e.title || loc || "–")}` +
         (loc && loc !== (e.title || "").trim() ? `<br>${mapsLink(loc, esc(loc))}` : "") + `</div>`;
     });
@@ -15856,7 +15930,7 @@ function renderPlan() {
     : "";
   // Dnevni plan po vrstnem redu poti, z uro za vsak naslov (termini ob svoji uri).
   const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-  const stAll = plan.length ? scheduleStops() : [], dayEndM = toMinutes(DAY_END);
+  const dayEndS = dayEndFor($("date").value), stAll = plan.length ? scheduleStops() : [], dayEndM = toMinutes(dayEndS);
   let prevEnd = Math.min(toMinutes(DAY_START), ...stAll.map(s => s.start));
   const endM = stAll.reduce((m, s) => Math.max(m, s.start + s.duration), 0);
   $("plan").innerHTML = plan.length
@@ -15871,7 +15945,7 @@ function renderPlan() {
         return head + groupTickets(stop.tickets).map(group => groupHTML(group, {action: "remove"})).join("");
       }).join("") +
       // 18.12.2026: plan sega čez konec delovnega dne (16:30)
-      (endM > dayEndM ? `<div class="late-warn">⚠ ${esc({sl: "Konec ob {e} – {m} čez {d}", de: "Ende um {e} – {m} nach {d}", en: "Ends at {e} – {m} after {d}", hr: "Kraj u {e} – {m} nakon {d}"}[lang()] || "").replace("{e}", hhmm(endM)).replace("{m}", formatTime(endM - dayEndM)).replace("{d}", DAY_END)}</div>` : "")
+      (endM > dayEndM ? `<div class="late-warn">⚠ ${esc({sl: "Konec ob {e} – {m} čez {d}", de: "Ende um {e} – {m} nach {d}", en: "Ends at {e} – {m} after {d}", hr: "Kraj u {e} – {m} nakon {d}"}[lang()] || "").replace("{e}", hhmm(endM)).replace("{m}", formatTime(endM - dayEndM)).replace("{d}", dayEndS)}</div>` : "")
     : `<p class="muted">${t.noPlan}</p>`;
   // 18.12.2026: termin na naslovu kompleksa → gumb »🏢 V kompleksu še n naprav – dodaj« (odločiš sam)
   const d0 = $("date").value, inP = new Set(plan.map(x => x.id)), extra = [];
@@ -15971,7 +16045,7 @@ function doneWeekWords() {
   return {sl: {week: "teden", total: "Teden skupaj", closed: "zaključen", today: "Danes", arch: "Starejši tedni → 🗄 Arhiv", prev: "Prejšnji teden", next: "Naslednji teden", dev: "naprav", none: "Ta teden še ni opravljenih naprav."},
     de: {week: "KW", total: "Woche gesamt", closed: "abgeschlossen", today: "Heute", arch: "Ältere Wochen → 🗄 Archiv", prev: "Vorige Woche", next: "Nächste Woche", dev: "Anlagen", none: "Diese Woche noch keine erledigten Anlagen."},
     en: {week: "week", total: "Week total", closed: "closed", today: "Today", arch: "Older weeks → 🗄 Archive", prev: "Previous week", next: "Next week", dev: "devices", none: "No devices done this week yet."},
-    hr: {week: "tjedan", total: "Tjedan ukupno", closed: "zaključen", today: "Danas", arch: "Stariji tjedni → 🗄 Arhiva", prev: "Prethodni tjedan", next: "Sljedeći tjedan", dev: "uređaja", none: "Ovaj tjedan još nema obavljenih uređaja."}}[lang()];
+    hr: {week: "sedmica", total: "Sedmica ukupno", closed: "zaključen", today: "Danas", arch: "Starije sedmice → 🗄 Arhiva", prev: "Prethodna sedmica", next: "Sljedeća sedmica", dev: "uređaja", none: "Ove sedmice još nema obavljenih uređaja."}}[lang()];
 }
 function addDaysStr(ds, n) { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() + n); return localDateStr(d); }
 function mondayOf(ds) { const d = new Date(ds + "T12:00:00"); return addDaysStr(ds, -((d.getDay() + 6) % 7)); }
@@ -16186,7 +16260,7 @@ function qxWords() {
       note: "Extra: everything not on the first list (new during the month, charity work, not on the list, acceptance, AW, AO, accident). Removed: disappeared from the list without a tick. End of month = First list + Extra − Removed.", gone: "removed"},
     hr: {plus: "Dodatno", minus: "Oduzeto", plusM: "Dodatno ovaj mjesec", charM: "Dobrotvorni rad ovaj mjesec", minusM: "Oduzeto sa spiska", none: "–",
       kinds: {"😇": "dobrotvorno", "➕": "dodatni rad", "📅": "van spiska", "🏗️": "Abnahme", "🎓": "AW obuka", AO: "AO", Unfall: "Unfall", "📄": "iz PDF-a (nije bilo na spisku)"},
-      note: "Dodatno: sve što nije bilo na prvom spisku (novo tijekom mjeseca, dobrotvorni rad, van spiska, Abnahme, AW, AO, Unfall). Oduzeto: nestalo sa spiska bez kvačice. Kraj mjeseca = Prvi spisak + Dodatno − Oduzeto.", gone: "oduzeto"}}[lang()];
+      note: "Dodatno: sve što nije bilo na prvom spisku (novo tokom mjeseca, dobrotvorni rad, van spiska, Abnahme, AW, AO, Unfall). Oduzeto: nestalo sa spiska bez kvačice. Kraj mjeseca = Prvi spisak + Dodatno − Oduzeto.", gone: "oduzeto"}}[lang()];
 }
 function quotaDoneIds() {
   const s = new Set(Object.keys(completed));
@@ -16668,7 +16742,7 @@ function renderStats() {
   $("resetFilters").disabled = !anyFilterSet();
 }
 // ---------- Glava: velik datum in povzetek dneva ----------
-const LOCALES = {sl: "sl-SI", de: "de-AT", en: "en-GB", hr: "bs-BA"};
+const LOCALES = {sl: "sl-SI", de: "de-AT", en: "en-GB", hr: ["bs-BA", "sr-Latn-BA"]};   // 18.12.2026: bosanski; brskalnik brez bs → srbska latinica (pet, pon …), ne angleško
 function dayHeadingText(date) {
   const d = new Date(date + "T12:00:00");
   const text = new Intl.DateTimeFormat(LOCALES[lang()] || "sl-SI", {weekday: "long", day: "numeric", month: "long"}).format(d);
@@ -16785,7 +16859,11 @@ document.addEventListener("toggle", e => { const d = e.target; if (!d || !d.open
 // Štejejo: odprte naprave z liste za tekoče leto + termini iz Outlooka (tudi brez naprave na listi) do 31.12.
 // Ne štejejo: 😇/➕ (ročno dodane), naslednje leto, termin šele naslednje leto. Dnevi: delovni do 31.12. brez dopusta in ZA (Outlook);
 // zmogljivost: pon–čet TEMPO_MAX, petek TEMPO_FRI. Danes ne šteje, če je dan zaključen.
-const TEMPO_MAX = 5, TEMPO_FRI = 3;
+// 18.12.2026: dve fazi – najprej HITRO (7, petek 3), ko preostanek gre v MIRNI tempo (4, petek 2) do konca leta → mirno.
+// ok = že mirno, warn = hitra faza (do dneva preklopa), bad = tudi 7/dan ne zadošča
+const TEMPO_MAX = 7, TEMPO_FRI = 3, TEMPO_CALM = 4, TEMPO_CALM_FRI = 2;
+const tempoIsFri = d => new Date(d + "T12:00:00").getDay() === 5;
+const tempoCalmOf = d => tempoIsFri(d) ? TEMPO_CALM_FRI : TEMPO_CALM, tempoFastOf = d => tempoIsFri(d) ? TEMPO_FRI : TEMPO_MAX;
 let tempoExpanded = false;
 function tempoInfo() {
   const now = localDateStr(new Date()), y = now.slice(0, 4), end = `${y}-12-31`;
@@ -16806,7 +16884,7 @@ function tempoInfo() {
     inPlan: plannedOn(x).length, termin: plannedOn(x).filter(id => { const tk = TICKETS.find(y => y.id === id); return tk && outlookOn(tk, x).length; }).length}));
   const cst = coordState();
   const devs = TICKETS.filter(x => {
-    if (completed[x.id] || x.manual || helpCat(x)) return false;   // 😇/➕ (tudi z liste) ne šteje v tempo
+    if (completed[x.id]) return false;   // 18.12.2026: 😇/➕ (dobrodelne in ročno dodane) zdaj ŠTEJEJO v tempo (želja uporabnika)
     const ev = nextTermin(x);
     if (x.fromCal) return !!ev && ev.date <= end;
     if (isNextYear(x, now)) return false;
@@ -16815,13 +16893,32 @@ function tempoInfo() {
   const prob = devs.filter(x => failActive(x) || (isExcluded(x) && !(cst[x.id] && cst[x.id].ok))).length;
   const need = devs.length, avgMin = need ? devs.reduce((s, x) => s + minutesOf(x), 0) / need : 60;
   const over = Math.max(0, need - cap), extraMin = Math.round(over * avgMin), perDayExtra = days.length ? Math.round(extraMin / days.length) : 0;
-  const per = days.length ? need / days.length : need;
-  const ratio = cap ? need / cap : (need ? 9 : 0);
-  const fromList = devs.filter(x => !x.fromCal).length, fromCal = devs.length - fromList;
+  const effDays = days.reduce((s, x) => s + (new Date(x + "T12:00:00").getDay() === 5 ? .5 : 1), 0);
+  const per = effDays ? need / effDays : need;
+  // faze: koliko gre v mirni tempo do konca leta; sicer hitro do dneva, ko preostanek gre v mirni tempo
+  const calmFrom = i => days.slice(i).reduce((s, x) => s + tempoCalmOf(x), 0);
+  let phase = need <= calmFrom(0) ? "ok" : need <= cap ? "warn" : "bad", switchDay = "", fastUntil = "", todayGoal = 0;
+  { let left = need; days.forEach((x, i) => { const fast = left > calmFrom(i); if (fast) { switchDay = days[i + 1] || ""; fastUntil = x; } const s = Math.min(left, fast ? tempoFastOf(x) : tempoCalmOf(x)); if (i === 0) todayGoal = s; left -= s; }); }
+  if (phase === "ok") switchDay = "";
+  // 18.12.2026: MED LETOM – lista še nima decembra → samo 7/3 in ostanek do konca zadnjega meseca na listi (prenos na naslednjo listo).
+  // Naprave za naslednje leto so že izločene zgoraj (isNextYear). Pravi izračun (faze) šele, ko je na listi december.
+  const lastM = Math.max(0, ...devs.filter(x => !x.fromCal && !x.manual && inspYear(x, now) === Number(y)).map(x => Number(x.month) || 0));
+  let horizon = "", midDays = 0, midCap = 0, midLeft = 0;
+  if (lastM > 0 && lastM < 12) {
+    horizon = localDateStr(new Date(Number(y), lastM, 0));
+    const md = days.filter(x => x <= horizon);
+    midDays = md.length; midCap = md.reduce((s, x) => s + tempoFastOf(x), 0); midLeft = need - midCap;
+    phase = "mid"; switchDay = ""; fastUntil = ""; todayGoal = days[0] ? tempoFastOf(days[0]) : TEMPO_MAX;
+  }
+  const charityN = devs.filter(x => helpCat(x) === "charity").length, extraN = devs.filter(x => helpCat(x) === "extra" || (x.manual && helpCat(x) !== "charity")).length;
+  const fromList = devs.filter(x => !x.fromCal && !x.manual && !helpCat(x)).length, fromCal = devs.filter(x => x.fromCal).length;
+  // 18.12.2026: koliko odprtih je že planiranih (danes ali drug dan) – da se Tempo vidno spremeni ob dodajanju/odstranjevanju
+  const plSet = new Set(); allDays.forEach(x => plannedOn(x).forEach(id => plSet.add(id)));
+  const planned = devs.filter(x => plSet.has(x.id)).length;
   const skipped = {charity: TICKETS.filter(x => !x.fromCal && !completed[x.id] && helpCat(x) === "charity").length, extra: TICKETS.filter(x => !x.fromCal && !completed[x.id] && helpCat(x) === "extra").length,
     ny: TICKETS.filter(x => !x.fromCal && !x.manual && !completed[x.id] && isNextYear(x, now)).length};
-  return {need, prob, days: days.length, cap, per, over, extraMin, perDayExtra, cls: ratio <= .8 ? "ok" : ratio <= 1 ? "warn" : "bad",
-    fromList, fromCal, skipped, table, workdays: allDays.length, vacN: allDays.filter(x => vac.has(x)).length, zaN: allDays.filter(x => za.has(x)).length,
+  return {need, prob, days: days.length, cap, per, over, extraMin, perDayExtra, prevN: devs.filter(x => !x.fromCal && isPrevYear(x, now)).length, prevY: Number(y) - 1, cls: phase, switchDay, fastUntil, todayGoal, lastM, horizon, midDays, midCap, midLeft, effDays,
+    fromList, fromCal, charityN, extraN, planned, skipped, table, workdays: allDays.length, vacN: allDays.filter(x => vac.has(x)).length, zaN: allDays.filter(x => za.has(x)).length,
     closedToday: !!(dayClosed && dayClosed >= now)};
 }
 function renderTempoTop() {
@@ -16831,15 +16928,20 @@ function renderTempoTop() {
     de: {day: "Tag", dev: "Geräte", days: "Tage", prob: "mit Problem", over: "Mit max. {max} pro Tag (Freitag {fri}) bleiben {n} Geräte ≈ {h} → ≈ {m} länger pro Tag", fits: "Mit max. {max} pro Tag (Freitag {fri}) geht es: Platz für {c}", title: "Tempo bis Jahresende", none: "alles erledigt"},
     en: {day: "day", dev: "devices", days: "days", prob: "with a problem", over: "With max {max} a day (Friday {fri}) {n} devices remain ≈ {h} → ≈ {m} longer per day", fits: "With max {max} a day (Friday {fri}) it fits: room for {c}", title: "Pace to year end", none: "all done"},
     hr: {day: "dan", dev: "uređaja", days: "dana", prob: "s problemom", over: "S max. {max} dnevno (petak {fri}) ostaje {n} uređaja ≈ {h} → ≈ {m} duže dnevno", fits: "S max. {max} dnevno (petak {fri}) ide: mjesta za {c}", title: "Tempo do kraja godine", none: "sve obavljeno"}}[L] || {};
-  const per = String(T.per ? Math.ceil(T.per - 1e-9) : 0);   // 18.12.2026: okroglo, navzgor (da se izide)
-  const S = {sl: ["✓ gre", "⚠ tesno", "✗ ne gre"], de: ["✓ passt", "⚠ knapp", "✗ geht nicht"], en: ["✓ fits", "⚠ tight", "✗ doesn't fit"], hr: ["✓ ide", "⚠ tijesno", "✗ ne ide"]}[L] || ["✓", "⚠", "✗"];
-  const state = !T.need ? "" : T.cls === "ok" ? S[0] : T.cls === "warn" ? S[1] : S[2];
-  const sub = T.need ? `${T.need} ${W.dev} · ${T.days} ${W.days} · ${state}` : W.none;
+  const per = String(T.cls === "bad" ? Math.ceil(T.per - 1e-9) : T.todayGoal || (T.per ? Math.ceil(T.per - 1e-9) : 0));   // 18.12.2026: današnji cilj po fazah
+  const S = {sl: ["😌 mirna faza", "🚀 hitro do {d}", "🚀 daj malo gas"], de: ["😌 ruhige Phase", "🚀 Gas bis {d}", "🚀 mehr Gas"], en: ["😌 calm phase", "🚀 fast until {d}", "🚀 speed up"], hr: ["😌 mirna faza", "🚀 brzo do {d}", "🚀 daj malo gasa"]}[L] || ["✓", "🚀", "🚀"];
+  const swTxt = T.switchDay ? formatDateShort(T.switchDay) : "", fuTxt = T.fastUntil ? formatDateShort(T.fastUntil) : "";
+  const MS = {sl: ["ostane {n} → prenos", "rezerva {n}"], de: ["Rest {n} → Übertrag", "Reserve {n}"], en: ["{n} left → carry over", "spare {n}"], hr: ["ostaje {n} → prijenos", "rezerva {n}"]}[L] || ["{n}", "{n}"];
+  const state = !T.need ? "" : T.cls === "mid" ? (T.midLeft > 0 ? MS[0] : MS[1]).replace("{n}", Math.abs(T.midLeft)) : T.cls === "ok" ? S[0] : T.cls === "warn" ? (T.switchDay ? S[1].replace("{d}", fuTxt) : ({sl: "🚀 hitro do konca · rezerva {r}", de: "🚀 schnell bis Ende · Reserve {r}", en: "🚀 fast to the end · spare {r}", hr: "🚀 brzo do kraja · rezerva {r}"}[L] || "🚀").replace("{r}", Math.max(0, T.cap - T.need))) : S[2];
+  const sub = T.need ? `${T.need} ${W.dev} · ${T.cls === "mid" ? T.midDays : T.days} ${W.days} · ${state}` : W.none;
+  const MGEN = {sl: ["januarja", "februarja", "marca", "aprila", "maja", "junija", "julija", "avgusta", "septembra", "oktobra", "novembra", "decembra"], hr: ["januara", "februara", "marta", "aprila", "maja", "juna", "jula", "augusta", "septembra", "oktobra", "novembra", "decembra"]};
+  const monName = !T.lastM ? "" : MGEN[L] ? MGEN[L][T.lastM - 1] : new Intl.DateTimeFormat(LOCALES[L] || "de-AT", {month: "long"}).format(new Date(2026, T.lastM - 1, 15));
+  if (T.cls === "mid") W.title = ({sl: "Tempo do konca {m}", de: "Tempo bis Ende {m}", en: "Pace to end of {m}", hr: "Tempo do kraja {m}"}[L] || "{m}").replace("{m}", monName);
   const detail = !T.need ? "" : (T.over ? W.over.replace("{n}", T.over).replace("{h}", formatTime(T.extraMin)).replace("{m}", formatTime(T.perDayExtra))
     : W.fits.replace("{c}", T.cap)).replace("{max}", TEMPO_MAX).replace("{fri}", TEMPO_FRI) + (T.prob ? ` · ${T.prob} ${W.prob}` : "");
   // barva samo, ko ne gre
-  b.className = `leave-top tempo-top ${T.need && T.cls === "bad" ? "bad" : ""}`;
-  b.innerHTML = `🎯 <span class="tp-num">≈ ${esc(per)}/${esc(W.day)}</span><small>${esc(sub)}</small>`;
+  b.className = `leave-top tempo-top ${T.need ? T.cls : ""}`;
+  b.innerHTML = `🎯 <span class="tp-num">${esc(per)}/${esc(W.day)}</span><small>${esc(sub)}</small>`;
   b.title = `${W.title}: ${sub}${detail ? " · " + detail : ""}`;
   // okence s podrobnostmi
   let pnl = document.getElementById("tempoPanel");
@@ -16847,41 +16949,88 @@ function renderTempoTop() {
   pnl.hidden = !tempoExpanded;
   if (!tempoExpanded) return;
   const P = {sl: {dev: "Odprte naprave", list: "z liste za letos", cal: "termini iz Outlooka (brez naprave na listi)", prob: "od tega s problemom (⛔ / außer Betrieb)", skip: "ne šteje", ny: "za naslednje leto",
-      sug: "Predlog", sugTxt: "Naredi {n} naprave na dan{fri} – tako se razdeli {end}", fri: " (petek največ {f})", endOn: "do {d}", sugOver: "Tudi z največ {max} na dan (petek {f}) ostane {n} naprav ≈ {h} – to je ≈ {m} dlje vsak dan.",
-      done: "Vse narejeno 🎉", byDay: "Razpored po dnevih", day: "Dan", max: "Največ", inPlan: "Že v planu", sugCol: "Predlog", vac: "dopust", za: "ZA", term: "termin", close: "Zapri"},
+      wdays: "dni z delom", free: "prostih", charity: "dobrodelno delo", extra: "dodano na listo", sug: "Cilj", pl: "📋 planirano", unpl: "⏳ še neplanirano", sugTxt: "{n} naprav na dan z delom – tako si gotov {end}", fri: " (petek največ {f})", endOn: "do {d}", sugOver: "Tudi z največ {max} na dan (petek {f}) ostane {n} naprav ≈ {h} – to je ≈ {m} dlje vsak dan.",
+      done: "Vse narejeno 🎉", byDay: "Razpored po dnevih", day: "Dan", max: "Največ", inPlan: "📋 Planirano", sugCol: "🎯 Cilj", vac: "dopust", za: "ZA", term: "termin", close: "Zapri"},
     de: {dev: "Offene Geräte", list: "von der Liste für heuer", cal: "Termine aus Outlook (ohne Gerät auf der Liste)", prob: "davon mit Problem (⛔ / außer Betrieb)", skip: "zählt nicht", ny: "für nächstes Jahr",
-      sug: "Vorschlag", sugTxt: "Mach {n} Geräte pro Tag{fri} – so verteilt es sich {end}.", fri: " (Freitag max. {f})", endOn: "bis {d}", sugOver: "Auch mit max. {max} pro Tag (Freitag {f}) bleiben {n} Geräte ≈ {h} – das sind ≈ {m} länger pro Tag.",
-      done: "Alles erledigt 🎉", byDay: "Aufteilung nach Tagen", day: "Tag", max: "Max.", inPlan: "Im Plan", sugCol: "Vorschlag", vac: "Urlaub", za: "ZA", term: "Termin", close: "Schließen"},
+      wdays: "Tage mit Arbeit", free: "frei", charity: "Gefälligkeit", extra: "zur Liste hinzugefügt", sug: "Ziel", pl: "📋 geplant", unpl: "⏳ noch nicht geplant", sugTxt: "Mach {n} Geräte pro Tag{fri} – so verteilt es sich {end}.", fri: " (Freitag max. {f})", endOn: "bis {d}", sugOver: "Auch mit max. {max} pro Tag (Freitag {f}) bleiben {n} Geräte ≈ {h} – das sind ≈ {m} länger pro Tag.",
+      done: "Alles erledigt 🎉", byDay: "Aufteilung nach Tagen", day: "Tag", max: "Max.", inPlan: "📋 Geplant", sugCol: "🎯 Ziel", vac: "Urlaub", za: "ZA", term: "Termin", close: "Schließen"},
     en: {dev: "Open devices", list: "from the list for this year", cal: "Outlook appointments (no device on the list)", prob: "of which with a problem (⛔ / out of service)", skip: "not counted", ny: "for next year",
-      sug: "Suggestion", sugTxt: "Do {n} devices a day{fri} – then you finish {end}", fri: " (Friday max {f})", endOn: "by {d}", sugOver: "Even with max {max} a day (Friday {f}) {n} devices remain ≈ {h} – about {m} longer every day.",
-      done: "All done 🎉", byDay: "Plan by day", day: "Day", max: "Max", inPlan: "In plan", sugCol: "Suggested", vac: "leave", za: "comp. time", term: "appointment", close: "Close"},
-    hr: {dev: "Otvoreni uređaji", list: "s liste za ovu godinu", cal: "termini iz Outlooka (bez uređaja na listi)", prob: "od toga s problemom (⛔ / außer Betrieb)", skip: "ne broji se", ny: "za iduću godinu",
-      sug: "Prijedlog", sugTxt: "Napravi {n} uređaja dnevno{fri} – tako se raspodijeli {end}", fri: " (petak najviše {f})", endOn: "do {d}", sugOver: "I s najviše {max} dnevno (petak {f}) ostaje {n} uređaja ≈ {h} – to je ≈ {m} duže svaki dan.",
-      done: "Sve obavljeno 🎉", byDay: "Raspored po danima", day: "Dan", max: "Najviše", inPlan: "U planu", sugCol: "Prijedlog", vac: "godišnji", za: "ZA", term: "termin", close: "Zatvori"}}[L] || {};
+      wdays: "days with work", free: "free", charity: "favour", extra: "added to the list", sug: "Target", pl: "📋 planned", unpl: "⏳ not planned yet", sugTxt: "Do {n} devices a day{fri} – then you finish {end}", fri: " (Friday max {f})", endOn: "by {d}", sugOver: "Even with max {max} a day (Friday {f}) {n} devices remain ≈ {h} – about {m} longer every day.",
+      done: "All done 🎉", byDay: "Plan by day", day: "Day", max: "Max", inPlan: "📋 Planned", sugCol: "🎯 Target", vac: "leave", za: "comp. time", term: "appointment", close: "Close"},
+    hr: {dev: "Otvoreni uređaji", list: "s liste za ovu godinu", cal: "termini iz Outlooka (bez uređaja na listi)", prob: "od toga s problemom (⛔ / außer Betrieb)", skip: "ne broji se", ny: "za sljedeću godinu",
+      wdays: "dana s poslom", free: "slobodnih", charity: "dobrotvorni rad", extra: "dodano na listu", sug: "Cilj", pl: "📋 planirano", unpl: "⏳ još neplanirano", sugTxt: "Napravi {n} uređaja dnevno{fri} – tako se raspodijeli {end}", fri: " (petak najviše {f})", endOn: "do {d}", sugOver: "I s najviše {max} dnevno (petak {f}) ostaje {n} uređaja ≈ {h} – to je ≈ {m} duže svaki dan.",
+      done: "Sve obavljeno 🎉", byDay: "Raspored po danima", day: "Dan", max: "Najviše", inPlan: "📋 Planirano", sugCol: "🎯 Cilj", vac: "godišnji", za: "ZA", term: "termin", close: "Zatvori"}}[L] || {};
   const wd = d => new Intl.DateTimeFormat(LOCALES[L] || "sl-SI", {weekday: "short"}).format(new Date(d + "T12:00:00"));
   // predlog po dnevih: enakomerno (zaokroženo navzgor), največ meja dneva, vsaj toliko, kot je že v planu
   const base = T.days ? Math.ceil(T.need / T.days - 1e-9) : 0;
   // enakomerno razdeljeno do konca leta: vsak dan (ostanek ÷ preostali dnevi), zaokroženo navzgor; vsaj toliko, kot je že v planu
-  let left = T.need, endDay = "", daysLeft = T.days;
-  const rowsData = T.table.map(r => {
-    if (r.off) return Object.assign({sug: null}, r);
-    const s = left <= 0 ? 0 : Math.min(left, Math.max(r.inPlan, Math.min(r.max, Math.ceil(left / Math.max(1, daysLeft) - 1e-9))));
-    left -= s; daysLeft--; if (s > 0) endDay = r.d;
-    return Object.assign({sug: s}, r);
+  // 18.12.2026: noben dan pod 4 (petek pol) – delo zberemo na manj dni, ostali so prosti; najprej dnevi s planom/terminom, nato najzgodnejši
+  let left = T.need, endDay = "";
+  const isFriD = d => new Date(d + "T12:00:00").getDay() === 5;
+  const tBase = Math.max(TEMPO_CALM, Math.ceil(T.per - 1e-9)), tDay = d => isFriD(d) ? Math.max(2, Math.ceil(tBase / 2)) : tBase;
+  const rowsData = T.table.map(r => Object.assign({sug: r.off ? null : 0}, r));
+  const work = rowsData.filter(r => !r.off);
+  if (T.cls === "mid") {   // med letom: 7/3 do konca zadnjega meseca na listi
+    work.forEach(r => { if (left <= 0 || r.d > T.horizon) return; const s = Math.min(left, Math.max(r.inPlan, tempoFastOf(r.d))); r.sug = s; left -= s; });
+    left = 0;
+  }
+  if (T.cls === "warn") {   // hitra faza: 7 (petek 3), dokler preostanek ne gre v mirni tempo; nato 4 (petek 2)
+    work.forEach((r, i) => {
+      if (left <= 0) return;
+      const calmRest = work.slice(i).reduce((s, x) => s + Math.max(tempoCalmOf(x.d), x.inPlan), 0);
+      const s = Math.min(left, Math.max(r.inPlan, left > calmRest ? tempoFastOf(r.d) : tempoCalmOf(r.d)));
+      r.sug = s; left -= s;
+    });
+  }
+  // zadnji dan z delom pod mirnim minimumom (npr. 1) → razdelimo na prejšnje dni (najprej ne-petek)
+  { const used = work.filter(r => r.sug > 0), last = used[used.length - 1];
+    if (T.cls !== "bad" && last && used.length > 1 && !last.inPlan && last.sug < tempoCalmOf(last.d)) {
+      const pool = used.slice(0, -1).filter(r => !tempoIsFri(r.d)); const pl = pool.length ? pool : used.slice(0, -1);
+      for (let i = pl.length - 1, k = last.sug; k > 0; k--, i = (i - 1 + pl.length) % pl.length) pl[i].sug++;
+      last.sug = 0; } }
+  if (T.cls === "bad") {   // ne gre niti hitro → enakomerno čez VSE dni (petek pol), vsaj toliko, kot je že planirano
+    let wLeft = work.reduce((s, r) => s + (isFriD(r.d) ? .5 : 1), 0);
+    work.forEach(r => { const w = isFriD(r.d) ? .5 : 1; const s = left <= 0 ? 0 : Math.min(left, Math.max(r.inPlan, Math.round(left * w / Math.max(w, wLeft)))); r.sug = s; left -= s; wLeft -= w; });
+  }
+  work.filter(r => r.inPlan > 0).forEach(r => { if (left <= 0) return; const s = Math.min(left, Math.max(r.inPlan, tDay(r.d))); r.sug = s; left -= s; });
+  work.filter(r => !r.inPlan).forEach(r => {
+    if (left <= 0) return;
+    const used = work.filter(x => x.sug > 0);
+    if (left < (isFriD(r.d) ? 2 : TEMPO_CALM) && used.length) {   // ostanek pod minimumom → na že uporabljene dni (najprej ne-petek)
+      const pool = used.filter(x => !isFriD(x.d)).length ? used.filter(x => !isFriD(x.d)) : used;
+      for (let i = 0; left > 0; i++, left--) pool[i % pool.length].sug++;
+      return;
+    }
+    const s = Math.min(left, tDay(r.d)); r.sug = s; left -= s;
   });
+  if (left > 0 && work.length) for (let i = 0; left > 0; i++, left--) work[i % work.length].sug++;   // ne gre – razdelimo čez vse dni
+  work.forEach(r => { if (r.sug > 0) endDay = r.d; });
   const sugs = rowsData.filter(r => !r.off && r.sug > 0).map(r => r.sug);
   const lo = sugs.length ? Math.min(...sugs) : 0, hi = sugs.length ? Math.max(...sugs) : 0;
   const friCap = T.table.some(r => !r.off && r.max === TEMPO_FRI && base > TEMPO_FRI) ? P.fri.replace("{f}", TEMPO_FRI) : "";
-  const sugHTML = !T.need ? esc(P.done) : T.over
+  const LT = {sl: {ok: "😌 Mirna faza – do konca leta zadošča {c} na dan (petek {cf}).", warn: "🚀 Hitra faza – pritisni še do {s} po {m} na dan (petek {mf}), od {s2} naprej zadošča {c} na dan (petek {cf}).", bad: "🚀 Daj malo gas – tudi s {m} na dan (petek {mf}) ne gre: potrebuješ {n} na dan.", fri: "Preklop se preračuna vsak dan: več narediš, prej si v mirni fazi.", all: "🚀 Hitra faza do konca leta – {m} na dan (petek {mf}) vse dni, rezerva samo {r} naprav. Mirne faze letos ne bo, razen če narediš več."},
+    de: {ok: "😌 Ruhige Phase – bis Jahresende reichen {c} pro Tag (Freitag {cf}).", warn: "🚀 Schnelle Phase – bis {s} {m} pro Tag (Freitag {mf}), ab {s2} reichen {c} pro Tag (Freitag {cf}).", bad: "🚀 Mehr Gas – auch mit {m} pro Tag (Freitag {mf}) geht es nicht: nötig {n} pro Tag.", fri: "Der Wechsel wird täglich neu berechnet: je mehr du schaffst, desto früher ruhig.", all: "🚀 Schnelle Phase bis Jahresende – {m} pro Tag (Freitag {mf}) an allen Tagen, Reserve nur {r} Geräte. Keine ruhige Phase, außer du schaffst mehr."},
+    en: {ok: "😌 Calm phase – {c} a day (Friday {cf}) is enough to year end.", warn: "🚀 Fast phase – {m} a day (Friday {mf}) until {s}, from {s2} on {c} a day (Friday {cf}) is enough.", bad: "🚀 Speed up – even {m} a day (Friday {mf}) is not enough: you need {n} a day.", fri: "The switch is recalculated daily: the more you do, the sooner it gets calm.", all: "🚀 Fast phase to year end – {m} a day (Friday {mf}) every day, only {r} devices to spare. No calm phase this year unless you do more."},
+    hr: {ok: "😌 Mirna faza – do kraja godine dovoljno je {c} dnevno (petak {cf}).", warn: "🚀 Brza faza – do {s} po {m} dnevno (petak {mf}), od {s2} dovoljno je {c} dnevno (petak {cf}).", bad: "🚀 Daj malo gasa – ni s {m} dnevno (petak {mf}) ne ide: trebaš {n} dnevno.", fri: "Prelaz se preračunava svaki dan: što više uradiš, prije si u mirnoj fazi.", all: "🚀 Brza faza do kraja godine – {m} dnevno (petak {mf}) svaki dan, rezerva samo {r} uređaja. Mirne faze ove godine neće biti, osim ako napraviš više."}}[L] || {};
+  const f1 = v => (Math.round(v * 10) / 10).toLocaleString(LOCALES[L] || "sl-SI");
+  const lightHTML = T.need ? `<div class="tp-light ${T.cls}">${esc((T.cls === "mid" ? (({sl: ["📅 Med letom – lista do konca {mon}: s {m} na dan (petek {mf}) ostane {n} naprav → prenos na naslednjo listo.", "📅 Med letom – lista do konca {mon}: s {m} na dan (petek {mf}) gre, rezerva {n} naprav."], de: ["📅 Unterjährig – Liste bis Ende {mon}: mit {m} pro Tag (Freitag {mf}) bleiben {n} Geräte → Übertrag auf die nächste Liste.", "📅 Unterjährig – Liste bis Ende {mon}: mit {m} pro Tag (Freitag {mf}) geht es, Reserve {n} Geräte."], en: ["📅 Mid-year – list to end of {mon}: at {m} a day (Friday {mf}) {n} devices remain → carried to the next list.", "📅 Mid-year – list to end of {mon}: at {m} a day (Friday {mf}) it fits, {n} to spare."], hr: ["📅 Tokom godine – lista do kraja {mon}: s {m} dnevno (petak {mf}) ostaje {n} uređaja → prijenos na sljedeću listu.", "📅 Tokom godine – lista do kraja {mon}: s {m} dnevno (petak {mf}) ide, rezerva {n} uređaja."]}[L] || ["", ""])[T.midLeft > 0 ? 0 : 1]).replace("{mon}", monName).replace("{n}", Math.abs(T.midLeft)) : T.cls === "warn" && !T.switchDay ? LT.all.replace("{r}", Math.max(0, T.cap - T.need)) : LT[T.cls] || "").replace("{n}", String(Math.ceil(T.per - 1e-9))).replace(/\{c\}/g, TEMPO_CALM).replace(/\{cf\}/g, TEMPO_CALM_FRI).replace(/\{mf\}/g, TEMPO_FRI).replace(/\{m\}/g, TEMPO_MAX).replace("{s2}", swTxt ? `${wd(T.switchDay)} ${swTxt}` : "").replace("{s}", T.switchDay ? (() => { const i = T.table.findIndex(r => r.d === T.switchDay); const prev = T.table.slice(0, i).filter(r => !r.off).pop(); return prev ? `${wd(prev.d)} ${formatDateShort(prev.d)}` : ""; })() : ""))}${T.cls !== "ok" && T.cls !== "mid" ? ` <small>${esc(LT.fri.replace(/:.*$/, T.switchDay || T.cls === "bad" ? LT.fri.slice(LT.fri.indexOf(":")) : "."))}</small>` : ""}</div>` : "";
+  const sugHTML = !T.need ? esc(P.done) : T.cls === "mid" ? esc(({sl: "{m} na dan (petek {mf}) do {d} – pravi izračun do konca leta, ko pride lista z decembrom.", de: "{m} pro Tag (Freitag {mf}) bis {d} – genaue Rechnung bis Jahresende, sobald die Liste mit Dezember kommt.", en: "{m} a day (Friday {mf}) until {d} – the exact year-end calculation starts once the list includes December.", hr: "{m} dnevno (petak {mf}) do {d} – tačan izračun do kraja godine kad stigne lista s decembrom."}[L] || "")
+      .replace("{m}", TEMPO_MAX).replace("{mf}", TEMPO_FRI).replace("{d}", (() => { const lw = T.table.filter(r => !r.off && r.d <= T.horizon).pop(); return lw ? `${wd(lw.d)} ${formatDateShort(lw.d)}` : ""; })())) : T.over
     ? `<span class="tp-bad">${esc(P.sugOver.replace("{max}", TEMPO_MAX).replace("{f}", TEMPO_FRI).replace("{n}", T.over).replace("{h}", formatTime(T.extraMin)).replace("{m}", formatTime(T.perDayExtra)))}</span>`
-    : esc(P.sugTxt.replace("{n}", "≈ " + base).replace("{fri}", friCap).replace("{end}", endDay ? P.endOn.replace("{d}", `${wd(endDay)} ${formatDateShort(endDay)}`) : ""));
-  const rows = rowsData.map(r => `<tr class="${r.off ? "off" : ""}"><td>${esc(wd(r.d))} ${formatDateShort(r.d)}</td>` +
+    : T.cls === "warn" && !T.switchDay ? esc(({sl: "{m} na dan (petek {mf}) vse dni – gotov {end}", de: "{m} pro Tag (Freitag {mf}) an allen Tagen – fertig {end}", en: "{m} a day (Friday {mf}) every day – done {end}", hr: "{m} dnevno (petak {mf}) svaki dan – gotovo {end}"}[L] || "").replace("{m}", TEMPO_MAX).replace("{mf}", TEMPO_FRI).replace("{end}", endDay ? P.endOn.replace("{d}", `${wd(endDay)} ${formatDateShort(endDay)}`) : ""))
+    : T.cls === "warn" ? esc(({sl: "{m} na dan (petek {mf}) do {s}, nato {c} na dan (petek {cf}) – gotov {end}", de: "{m} pro Tag (Freitag {mf}) bis {s}, dann {c} pro Tag (Freitag {cf}) – fertig {end}", en: "{m} a day (Friday {mf}) until {s}, then {c} a day (Friday {cf}) – done {end}", hr: "{m} dnevno (petak {mf}) do {s}, zatim {c} dnevno (petak {cf}) – gotovo {end}"}[L] || "")
+        .replace("{m}", TEMPO_MAX).replace("{mf}", TEMPO_FRI).replace("{c}", TEMPO_CALM).replace("{cf}", TEMPO_CALM_FRI)
+        .replace("{s}", (() => { const i = T.table.findIndex(r => r.d === T.switchDay); const prev = T.table.slice(0, i < 0 ? T.table.length : i).filter(r => !r.off).pop(); return prev ? `${wd(prev.d)} ${formatDateShort(prev.d)}` : ""; })())
+        .replace("{end}", endDay ? P.endOn.replace("{d}", `${wd(endDay)} ${formatDateShort(endDay)}`) : ""))
+    : esc(P.sugTxt.replace("{n}", lo === hi ? String(lo) : `${lo}–${hi}`).replace("{fri}", "").replace("{end}", endDay ? P.endOn.replace("{d}", `${wd(endDay)} ${formatDateShort(endDay)}`) : "")) +
+      ` <small>(${sugs.length} / ${rowsData.filter(r => !r.off).length} ${esc(P.wdays)}${rowsData.filter(r => !r.off && !r.sug).length ? ` · ${rowsData.filter(r => !r.off && !r.sug).length} ${esc(P.free)}` : ""})</small>`;
+  const rows = rowsData.filter(r => T.cls !== "mid" || r.d <= T.horizon).map(r => `<tr class="${r.off ? "off" : (r.sug || 0) > (r.inPlan || 0) ? "short" : ""}"><td>${esc(wd(r.d))} ${formatDateShort(r.d)}</td>` +
     (r.off ? `<td colspan="2">${r.off === "vac" ? "🏖️ " + esc(P.vac) : "⏱ " + esc(P.za)}</td>` :
       `<td>${r.inPlan || "–"}${r.termin ? ` (${r.termin} ${esc(P.term)})` : ""}</td><td><b>${r.sug || "–"}</b></td>`) + `</tr>`).join("");
-  const sk = [T.skipped.charity ? `😇 ${T.skipped.charity}` : "", T.skipped.extra ? `➕ ${T.skipped.extra}` : "", T.skipped.ny ? `${esc(P.ny)}: ${T.skipped.ny}` : ""].filter(Boolean).join(" · ");
+  const sk = [T.skipped.ny ? `${esc(P.ny)}: ${T.skipped.ny}` : ""].filter(Boolean).join(" · ");
   pnl.innerHTML = `<div class="tp-head"><b>🎯 ${esc(W.title)}</b><button type="button" class="small" onclick="tempoExpanded=false;renderTempoTop()">✕ ${esc(P.close)}</button></div>` +
-    `<div class="tp-sec"><b>${esc(P.dev)} (${T.need})</b><ul><li>${esc(P.list)}: ${T.fromList}</li><li>${esc(P.cal)}: ${T.fromCal}</li>${T.prob ? `<li>${esc(P.prob)}: ${T.prob}</li>` : ""}</ul></div>` +
-    `<div class="tp-sec tp-sug"><b>💡 ${esc(P.sug)}</b><div>${sugHTML}</div></div>` +
+    `<div class="tp-sec"><b>${esc(P.dev)} (${T.need})</b><div class="tp-split"><span>${esc(P.pl)}: <b>${T.planned}</b></span><span>${esc(P.unpl)}: <b>${T.need - T.planned}</b></span></div><ul><li>${esc(P.list)}: ${T.fromList}</li><li>${esc(P.cal)}: ${T.fromCal}</li>${T.prevN ? `<li>📆 ${esc(({sl: "od tega preneseno iz {y}", de: "davon übertragen aus {y}", en: "of which carried over from {y}", hr: "od toga preneseno iz {y}"}[L] || "{y}").replace("{y}", T.prevY))}: ${T.prevN}</li>` : ""}${T.charityN ? `<li>😇 ${esc(P.charity)}: ${T.charityN}</li>` : ""}${T.extraN ? `<li>➕ ${esc(P.extra)}: ${T.extraN}</li>` : ""}${T.prob ? `<li>${esc(P.prob)}: ${T.prob}</li>` : ""}</ul></div>` +
+    `<div class="tp-sec tp-sug">${lightHTML}<b>💡 ${esc(P.sug)}</b><div>${sugHTML}</div></div>` +
     `<details class="tp-sec tp-days" ${tempoDaysOpen ? "open" : ""}><summary><b>${esc(P.byDay)}</b></summary><table class="tp-tab"><tr><th>${esc(P.day)}</th><th>${esc(P.inPlan)}</th><th>${esc(P.sugCol)}</th></tr>${rows}</table></details>`;
   pnl.querySelector(".tp-days").addEventListener("toggle", ev => { tempoDaysOpen = ev.target.open; });
 }
@@ -17289,7 +17438,8 @@ $("clearAllDone").addEventListener("click", () => openArchWin("d"));
 // Outlook termini ostanejo ob svoji uri; vmes gremo vedno na najbližji naslednji naslov,
 // če ga lahko opravimo pred naslednjim terminom. Začetek DAY_START, vožnja TRAVEL_MIN.
 const DAY_START = "07:00";   // 18.12.2026: uporabnik – delovni dan 7:00–16:30 (zaenkrat)
-const DAY_END = "16:30";
+const DAY_END = "16:30", DAY_END_FRI = "11:00";   // 18.12.2026: petek 7:00–11:00 (zaenkrat)
+function dayEndFor(d) { return new Date((d || localDateStr(new Date())) + "T12:00:00").getDay() === 5 ? DAY_END_FRI : DAY_END; }
 const TRAVEL_MIN = 0;   // 18.12.2026: uporabnik – brez 15-minutnih vmesnih časov (prej 15)
 function toMinutes(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
 function scheduleStops() {
@@ -17452,8 +17602,8 @@ function stbHTML(e) {
 // 18.12.2026: 😇 gumb na napravi z liste – označi / odznači »dobrodelno (prevzeto od sodelavca)«; ne šteje v tempo, v bilanci pod 😇
 // 18.12.2026: napisi na gumbih v Dnevnem planu (iPad/PC – dovolj prostora); na telefonu in na seznamu samo ikone
 function btnLbl() {
-  return {sl: {rm: "Iz plana", done: "Opravljeno", fail: "Razjasnitev"}, de: {rm: "Aus dem Plan", done: "Erledigt", fail: "Klärungsbedarf"},
-    en: {rm: "Out of plan", done: "Done", fail: "Clarify"}, hr: {rm: "Iz plana", done: "Obavljeno", fail: "Razjašnjenje"}}[lang()] || {rm: "", done: "", fail: ""};
+  return {sl: {rm: "Iz plana", done: "Opravljeno", undo: "Vrni", fail: "Razjasnitev"}, de: {rm: "Aus dem Plan", done: "Erledigt", undo: "Zurück", fail: "Klärungsbedarf"},
+    en: {rm: "Out of plan", done: "Done", undo: "Undo", fail: "Clarify"}, hr: {rm: "Iz plana", done: "Obavljeno", undo: "Vrati", fail: "Razjašnjenje"}}[lang()] || {rm: "", done: "", fail: ""};
 }
 function helpBtnHTML(group) {
   const ids = group.filter(x => !x.manual && !x.fromCal).map(x => x.id);
@@ -19597,7 +19747,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "18.12.2026 16:46";
+const APP_VER = "18.12.2026 21:08";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
