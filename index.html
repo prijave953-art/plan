@@ -30,6 +30,11 @@
   .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
   label { display: block; margin-bottom: 5px; font-size: .9rem; font-weight: 500; }
   input, select, button { font: inherit; }
+  .tb-search { flex: 1 1 12em; min-width: 9em; max-width: 26em; display: flex; align-items: center; }
+  .tb-search[hidden] { display: none; }
+  .tb-search input { width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid #b9c5d2; border-radius: 10px; font-size: .9rem; background: #fff; }
+  .tb-search input:focus { outline: 2px solid #1f5fbf; border-color: #1f5fbf; }
+  @media (max-width: 760px) { .tb-search { flex: 1 0 100%; max-width: none; order: 99; } body.tb-slim .topbar:has(.tb-search:not([hidden])) { flex-wrap: wrap !important; } }
   .topbar {
     position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px;
     max-width: 1050px; margin: 0 auto; padding: 10px 14px;
@@ -778,6 +783,12 @@
   .md-row > button.small { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding: 4px 8px !important; }
   .md-row small { display: block; color: var(--muted, #5d6b7a); }
   .md-row small.md-dup { color: #b71c1c; font-weight: 600; }
+  .dw-day.fut { background: #f3f7fd; border-color: #d6e4fb; }
+  .dw-day i.dw-tn { color: #1f5fbf; font-style: normal; font-size: .7rem; }
+  .dw-fut { display: grid; gap: 4px; }
+  .dw-fut-row { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 7px 10px; border: 1px solid #d6e4fb; border-radius: 8px; background: #fff; font-size: .82rem; cursor: pointer; }
+  .dw-fut-row:hover { background: #f3f7fd; }
+  .dw-fut-hint { font-size: .72rem; margin: 4px 2px 0; }
   .badge.manual-badge { background: #fff4e0; color: #8a4b00; border: 1px solid #f0c27a; }
   .icon-btn.help-btn { opacity: .45; filter: grayscale(1); }
   .icon-btn.help-btn.on { opacity: 1; filter: none; background: #fff4e0; border-color: #f0c27a; }
@@ -1559,6 +1570,8 @@
     <button id="otTop" type="button" class="leave-top">⏱</button>
     <button id="tempoTop" type="button" class="leave-top tempo-top">🎯</button>
   </div>
+  <!-- 18.12.2026: iskanje v pripeti vrstici – vidno, ko glava z iskalnim poljem odpelje z zaslona (isto iskanje kot zgoraj) -->
+  <div class="tb-search" id="tbSearch" hidden><input type="search" id="searchMini" autocomplete="off"></div>
   <div class="topbar-lang">
     <label for="language" id="languageLabel">Jezik</label>
     <select id="language">
@@ -15872,10 +15885,16 @@ function renderDone() {
   // klik na dan pokaže samo tisti dan (ostali strnjeni); brez klika je odprt zadnji nezaključen dan
   const isOpen = d => Object.keys(doneDayToggle).length ? !!doneDayToggle[d] : d === lastOpen;
   const wd = new Intl.DateTimeFormat(LOCALES[lang()] || "sl-SI", {weekday: "short"});
+  // 18.12.2026: prihodnji dnevi (tudi naslednji tedni): 📋 planirano · 📅 termini iz Outlooka · 🏖️ dopust / ⏱ ZA; klik odpre Dnevni plan tega dne
+  let vacS = new Set(), zaS = new Set();
+  try { vacS = leaveDays(LEAVE_VAC_RE); zaS = leaveDays(LEAVE_OT_RE); } catch (e) {}
+  const termN = d => TICKETS.filter(x => (EVENT_MATCH.get(x.id) || []).some(ev => ev.date === d)).length;
+  const offTag = d => vacS.has(d) ? "🏖️" : zaS.has(d) ? "⏱" : !isWorkday(d) ? "🎉" : "";
   const strip = `<div class="dw-strip">` + days.map(d => {
     const n = byDay(d).filter(e => e.kind === "d").length, f = byDay(d).filter(e => e.kind === "f").length;
-    return `<button type="button" class="dw-day ${n ? "has" : ""} ${d === today ? "today" : ""} ${isOpen(d) ? "on" : ""}" data-dwday="${d}" title="${esc(dayHeadingText(d))}">` +
-      `<small>${esc(wd.format(new Date(d + "T12:00:00")))}</small><b>${n || "–"}</b>${f ? `<i>⛔${f}</i>` : ""}${d >= today && plannedCount(d) ? `<i class="dw-pl">📋${plannedCount(d)}</i>` : ""}</button>`;
+    const fut = d > today, pc = d >= today ? plannedCount(d) : 0, tn = fut ? termN(d) : 0, off = fut ? offTag(d) : "";
+    return `<button type="button" class="dw-day ${n ? "has" : ""} ${d === today ? "today" : ""} ${fut ? "fut" : ""} ${isOpen(d) ? "on" : ""}" data-dwday="${d}" ${fut ? `data-dwgo="${d}"` : ""} title="${esc(dayHeadingText(d))}">` +
+      `<small>${esc(wd.format(new Date(d + "T12:00:00")))}</small><b>${off || (fut ? (pc || "–") : (n || "–"))}</b>${f ? `<i>⛔${f}</i>` : ""}${!fut && pc ? `<i class="dw-pl">📋${pc}</i>` : ""}${fut && tn ? `<i class="dw-tn">📅${tn}</i>` : ""}</button>`;
   }).join("") + `</div>`;
   const row = e => e.kind === "d"
     ? `<div class="done-row"><span class="done-ico">${typeIconInline(e.type)}</span><span class="done-addr" title="${esc(e.a)}${e.u ? " – " + esc(e.u) : ""}">${esc(e.a)}${e.u ? " – " + esc(e.u) : ""}</span>` +
@@ -15893,14 +15912,34 @@ function renderDone() {
   }).join("");
   $("doneOverview").innerHTML = `<div class="dw-top"><button type="button" class="dw-nav" data-dwnav="-1" title="${esc(W.prev)}" aria-label="${esc(W.prev)}">‹</button>` +
     `<span>${esc(W.week)} ${isoWeekNo(mon)} · ${esc(formatDateShort(mon))}–${esc(formatDateShort(addDaysStr(mon, 4)))}</span>` +
-    `<button type="button" class="dw-nav" data-dwnav="1" ${doneWeekOff >= 0 ? "disabled" : ""} title="${esc(W.next)}" aria-label="${esc(W.next)}">›</button></div>` + strip;
+    `<button type="button" class="dw-nav" data-dwnav="1" ${doneWeekOff >= 4 ? "disabled" : ""} title="${esc(W.next)}" aria-label="${esc(W.next)}">›</button></div>` + strip;
+  if (doneWeekOff > 0) {   // prihodnji teden: namesto »opravljeno« pregled planiranega
+    const F = {sl: ["Planirano", "naprav", "terminov", "Klik na dan odpre njegov Dnevni plan.", "dopust", "ZA", "praznik"], de: ["Geplant", "Geräte", "Termine", "Klick auf einen Tag öffnet seinen Tagesplan.", "Urlaub", "ZA", "Feiertag"],
+      en: ["Planned", "devices", "appointments", "Tap a day to open its daily plan.", "leave", "comp. time", "holiday"], hr: ["Planirano", "uređaja", "termina", "Klik na dan otvara njegov dnevni plan.", "godišnji", "ZA", "praznik"]}[lang()] || [];
+    const wdays = days.filter(d => d >= mon && d <= addDaysStr(mon, 4));
+    const totP = wdays.reduce((s, d) => s + plannedCount(d), 0), totT = wdays.reduce((s, d) => s + termN(d), 0);
+    $("doneList").innerHTML = `<div class="dw-fut">` + wdays.map(d => {
+      const off = offTag(d), pc = plannedCount(d), tn = termN(d);
+      return `<button type="button" class="dw-fut-row" data-dwgo="${d}"><span>${esc(dayHeadingText(d))}</span><span>${off ? `${off} ${esc(vacS.has(d) ? F[4] : zaS.has(d) ? F[5] : F[6])}` : `📋 ${pc}${tn ? ` · 📅 ${tn}` : ""}`}</span></button>`;
+    }).join("") + `<p class="muted dw-fut-hint">${esc(F[3])}</p></div>` +
+      `<div class="dw-foot"><span>${esc(F[0])}: <b>${totP} ${esc(F[1])} · ${totT} ${esc(F[2])}</b></span></div>`;
+    return;
+  }
   $("doneList").innerHTML = (dayBlocks || `<p class="muted">${esc(W.none)}</p>`) +
     `<div class="dw-foot"><span>${esc(W.total)}: <b>${dones.length} ${esc(W.dev)} · ${hrs(dones)} h</b></span>` +
     `<button type="button" class="dw-arch" data-archopen="1">${esc(W.arch)}</button></div>`;
 }
 document.addEventListener("click", event => {
   const nav = event.target.closest("[data-dwnav]");
-  if (nav) { event.preventDefault(); doneWeekOff = Math.min(0, doneWeekOff + Number(nav.dataset.dwnav)); renderDone(); return; }
+  if (nav) { event.preventDefault(); doneWeekOff = Math.min(4, doneWeekOff + Number(nav.dataset.dwnav)); renderDone(); return; }   // 18.12.2026: do 4 tedne naprej
+  const go = event.target.closest("[data-dwgo]");
+  if (go) {   // prihodnji dan → odpri njegov Dnevni plan
+    event.preventDefault();
+    $("date").value = go.dataset.dwgo;
+    $("date").dispatchEvent(new Event("change", {bubbles: true}));
+    setTimeout(() => { const pb = $("planBox"); if (pb) pb.scrollIntoView({behavior: "smooth", block: "start"}); }, 80);
+    return;
+  }
   const day = event.target.closest("[data-dwday]");
   if (day) {
     event.preventDefault();
@@ -16535,6 +16574,18 @@ function alignPlanBox() {
   }   // 17.12.2026: rob namesto top – odprto »Opravljeno« ne prekriva več »Izbrane naprave«
 }
 window.addEventListener("resize", () => { try { alignPlanBox(); } catch (e) {} });
+// 18.12.2026: iskanje v pripeti vrstici – pokaže se, ko glava (z iskalnim poljem) ni več vidna; obe polji sta povezani
+(function () {
+  const big = $("search"), mini = $("searchMini"), box = $("tbSearch"), head = document.querySelector("header");
+  if (!big || !mini || !box || !head) return;
+  mini.placeholder = big.placeholder;
+  const toBig = () => { if (big.value !== mini.value) { big.value = mini.value; big.dispatchEvent(new Event("input", {bubbles: true})); big.dispatchEvent(new Event("change", {bubbles: true})); } };
+  mini.addEventListener("input", toBig); mini.addEventListener("search", toBig);
+  big.addEventListener("input", () => { if (mini.value !== big.value) mini.value = big.value; });
+  const show = on => { if (!on && document.activeElement === mini) return; box.hidden = !on; if (on) { mini.value = big.value; mini.placeholder = big.placeholder; } };
+  mini.addEventListener("blur", () => { if (head.getBoundingClientRect().bottom > 0) box.hidden = true; });
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(en => show(!en.isIntersecting)), {threshold: 0}).observe(head);
+})();
 window.addEventListener("load", () => { window.__mdLive = true; });
 // 16.12.2026: odpiranje ➕/➖/V zaostanku v Statistiki spremeni višino → Dnevni plan ostane poravnan z »Opravljeno«
 document.addEventListener("toggle", e => { if (e.target && e.target.closest && e.target.closest("#stats")) { try { alignPlanBox(); } catch (er) {} } }, true);
@@ -17196,8 +17247,17 @@ function inOpHTML(group) {
   const ids = group.filter(x => !x.fromCal && ((isExcluded(x) && cst[x.id]) || failed[x.id] || io[x.id])).map(x => x.id);
   if (!ids.length) return "";
   const ok = ids.every(id => !failed[id] && (io[id] || (cst[id] && cst[id].ok)));
-  const L = {sl: "V obratovanju", de: "In Betrieb", en: "In operation", hr: "U pogonu"}[lang()] || "In Betrieb";
-  return `<label class="stb-chk inop-chk ${ok ? "on" : ""}"><input type="checkbox" ${ok ? "checked" : ""} data-ids="${esc(ids.join(","))}" onchange="toggleInOp(this.dataset.ids, this.checked)"> 🔧 ${esc(L)}${ok ? " ✓" : ""}</label>`;
+  // 18.12.2026: napis po razlogu ⛔ (ali po opombi s liste): ključi, dostop, kontakt, popravilo, termin, drugo – sicer »V obratovanju«
+  const id0 = ids[0], x0 = group.find(x => x.id === id0) || {};
+  const r = (failed[id0] && failed[id0].reason) || (io[id0] && io[id0].f && io[id0].f.reason) ||
+    (/schl(ü|ue)ssel|klju[cč]|missing key/i.test(`${x0.note || ""} ${x0.info || ""}`) ? "keys" : /kein\s+zugang|nicht\s+zug(ä|ae)nglich|ni\s+dostopa/i.test(`${x0.note || ""} ${x0.info || ""}`) ? "access" : "broken");
+  const LBL = {
+    sl: {keys: "🔑 Ključi urejeni", broken: "🔧 V obratovanju", access: "🚪 Dostop urejen", contact: "👤 Kontakt urejen", repair: "🔧 Popravljeno", termin: "📅 Termin dogovorjen", other: "✓ Urejeno"},
+    de: {keys: "🔑 Schlüssel da", broken: "🔧 In Betrieb", access: "🚪 Zugang möglich", contact: "👤 Kontakt da", repair: "🔧 Repariert", termin: "📅 Termin vereinbart", other: "✓ Erledigt"},
+    en: {keys: "🔑 Keys available", broken: "🔧 In operation", access: "🚪 Access possible", contact: "👤 Contact found", repair: "🔧 Repaired", termin: "📅 Appointment set", other: "✓ Resolved"},
+    hr: {keys: "🔑 Ključevi tu", broken: "🔧 U pogonu", access: "🚪 Pristup moguć", contact: "👤 Kontakt tu", repair: "🔧 Popravljeno", termin: "📅 Termin dogovoren", other: "✓ Riješeno"}}[lang()] || {};
+  const L = LBL[r] || LBL.broken || "🔧 In Betrieb";
+  return `<label class="stb-chk inop-chk ${ok ? "on" : ""}"><input type="checkbox" ${ok ? "checked" : ""} data-ids="${esc(ids.join(","))}" onchange="toggleInOp(this.dataset.ids, this.checked)"> ${esc(L)}${ok ? " ✓" : ""}</label>`;
 }
 window.toggleInOp = (ids, on) => {
   remember();
@@ -19247,7 +19307,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "18.12.2026 15:00";
+const APP_VER = "18.12.2026 15:13";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
