@@ -1135,6 +1135,14 @@
   .dn-act { display: flex; gap: 6px; flex-wrap: wrap; }
   .dn-new { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid #e3e8ee; }
   .dn-new textarea { width: 100%; font: inherit; border: 1px solid #c9d3dd; border-radius: 8px; padding: 6px 8px; resize: vertical; }
+  .gap-line { font-size: .8rem; color: #6b5a2a; background: #fff8e6; border: 1px dashed #e5c77a; border-radius: 8px; padding: 4px 8px; margin: 4px 0; cursor: pointer; list-style: none; }
+  .gap-line::-webkit-details-marker { display: none; }
+  .gap-near[open] > .gap-line { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+  .gap-near > .gap-it { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: #fffdf5; border: 1px dashed #e5c77a; border-top: 0; font-size: .82rem; }
+  .gap-near > .gap-it:last-child { border-radius: 0 0 8px 8px; margin-bottom: 4px; }
+  .gap-it .gap-a { flex: 1; min-width: 0; font-weight: 600; color: #12345a; }
+  .gap-it small { color: #6b7785; white-space: nowrap; }
+  html body .gap-it .gap-add { min-height: 26px !important; min-width: 30px; padding: 0 8px !important; font-weight: 700; }
   .wh-box { border: 1.5px solid #9cc3e6; background: #f4f9fe; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; }
   .wh-h { display: block; color: #12345a; margin-bottom: 4px; }
   .wh-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 4px 0; border-top: 1px solid #e1ebf5; font-size: .88rem; }
@@ -12375,8 +12383,24 @@ const TYPE_MINUTES = {
   treppenlift: 30,
   escalator: 60,
   parker: 30,
+  hebe: 30,
   other: 30
 };
+// 18.12.2026: dvigalo po številu postaj (iz Gutachten PDF): do 10 → 1 h, več → 2 h; neznano → 1 h
+const LIFT_HS_LIMIT = 10, LIFT_MIN_SMALL = 60, LIFT_MIN_BIG = 120;
+let hsMemo = {src: null, m: new Map()};
+function liftStops(ticket) {
+  try {
+    const d = devInfo();
+    if (hsMemo.src !== d) hsMemo = {src: d, m: new Map()};
+    if (hsMemo.m.has(ticket.id)) return hsMemo.m.get(ticket.id);
+    let l = devFor([ticket]);
+    // samo zapis te naprave (tov. št. ali STG); več zapisov na naslovu brez ujemanja → neznano (ne prevzame tujih postaj)
+    if (Array.isArray(l) && l.length > 1) { const f = String(ticket.factory || "").replace(/\s+/g, ""), n = unitNumber(ticket); l = l.filter(e => (e.an && e.an === f) || (n && Number(e.stg) === n)); }
+    const hs = Array.isArray(l) ? Math.max(0, ...l.map(e => Number(e.hs) || 0)) : 0;
+    hsMemo.m.set(ticket.id, hs); return hs;
+  } catch (e) { return 0; }
+}
 
 const MONTHS = {
   sl: ["januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december"],
@@ -12700,7 +12724,10 @@ function save() {
 }
 function lang() { return $("language").value; }
 function words() { return TEXT[lang()]; }
-function minutesOf(ticket) { return TYPE_MINUTES[ticket.type] || 30; }
+function minutesOf(ticket) {
+  if (ticket.type === "elevator") return liftStops(ticket) > LIFT_HS_LIMIT ? LIFT_MIN_BIG : LIFT_MIN_SMALL;
+  return TYPE_MINUTES[ticket.type] || 30;
+}
 function formatTime(min) {
   const h = Math.floor(min / 60), m = min % 60;
   return h ? `${h} ${words().hours}${m ? " " + m + " " + words().minutes : ""}` : `${m} ${words().minutes}`;
@@ -15829,14 +15856,22 @@ function renderPlan() {
     : "";
   // Dnevni plan po vrstnem redu poti, z uro za vsak naslov (termini ob svoji uri).
   const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const stAll = plan.length ? scheduleStops() : [], dayEndM = toMinutes(DAY_END);
+  let prevEnd = Math.min(toMinutes(DAY_START), ...stAll.map(s => s.start));
+  const endM = stAll.reduce((m, s) => Math.max(m, s.start + s.duration), 0);
   $("plan").innerHTML = plan.length
-    ? scheduleStops().map(stop => {
-        const head = `<div class="time-slot ${stop.booked ? "booked" : ""}">🕘 ${hhmm(stop.start)}–${hhmm(stop.start + stop.duration)}` +
+    ? stAll.map(stop => {
+        const nb = stAll.slice(stAll.indexOf(stop)).find(s => s.booked);   // naslednji termin (ta ali kasnejši)
+        const gap = nb && stop.start - prevEnd >= 30 ? gapNearHTML(prevEnd, stop.start, nb) : "";
+        prevEnd = Math.max(prevEnd, stop.start + stop.duration);
+        const head = gap + `<div class="time-slot ${stop.booked ? "booked" : ""}">🕘 ${hhmm(stop.start)}–${hhmm(stop.start + stop.duration)}` +
           (stop.booked ? ` · 📌 ${esc(t.terminFixed)}` : "") + `</div>` +
           // 18.12.2026: pred terminom je preveč dela → rdeče opozorilo z zamudo
           (stop.late ? `<div class="late-warn">⚠ ${esc({sl: "Termin ob {t} – zamuda {m}", de: "Termin um {t} – Verspätung {m}", en: "Appointment at {t} – {m} late", hr: "Termin u {t} – kašnjenje {m}"}[lang()] || "").replace("{t}", hhmm(stop.start - stop.late)).replace("{m}", formatTime(stop.late))}</div>` : "");
         return head + groupTickets(stop.tickets).map(group => groupHTML(group, {action: "remove"})).join("");
-      }).join("")
+      }).join("") +
+      // 18.12.2026: plan sega čez konec delovnega dne (16:30)
+      (endM > dayEndM ? `<div class="late-warn">⚠ ${esc({sl: "Konec ob {e} – {m} čez {d}", de: "Ende um {e} – {m} nach {d}", en: "Ends at {e} – {m} after {d}", hr: "Kraj u {e} – {m} nakon {d}"}[lang()] || "").replace("{e}", hhmm(endM)).replace("{m}", formatTime(endM - dayEndM)).replace("{d}", DAY_END)}</div>` : "")
     : `<p class="muted">${t.noPlan}</p>`;
   // 18.12.2026: termin na naslovu kompleksa → gumb »🏢 V kompleksu še n naprav – dodaj« (odločiš sam)
   const d0 = $("date").value, inP = new Set(plan.map(x => x.id)), extra = [];
@@ -17253,8 +17288,9 @@ $("clearAllDone").addEventListener("click", () => openArchWin("d"));
 // Urnik dneva: naslovi po vrsti, z začetno uro.
 // Outlook termini ostanejo ob svoji uri; vmes gremo vedno na najbližji naslednji naslov,
 // če ga lahko opravimo pred naslednjim terminom. Začetek DAY_START, vožnja TRAVEL_MIN.
-const DAY_START = "08:00";
-const TRAVEL_MIN = 15;
+const DAY_START = "07:00";   // 18.12.2026: uporabnik – delovni dan 7:00–16:30 (zaenkrat)
+const DAY_END = "16:30";
+const TRAVEL_MIN = 0;   // 18.12.2026: uporabnik – brez 15-minutnih vmesnih časov (prej 15)
 function toMinutes(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
 function scheduleStops() {
   const date = $("date").value;
@@ -17268,11 +17304,21 @@ function scheduleStops() {
     return {tickets, duration: tickets.reduce((s, x) => s + minutesOf(x), 0), fixed: booked ? toMinutes(booked.time) : null, manual: !!(booked && booked.manual)};
   });
   const out = [];
-  let here = originCoords(), now = toMinutes(DAY_START);
+  // 18.12.2026: termin pred 8:00 (npr. 7:30) → dan se začne ob terminu (ni »zamude«)
+  const firstFixed = Math.min(...stops.filter(s => s.fixed !== null).map(s => s.fixed), Infinity);
+  let here = originCoords(), now = Math.min(toMinutes(DAY_START), firstFixed);
   const dist = stop => { const p = ticketCoords(stop.tickets[0]); return here && p ? kmBetween(here, p) : 9999; };
   while (stops.length) {
     const nextFixed = stops.filter(s => s.fixed !== null).sort((a, b) => a.fixed - b.fixed)[0];
-    const free = stops.filter(s => s.fixed === null).sort((a, b) => dist(a) - dist(b));
+    let free = stops.filter(s => s.fixed === null).sort((a, b) => dist(a) - dist(b));
+    // 18.12.2026: pred terminom najprej naprave na poti do termina / v njegovi bližini (najmanjši ovinek), ki gredo v čas
+    if (nextFixed) {
+      const tp = ticketCoords(nextFixed.tickets[0]);
+      const fits = s => (out.length ? now + TRAVEL_MIN : now) + s.duration + TRAVEL_MIN <= nextFixed.fixed;
+      const det = s => { const p = ticketCoords(s.tickets[0]); return p && tp ? (here ? kmBetween(here, p) : 0) + kmBetween(p, tp) : 9999; };
+      const ok = free.filter(fits).sort((a, b) => det(a) - det(b));
+      if (ok.length) free = ok.concat(free.filter(s => !ok.includes(s)));
+    }
     let pick = free[0];
     if (nextFixed && (!pick || (out.length ? now + TRAVEL_MIN : now) + pick.duration + TRAVEL_MIN > nextFixed.fixed)) pick = nextFixed;
     if (out.length) now += TRAVEL_MIN;
@@ -17283,7 +17329,33 @@ function scheduleStops() {
     here = ticketCoords(pick.tickets[0]) || here;
     stops.splice(stops.indexOf(pick), 1);
   }
+  // 18.12.2026: naprave pred prvim terminom premaknemo tik pred termin (konec ob terminu) – prosti čas ostane na začetku dneva
+  const kB = out.findIndex(s => s.booked);
+  if (kB > 0) {
+    const endBefore = out[kB - 1].start + out[kB - 1].duration, slack = out[kB].start - out[kB].late - TRAVEL_MIN - endBefore;
+    if (slack > 0) for (let i = 0; i < kB; i++) out[i].start += slack;
+  }
   return out;
+}
+// 18.12.2026: prosti čas pred terminom → naprave v bližini termina (≤ 2 km), ki še niso v planu in gredo v ta čas
+const NEAR_TERMIN_KM = 2;
+const gapOpen = new Set();
+document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.classList && d.classList.contains("gap-near")) { if (d.open) gapOpen.add(d.dataset.gk); else gapOpen.delete(d.dataset.gk); } }, true);
+function gapNearHTML(from, to, stop) {
+  const hm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const mins = to - from, tp = ticketCoords(stop.tickets[0]), now = localDateStr(new Date());
+  const L = {sl: ["prosto", "v bližini termina", "naprav", "nič v bližini, kar gre v ta čas", "Dodaj v plan"], de: ["frei", "in der Nähe des Termins", "Geräte", "nichts in der Nähe, das in diese Zeit passt", "In den Plan"],
+    en: ["free", "near the appointment", "devices", "nothing nearby that fits this time", "Add to plan"], hr: ["slobodno", "blizu termina", "uređaja", "ništa u blizini što stane u ovo vrijeme", "Dodaj u plan"]}[lang()] || [];
+  const inPlan = plannedAll();
+  const near = !tp ? [] : TICKETS.filter(x => x && !x.fromCal && !completed[x.id] && !inPlan.has(x.id) && !isLater(x) && !isNextYear(x, now) && !failActive(x) && minutesOf(x) <= mins)
+    .map(x => { const p = ticketCoords(x); return {x, km: p ? kmBetween(p, tp) : 99}; })
+    .filter(o => o.km <= NEAR_TERMIN_KM).sort((a, b) => a.km - b.km).slice(0, 12);
+  const gk = $("date").value + "|" + from;
+  const head = `⏳ ${hm(from)}–${hm(to)} ${esc(L[0])} (${formatTime(mins)})`;
+  if (!near.length) return `<div class="gap-line">${head} · <span class="muted">${esc(L[3])}</span></div>`;
+  return `<details class="gap-near" data-gk="${esc(gk)}" ${gapOpen.has(gk) ? "open" : ""}><summary class="gap-line">${head} · ${esc(L[1])}: <b>${near.length} ${esc(L[2])}</b> ▾</summary>` +
+    near.map(({x, km}) => `<div class="gap-it"><span class="gap-a">${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</span><small>${esc((TYPE_NAMES[lang()] || {})[x.type] || x.type)} · ${formatTime(minutesOf(x))} · ${km < 1 ? Math.round(km * 1000) + " m" : km.toFixed(1) + " km"}</small>` +
+      `<button type="button" class="small gap-add" title="${esc(L[4])}" onclick="addTicket('${esc(x.id)}')">+</button></div>`).join("") + `</details>`;
 }
 function routeStops() { return scheduleStops().map(s => s.tickets); }
 
@@ -19525,7 +19597,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "18.12.2026 16:14";
+const APP_VER = "18.12.2026 16:46";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
