@@ -13789,6 +13789,14 @@ function buildMatches() {
     if (!m || !m.date || !TICKETS.some(t => t.id === id)) return;
     EVENT_MATCH.set(id, [{date: m.date, time: m.time || "", title: words().manualTermin, manual: true}]);
   });
+  // 18.12.2026: »privzeta« lokacija = ista lokacija pri vsaj 2 terminih, ki imajo v naslovu termina DRUG naslov
+  // (npr. naslov pisarne / zbirnega mesta) → za povezovanje z napravo se ne upošteva
+  const locUse = new Map();
+  calendar.forEach(e => {
+    const l = normText(e.location || "").trim(), ta = l ? calTitleAddr(e.title) : null;
+    if (ta && devAddrKey(ta.address) !== devAddrKey(e.location)) locUse.set(l, (locUse.get(l) || 0) + 1);
+  });
+  const locDefault = new Set([...locUse].filter(([, n]) => n >= 2).map(([l]) => l));
   calendar.forEach(e => {
     const text = " " + normText([e.title, e.location, e.description].join(" ")) + " ";
     // 0. (17.12.2026) dobrodelna naprava, dodana iz tega termina – trdna povezava, ne glede na zapis naslova
@@ -13802,15 +13810,29 @@ function buildMatches() {
       return f.length >= 4 && text.includes(" " + f + " ");
     });
     // 2. po naslovu: ulica + hišna številka
+    // 18.12.2026: če ima NASLOV termina naslov (»Aufzug, 1100 Wien, Ulica 5«), velja samo ta; sicer naslov termina
+    // kot besedilo, nato lokacija (če ni privzeta). Opis (description) se za naslov ne uporablja več –
+    // prej je termin z drugega naslova pristal na napravi, ki je bila omenjena v lokaciji ali opisu.
+    const tl = " " + normText([e.title, e.location].join(" ")) + " ";
     if (!matched.length) {
-      matched = TICKETS.filter(t => {
-        const street = t.address.split(",")[0];
-        const m = street.match(/^(.*?)\s+(\d+[a-z]?)/i);
-        const name = normText(m ? m[1] : street).trim();
-        if (!name || !text.includes(name)) return false;
-        if (!m) return true;
-        return new RegExp("(^|\\D)" + m[2].toLowerCase() + "(?![\\da-z])").test(text);
-      });
+      const ta = calTitleAddr(e.title), locN = normText(e.location || "").trim();
+      const srcs = ta ? [ta.address] : [e.title || "", ...(locN && !locDefault.has(locN) ? [e.location] : [])];
+      for (const src of srcs) {
+        const st = " " + normText(src) + " ", plzS = (String(src).match(/\b(\d{4})\s+\D/) || [])[1] || "";
+        matched = TICKETS.filter(t => {
+          if (plzS && t.plz && String(t.plz) !== plzS) return false;
+          const street = t.address.split(",")[0];
+          const m = street.match(/^(.*?)\s+(\d+[a-z]?)/i);
+          const name = normText(m ? m[1] : street).trim();
+          if (!name || !st.includes(name)) return false;
+          if (!m) return true;
+          // hišna številka takoj za ulico (»Ulica 12«, »Ulica 10-12«), ne kjer koli v besedilu
+          const i = st.indexOf(name), after = st.slice(i + name.length, i + name.length + 14);
+          return new RegExp("^\\s*(?:\\d+[a-z]?\\s*[-/\\s]\\s*){0,2}" + m[2].toLowerCase() + "(?![\\da-z])").test(after);
+        });
+        if (matched.length) break;
+      }
+      const text = tl;
       // 17.12.2026: termin omenja drugo vrsto naprave (dvigalo ↔ vrata) → ne pripnemo ga napravi druge vrste na istem naslovu
       const saysLift = /\b(?:aufzug|personenaufzug|lastenaufzug|lift|stg|stiege)\b/.test(text);
       const saysDoor = /\b(?:tor|garagentor|rolltor|schiebetor|einfahrtstor)\b|\bt(?:ü|ue)r(?![a-zäöü])/.test(text);
@@ -13819,8 +13841,8 @@ function buildMatches() {
     }
     // 16.12.2026: več naprav na naslovu, termin pa omenja Stiege (»Stg 2«) ali stran (links/rechts) → samo ta naprava
     if (matched.length > 1) {
-      const nums = [...text.matchAll(/\b(?:stg|stiege)\.?\s*0*(\d+)\b(?!\s*(?:\d|bis\b|und\b|u\b))/g)].map(m => Number(m[1]));
-      const side = /\blink/.test(text) ? 1 : /\bmitt/.test(text) ? 2 : /\brecht/.test(text) ? 3 : 0;
+      const nums = [...tl.matchAll(/\b(?:stg|stiege)\.?\s*0*(\d+)\b(?!\s*(?:\d|bis\b|und\b|u\b))/g)].map(m => Number(m[1]));
+      const side = /\blink/.test(tl) ? 1 : /\bmitt/.test(tl) ? 2 : /\brecht/.test(tl) ? 3 : 0;
       const f = nums.length ? matched.filter(x => isStiege(x) && nums.includes(unitNumber(x))) : side ? matched.filter(x => isSide(x) && sideRank(x) === side) : [];
       if (f.length) matched = f;
     }
@@ -13878,7 +13900,9 @@ function recordTermini() {
       const tk = m ? logInfo(m[0]) : null;
       // 17.12.2026: Prüfmonat samo z naprave na listi (pmL = 1). Termin brez naprave ga ne podeduje – razen starega zapisa,
       // če je na naslovu na listi naprava z istim Prüfmonatom in iste vrste (termin za dvigalo ne vzame meseca vrat).
-      const key = `o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`, old = log[key] || {}, fromList = !!(tk && !tk.fromCal);
+      const key = `o|${e.date}|${e.time || ""}|${devAddrKey(ad.a) || ad.a}`, fromList = !!(tk && !tk.fromCal);
+      // 18.12.2026: termin je bil prej pripet na drugo napravo (napačno povezovanje) → star Prüfmonat ne velja več
+      const old0 = log[key] || {}, newA = fromList ? tk.address : ad.a, old = old0.a && devAddrKey(old0.a) !== devAddrKey(newA) ? {} : old0;
       const ttl = " " + normText(e.title) + " ", lift = /\b(?:aufzug|lift|stg|stiege)\b/.test(ttl);
       const legacy = !old.pmL && old.pm && TICKETS.some(x => !x.fromCal && Number(x.month) === old.pm && devAddrKey(x.address) === devAddrKey(ad.a) && !(lift && x.type === "door"));
       put(key,
@@ -17718,7 +17742,8 @@ function calAlertHTML(e, text) { return stbHas(e) ? stbHTML(e) : `<div class="tf
 function unmatchedEvents() {
   const used = new Set();
   EVENT_MATCH.forEach(list => list.forEach(e => used.add(e)));
-  return calendar.filter(e => e.date && !used.has(e) && isWorkEvent(e));
+  // 18.12.2026: termin, povezan z napravo (tudi ročno 🔗), ki ima že »vpisan termin«, ni »ni na listi«
+  return calendar.filter(e => e.date && !e.matched && !used.has(e) && isWorkEvent(e));
 }
 function eventText(e) {
   const title = (e.title || "").trim(), loc = (e.location || "").trim();
@@ -19747,7 +19772,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "18.12.2026 21:08";
+const APP_VER = "18.12.2026 21:37";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
