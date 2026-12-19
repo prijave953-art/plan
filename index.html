@@ -1058,10 +1058,10 @@
   .map-sheet .sh-near { margin-top: 8px; color: #5d6b7a; font-size: .82rem; }
   /* gumb zgoraj s trakom stanja (opcija 2) */
   /* oblika 2 (3.12.): beli zaobljeni gumbi z ikono; zemljevid nežno rdeč z obrisom Avstrije in trakom stanja */
-  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop { background: #fff; color: #212528; border: 1px solid #d5dbe1; border-radius: 12px; font-weight: 500; }
+  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop, .route-row #helpTop { background: #fff; color: #212528; border: 1px solid #d5dbe1; border-radius: 12px; font-weight: 500; }
   /* bolj vidni gumbi (4.12.): temnejša pisava in rob; ob prehodu z miško vklopljen gumb ostane obarvan (prej bela pisava na svetlem) */
-  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop { color: #12345a; border-color: #b9c3ce; }
-  .topbar #undo:hover:not(:disabled), .topbar #resetFilters:hover:not(:disabled), .route-row #gpsTop:hover, .route-row #archTop:hover { background: #eaf1f9; color: #0c2a4a; border-color: #7f93a8; }
+  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop, .route-row #helpTop { color: #12345a; border-color: #b9c3ce; }
+  .topbar #undo:hover:not(:disabled), .topbar #resetFilters:hover:not(:disabled), .route-row #gpsTop:hover, .route-row #archTop:hover, .route-row #helpTop:hover { background: #eaf1f9; color: #0c2a4a; border-color: #7f93a8; }
   .topbar #undo:disabled, .topbar #resetFilters:disabled { opacity: .7; }
   .topbar #resetFilters.filters-on { color: #fff; background: var(--ca-navy); border-color: var(--ca-navy); }
   .topbar #resetFilters.filters-on:hover { color: #fff; background: #0b2340; border-color: #0b2340; }
@@ -1245,7 +1245,7 @@
     body:not(.mob-open) .mob-hide { display: none; }
     body.tb-slim .topbar { padding-top: 4px; padding-bottom: 4px; gap: 6px; flex-wrap: nowrap; align-items: center; }
     body.tb-slim .topbar .badge-row, body.tb-slim .topbar-lang label, body.tb-slim #language, body.tb-slim .mb-txt { display: none; }
-    body.tb-slim .topbar > button > span, body.tb-slim #gpsTop > span, body.tb-slim #archTop > span { display: none; }
+    body.tb-slim .topbar > button > span, body.tb-slim #gpsTop > span, body.tb-slim #archTop > span, body.tb-slim #helpTop > .hp-l { display: none; }
     body.tb-slim .topbar button { min-height: 36px; padding: 4px 10px; }
     body.tb-slim .topbar .route-row { flex: 0 0 auto; }
     body.tb-slim .topbar-lang { margin-left: auto; }
@@ -1353,8 +1353,22 @@
   @keyframes calAlert { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
   @media (prefers-reduced-motion: reduce) { .ticket.from-cal, .tf-alert.cal-alert { animation: none; } }
   /* črtne ikone v zgornjih gumbih (3.12.) */
-  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop, .route-row #helpTop { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .route-row #archTop { position: relative; }
+  /* 19.12.2026: ❓ Znaki – legenda in oblaček z razlago (dolg pritisk) */
+  .route-row #helpTop .hp-q { font-size: 1.05em; line-height: 1; }
+  .hlp-win { max-width: 560px; }
+  .hlp-hint { margin: 0 0 8px; }
+  .hlp-sec { margin: 0 0 10px; }
+  .hlp-sec > b { display: block; margin: 4px 0 4px; color: #12345a; }
+  .hlp-row { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid #eef1f4; font-size: .92rem; }
+  .hlp-s { flex: 0 0 2.6em; text-align: center; font-size: 1.1em; font-weight: 700; }
+  .hlp-tip { position: fixed; z-index: 10050; max-width: 290px; background: #12345a; color: #fff; border-radius: 10px; padding: 8px 11px; font-size: .86rem; line-height: 1.35; box-shadow: 0 6px 22px rgba(0,0,0,.25); pointer-events: none; }
+  .hlp-tip[hidden] { display: none; }
+  .hlp-tip .hlp-tt { opacity: .85; }
+  .topbar .hp-mob { display: none; background: #fff; color: #12345a; border: 1px solid #b9c3ce; border-radius: 12px; font-size: 1.05rem; padding: 4px 12px; margin-left: auto; align-items: center; justify-content: center; }
+  @media (max-width: 600px) { .route-row #helpTop { display: none; } .topbar .hp-mob { display: inline-flex; } }
+  button, [title] { -webkit-touch-callout: none; }
   #awTitle .aw-ver { display: block; font-size: .68rem; font-weight: 400; color: #778; line-height: 1.2; margin-top: 1px; }
   /* 11.12.2026: gumb Arhiv brez pike – obarvan cel gumb (kot ostala polja): zelena / oranžna / rdeča */
   .route-row #archTop.bk-g { border-color: #2e7d32 !important; background: #eef8f0 !important; color: #1b5e20 !important; }
@@ -1623,6 +1637,8 @@
 <div class="topbar">
   <button id="undo" disabled><svg class="tb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4-4 4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg><span>Razveljavi</span></button>
   <button id="resetFilters" type="button"><svg class="tb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg><span>Počisti filtre</span></button>
+  <!-- ❓ Znaki na telefonu (v vrstici z gumbi ni prostora) – 19.12.2026 -->
+  <button class="hp-mob" type="button" title="Kaj pomenijo znaki" aria-label="Kaj pomenijo znaki">❓</button>
   <div class="route-row">
     <!-- 🗺️ zemljevid naprav čez cel zaslon (3.12.2026: prej na dnu strani; dnevna pot je zdaj v glavi Dnevnega plana) -->
     <!-- opcija 2: pod napisom trak stanja (zelena = dovolj časa, oranžna = rok ≤ 31 dni, rdeča = potekel) -->
@@ -1631,6 +1647,8 @@
     <button id="gpsTop" type="button" title="Uporabi trenutno GPS-lokacijo"><svg class="tb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M20 12h2M2 12h2"/></svg><span>GPS</span></button>
     <!-- 📚 Arhiv v svojem oknu (9.12.2026) -->
     <button id="archTop" type="button" title="Arhiv"><svg class="tb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>Arhiv</span></button>
+    <!-- ❓ Znaki: legenda znakov (19.12.2026) -->
+    <button id="helpTop" type="button" title="Kaj pomenijo znaki"><span class="hp-q" aria-hidden="true">❓</span><span class="hp-l">Znaki</span></button>
   </div>
   <!-- Značke: delovni dnevi do konca leta · preostali dopust · nadure (dotik na 🏖️/⏱ = vpis stanja) -->
   <div class="badge-row">
@@ -14157,7 +14175,8 @@ function candidates() {
       matchesCustomers(ticket) &&
       !completed[ticket.id] &&
       !plan.some(item => item.id === ticket.id) &&
-      (!op.has(ticket.id) || $("search").value.trim() || !!nextTermin(ticket)) &&
+      // 19.12.2026: tudi naprava s terminom – če je že v planu drugega dne, je na seznamu ni več (dokler je ne odstraniš iz plana)
+      (!op.has(ticket.id) || $("search").value.trim()) &&
       // "⛔ Ni šlo" v zadnjih 14 dneh: ne predlagamo (iskanje jo še vedno najde)
       // 16.12.2026: »⛔ Potrebna razjasnitev« ostane normalno na listi (z oznako in datumom); v predlog ne gre (proposal)
       // rok se še ni začel (pregled kasneje / naslednje leto): ne predlagamo
@@ -16331,7 +16350,13 @@ function quotaParts(k) {
     const first = new Set(s.firstIds || s.ids.slice(0, s.first || 0));
     [...new Set(s.ids)].filter(id => !first.has(id)).forEach(id => plus.push(qxItem(id, s)));
     const doneLog = new Set(Object.keys(yearLog).filter(kk => kk.startsWith("d|")).map(kk => kk.split("|")[1]));   // 18.12.2026: kasneje vpisano kot opravljeno → ni več »odvzeto«
-    Object.keys(s.gone || {}).filter(id => !doneLog.has(id)).forEach(id => minus.push(Object.assign(qxItem(id, s), {d: s.gone[id], qk: k})));
+    // 19.12.2026: naprava, ki je NA TRENUTNI LISTI, ni »odvzeta« (tudi če je bila vmes za kratek čas izginila ali ima nov ID) –
+    // primerjamo ID in naslov + enoto
+    const liveT = TICKETS.filter(x => !x.fromCal), liveIds = new Set(liveT.map(x => x.id));
+    const liveKeys = new Set(liveT.map(x => devAddrKey(x.address) + "|" + tdbaUnit(x.unit)));
+    const infKey = id => { const inf = s.inf && s.inf[id]; if (!inf) return ""; const [a, u, , pz] = inf.split("|"); const ak = devAddrKey(`${a}, ${pz || ""}`); return ak ? ak + "|" + tdbaUnit(u) : ""; };
+    Object.keys(s.gone || {}).filter(id => !doneLog.has(id) && !liveIds.has(id) && !liveKeys.has(infKey(id)))
+      .forEach(id => minus.push(Object.assign(qxItem(id, s), {d: s.gone[id], qk: k})));
   } else if (s && s.last > s.first) for (let i = s.first; i < s.last; i++) plus.push({a: "", u: "", k: "➕"});   // stari zapis: samo število
   Object.entries(yearLog).forEach(([key, e]) => {
     if (e.t !== "d" || e.pm !== 0 || !(e.d || "").startsWith(k)) return;
@@ -16671,6 +16696,8 @@ function updateArchDot() {
   const why = [D.gut ? words().gutRemind : "", D.stat ? I.stat + ": " + I.statDue : "", `💾 ${a ? `${BW[0]} ${n} ${BW[2]}` : BW[1]}`].filter(Boolean);
   ab.title = W.title + " · " + why.join(" · ");
   const s = ab.querySelector("span"); if (s) s.textContent = W.title;
+  document.querySelectorAll(".hp-mob").forEach(b => { b.title = helpWords().tip; b.setAttribute("aria-label", helpWords().tip); });
+  const hb = $("helpTop"); if (hb) { const HW = helpWords(); hb.title = HW.tip; const hl = hb.querySelector(".hp-l"); if (hl) hl.textContent = HW.btn; }
 }
 function renderStats() {
   const t = words();
@@ -16907,14 +16934,16 @@ function tempoInfo() {
   const table = allDays.map(x => ({d: x, off: vac.has(x) ? "vac" : za.has(x) ? "za" : "", max: vac.has(x) || za.has(x) ? 0 : capOf(x),
     inPlan: plannedOn(x).length, termin: plannedOn(x).filter(id => { const tk = TICKETS.find(y => y.id === id); return tk && outlookOn(tk, x).length; }).length}));
   const cst = coordState();
-  const devs = TICKETS.filter(x => {
+  const devsAll = TICKETS.filter(x => {
     if (completed[x.id]) return false;   // 18.12.2026: 😇/➕ (dobrodelne in ročno dodane) zdaj ŠTEJEJO v tempo (želja uporabnika)
     const ev = nextTermin(x);
     if (x.fromCal) return !!ev && ev.date <= end;
     if (isNextYear(x, now)) return false;
     return !(ev && ev.date > end);
   });
-  const prob = devs.filter(x => failActive(x) || (isExcluded(x) && !(cst[x.id] && cst[x.id].ok))).length;
+  // 19.12.2026: naprave za razjasnitev (⛔ problem / opomba na listi) NE štejejo v Tempo, dokler ni »✓ urejeno«
+  const isProb = x => failActive(x) || (isExcluded(x) && !(cst[x.id] && cst[x.id].ok));
+  const prob = devsAll.filter(isProb).length, devs = devsAll.filter(x => !isProb(x));
   const need = devs.length, avgMin = need ? devs.reduce((s, x) => s + minutesOf(x), 0) / need : 60;
   const over = Math.max(0, need - cap), extraMin = Math.round(over * avgMin), perDayExtra = days.length ? Math.round(extraMin / days.length) : 0;
   const effDays = days.reduce((s, x) => s + (new Date(x + "T12:00:00").getDay() === 5 ? .5 : 1), 0);
@@ -16948,10 +16977,10 @@ function tempoInfo() {
 function renderTempoTop() {
   const b = document.getElementById("tempoTop"); if (!b) return;
   const T = tempoInfo(), L = lang();
-  const W = {sl: {day: "dan", dev: "naprav", days: "dni", prob: "s problemom", over: "Z mejo {max} na dan (petek {fri}) ostane {n} naprav ≈ {h} → ≈ {m} dlje na dan", fits: "Z mejo {max} na dan (petek {fri}) gre: prostora za {c}", title: "Tempo do konca leta", none: "vse narejeno"},
-    de: {day: "Tag", dev: "Geräte", days: "Tage", prob: "mit Problem", over: "Mit max. {max} pro Tag (Freitag {fri}) bleiben {n} Geräte ≈ {h} → ≈ {m} länger pro Tag", fits: "Mit max. {max} pro Tag (Freitag {fri}) geht es: Platz für {c}", title: "Tempo bis Jahresende", none: "alles erledigt"},
-    en: {day: "day", dev: "devices", days: "days", prob: "with a problem", over: "With max {max} a day (Friday {fri}) {n} devices remain ≈ {h} → ≈ {m} longer per day", fits: "With max {max} a day (Friday {fri}) it fits: room for {c}", title: "Pace to year end", none: "all done"},
-    hr: {day: "dan", dev: "uređaja", days: "dana", prob: "s problemom", over: "S max. {max} dnevno (petak {fri}) ostaje {n} uređaja ≈ {h} → ≈ {m} duže dnevno", fits: "S max. {max} dnevno (petak {fri}) ide: mjesta za {c}", title: "Tempo do kraja godine", none: "sve obavljeno"}}[L] || {};
+  const W = {sl: {day: "dan", dev: "naprav", days: "dni", prob: "ne šteje (razjasnitev)", over: "Z mejo {max} na dan (petek {fri}) ostane {n} naprav ≈ {h} → ≈ {m} dlje na dan", fits: "Z mejo {max} na dan (petek {fri}) gre: prostora za {c}", title: "Tempo do konca leta", none: "vse narejeno"},
+    de: {day: "Tag", dev: "Geräte", days: "Tage", prob: "zählt nicht (zu klären)", over: "Mit max. {max} pro Tag (Freitag {fri}) bleiben {n} Geräte ≈ {h} → ≈ {m} länger pro Tag", fits: "Mit max. {max} pro Tag (Freitag {fri}) geht es: Platz für {c}", title: "Tempo bis Jahresende", none: "alles erledigt"},
+    en: {day: "day", dev: "devices", days: "days", prob: "not counted (to clarify)", over: "With max {max} a day (Friday {fri}) {n} devices remain ≈ {h} → ≈ {m} longer per day", fits: "With max {max} a day (Friday {fri}) it fits: room for {c}", title: "Pace to year end", none: "all done"},
+    hr: {day: "dan", dev: "uređaja", days: "dana", prob: "ne broji se (razjašnjenje)", over: "S max. {max} dnevno (petak {fri}) ostaje {n} uređaja ≈ {h} → ≈ {m} duže dnevno", fits: "S max. {max} dnevno (petak {fri}) ide: mjesta za {c}", title: "Tempo do kraja godine", none: "sve obavljeno"}}[L] || {};
   const per = String(T.cls === "bad" ? Math.ceil(T.per - 1e-9) : T.todayGoal || (T.per ? Math.ceil(T.per - 1e-9) : 0));   // 18.12.2026: današnji cilj po fazah
   const S = {sl: ["😌 mirna faza", "🚀 hitro do {d}", "🚀 daj malo gas"], de: ["😌 ruhige Phase", "🚀 Gas bis {d}", "🚀 mehr Gas"], en: ["😌 calm phase", "🚀 fast until {d}", "🚀 speed up"], hr: ["😌 mirna faza", "🚀 brzo do {d}", "🚀 daj malo gasa"]}[L] || ["✓", "🚀", "🚀"];
   const swTxt = T.switchDay ? formatDateShort(T.switchDay) : "", fuTxt = T.fastUntil ? formatDateShort(T.fastUntil) : "";
@@ -16962,7 +16991,7 @@ function renderTempoTop() {
   const monName = !T.lastM ? "" : MGEN[L] ? MGEN[L][T.lastM - 1] : new Intl.DateTimeFormat(LOCALES[L] || "de-AT", {month: "long"}).format(new Date(2026, T.lastM - 1, 15));
   if (T.cls === "mid") W.title = ({sl: "Tempo do konca {m}", de: "Tempo bis Ende {m}", en: "Pace to end of {m}", hr: "Tempo do kraja {m}"}[L] || "{m}").replace("{m}", monName);
   const detail = !T.need ? "" : (T.over ? W.over.replace("{n}", T.over).replace("{h}", formatTime(T.extraMin)).replace("{m}", formatTime(T.perDayExtra))
-    : W.fits.replace("{c}", T.cap)).replace("{max}", TEMPO_MAX).replace("{fri}", TEMPO_FRI) + (T.prob ? ` · ${T.prob} ${W.prob}` : "");
+    : W.fits.replace("{c}", T.cap)).replace("{max}", TEMPO_MAX).replace("{fri}", TEMPO_FRI) + (T.prob ? ` · ❓ ${T.prob} ${W.prob}` : "");
   // barva samo, ko ne gre
   b.className = `leave-top tempo-top ${T.need ? T.cls : ""}`;
   b.innerHTML = `🎯 <span class="tp-num">${esc(per)}/${esc(W.day)}</span><small>${esc(sub)}</small>`;
@@ -16972,18 +17001,18 @@ function renderTempoTop() {
   if (!pnl) { pnl = document.createElement("div"); pnl.id = "tempoPanel"; pnl.className = "tempo-panel"; document.body.appendChild(pnl); }
   pnl.hidden = !tempoExpanded;
   if (!tempoExpanded) return;
-  const P = {sl: {dev: "Odprte naprave", list: "z liste za letos", cal: "termini iz Outlooka (brez naprave na listi)", prob: "od tega s problemom (⛔ / außer Betrieb)", skip: "ne šteje", ny: "za naslednje leto",
-      wdays: "dni z delom", free: "prostih", charity: "dobrodelno delo", extra: "dodano na listo", sug: "Cilj", pl: "📋 planirano", unpl: "⏳ še neplanirano", sugTxt: "{n} naprav na dan z delom – tako si gotov {end}", fri: " (petek največ {f})", endOn: "do {d}", sugOver: "Tudi z največ {max} na dan (petek {f}) ostane {n} naprav ≈ {h} – to je ≈ {m} dlje vsak dan.",
-      done: "Vse narejeno 🎉", byDay: "Razpored po dnevih", day: "Dan", max: "Največ", inPlan: "📋 Planirano", sugCol: "🎯 Cilj", vac: "dopust", za: "ZA", term: "termin", close: "Zapri"},
-    de: {dev: "Offene Geräte", list: "von der Liste für heuer", cal: "Termine aus Outlook (ohne Gerät auf der Liste)", prob: "davon mit Problem (⛔ / außer Betrieb)", skip: "zählt nicht", ny: "für nächstes Jahr",
-      wdays: "Tage mit Arbeit", free: "frei", charity: "Gefälligkeit", extra: "zur Liste hinzugefügt", sug: "Ziel", pl: "📋 geplant", unpl: "⏳ noch nicht geplant", sugTxt: "Mach {n} Geräte pro Tag{fri} – so verteilt es sich {end}.", fri: " (Freitag max. {f})", endOn: "bis {d}", sugOver: "Auch mit max. {max} pro Tag (Freitag {f}) bleiben {n} Geräte ≈ {h} – das sind ≈ {m} länger pro Tag.",
-      done: "Alles erledigt 🎉", byDay: "Aufteilung nach Tagen", day: "Tag", max: "Max.", inPlan: "📋 Geplant", sugCol: "🎯 Ziel", vac: "Urlaub", za: "ZA", term: "Termin", close: "Schließen"},
-    en: {dev: "Open devices", list: "from the list for this year", cal: "Outlook appointments (no device on the list)", prob: "of which with a problem (⛔ / out of service)", skip: "not counted", ny: "for next year",
-      wdays: "days with work", free: "free", charity: "favour", extra: "added to the list", sug: "Target", pl: "📋 planned", unpl: "⏳ not planned yet", sugTxt: "Do {n} devices a day{fri} – then you finish {end}", fri: " (Friday max {f})", endOn: "by {d}", sugOver: "Even with max {max} a day (Friday {f}) {n} devices remain ≈ {h} – about {m} longer every day.",
-      done: "All done 🎉", byDay: "Plan by day", day: "Day", max: "Max", inPlan: "📋 Planned", sugCol: "🎯 Target", vac: "leave", za: "comp. time", term: "appointment", close: "Close"},
-    hr: {dev: "Otvoreni uređaji", list: "s liste za ovu godinu", cal: "termini iz Outlooka (bez uređaja na listi)", prob: "od toga s problemom (⛔ / außer Betrieb)", skip: "ne broji se", ny: "za sljedeću godinu",
-      wdays: "dana s poslom", free: "slobodnih", charity: "dobrotvorni rad", extra: "dodano na listu", sug: "Cilj", pl: "📋 planirano", unpl: "⏳ još neplanirano", sugTxt: "Napravi {n} uređaja dnevno{fri} – tako se raspodijeli {end}", fri: " (petak najviše {f})", endOn: "do {d}", sugOver: "I s najviše {max} dnevno (petak {f}) ostaje {n} uređaja ≈ {h} – to je ≈ {m} duže svaki dan.",
-      done: "Sve obavljeno 🎉", byDay: "Raspored po danima", day: "Dan", max: "Najviše", inPlan: "📋 Planirano", sugCol: "🎯 Cilj", vac: "godišnji", za: "ZA", term: "termin", close: "Zatvori"}}[L] || {};
+  const P = {sl: {dev: "Odprte naprave", list: "z liste za letos", cal: "termini iz Outlooka (brez naprave na listi)", prob: "❓ ne šteje – za razjasnitev (⛔ / opomba na listi), dokler ni ✓ urejeno", skip: "ne šteje", ny: "za naslednje leto",
+      wdays: "dni z delom", free: "prostih", charity: "dobrodelno delo", extra: "dodano na listo", sug: "Cilj/dan", pl: "📋 dodano v dnevni plan", unpl: "⏳ še neplanirano", sugTxt: "{n} naprav na dan z delom – tako si gotov {end}", fri: " (petek največ {f})", endOn: "do {d}", sugOver: "Tudi z največ {max} na dan (petek {f}) ostane {n} naprav ≈ {h} – to je ≈ {m} dlje vsak dan.",
+      done: "Vse narejeno 🎉", byDay: "Razpored po dnevih", day: "Dan", max: "Največ", inPlan: "📋 V dnevnem planu", sugCol: "🎯 Cilj/dan", vac: "dopust", za: "ZA", term: "termin", close: "Zapri"},
+    de: {dev: "Offene Geräte", list: "von der Liste für heuer", cal: "Termine aus Outlook (ohne Gerät auf der Liste)", prob: "❓ zählt nicht – zu klären (⛔ / Vermerk auf der Liste), bis ✓ erledigt", skip: "zählt nicht", ny: "für nächstes Jahr",
+      wdays: "Tage mit Arbeit", free: "frei", charity: "Gefälligkeit", extra: "zur Liste hinzugefügt", sug: "Ziel/Tag", pl: "📋 im Tagesplan", unpl: "⏳ noch nicht geplant", sugTxt: "Mach {n} Geräte pro Tag{fri} – so verteilt es sich {end}.", fri: " (Freitag max. {f})", endOn: "bis {d}", sugOver: "Auch mit max. {max} pro Tag (Freitag {f}) bleiben {n} Geräte ≈ {h} – das sind ≈ {m} länger pro Tag.",
+      done: "Alles erledigt 🎉", byDay: "Aufteilung nach Tagen", day: "Tag", max: "Max.", inPlan: "📋 Im Tagesplan", sugCol: "🎯 Ziel/Tag", vac: "Urlaub", za: "ZA", term: "Termin", close: "Schließen"},
+    en: {dev: "Open devices", list: "from the list for this year", cal: "Outlook appointments (no device on the list)", prob: "❓ not counted – to clarify (⛔ / note on the list) until ✓ resolved", skip: "not counted", ny: "for next year",
+      wdays: "days with work", free: "free", charity: "favour", extra: "added to the list", sug: "Target/day", pl: "📋 added to day plan", unpl: "⏳ not planned yet", sugTxt: "Do {n} devices a day{fri} – then you finish {end}", fri: " (Friday max {f})", endOn: "by {d}", sugOver: "Even with max {max} a day (Friday {f}) {n} devices remain ≈ {h} – about {m} longer every day.",
+      done: "All done 🎉", byDay: "Plan by day", day: "Day", max: "Max", inPlan: "📋 In day plan", sugCol: "🎯 Target/day", vac: "leave", za: "comp. time", term: "appointment", close: "Close"},
+    hr: {dev: "Otvoreni uređaji", list: "s liste za ovu godinu", cal: "termini iz Outlooka (bez uređaja na listi)", prob: "❓ ne broji se – za razjašnjenje (⛔ / napomena na listi), dok nije ✓ riješeno", skip: "ne broji se", ny: "za sljedeću godinu",
+      wdays: "dana s poslom", free: "slobodnih", charity: "dobrotvorni rad", extra: "dodano na listu", sug: "Cilj/dan", pl: "📋 dodano u dnevni plan", unpl: "⏳ još neplanirano", sugTxt: "Napravi {n} uređaja dnevno{fri} – tako se raspodijeli {end}", fri: " (petak najviše {f})", endOn: "do {d}", sugOver: "I s najviše {max} dnevno (petak {f}) ostaje {n} uređaja ≈ {h} – to je ≈ {m} duže svaki dan.",
+      done: "Sve obavljeno 🎉", byDay: "Raspored po danima", day: "Dan", max: "Najviše", inPlan: "📋 U dnevnom planu", sugCol: "🎯 Cilj/dan", vac: "godišnji", za: "ZA", term: "termin", close: "Zatvori"}}[L] || {};
   const wd = d => new Intl.DateTimeFormat(LOCALES[L] || "sl-SI", {weekday: "short"}).format(new Date(d + "T12:00:00"));
   // predlog po dnevih: enakomerno (zaokroženo navzgor), največ meja dneva, vsaj toliko, kot je že v planu
   const base = T.days ? Math.ceil(T.need / T.days - 1e-9) : 0;
@@ -17053,7 +17082,7 @@ function renderTempoTop() {
       `<td>${r.inPlan || "–"}${r.termin ? ` (${r.termin} ${esc(P.term)})` : ""}</td><td><b>${r.sug || "–"}</b></td>`) + `</tr>`).join("");
   const sk = [T.skipped.ny ? `${esc(P.ny)}: ${T.skipped.ny}` : ""].filter(Boolean).join(" · ");
   pnl.innerHTML = `<div class="tp-head"><b>🎯 ${esc(W.title)}</b><button type="button" class="small" onclick="tempoExpanded=false;renderTempoTop()">✕ ${esc(P.close)}</button></div>` +
-    `<div class="tp-sec"><b>${esc(P.dev)} (${T.need})</b><div class="tp-split"><span>${esc(P.pl)}: <b>${T.planned}</b></span><span>${esc(P.unpl)}: <b>${T.need - T.planned}</b></span></div><ul><li>${esc(P.list)}: ${T.fromList}</li><li>${esc(P.cal)}: ${T.fromCal}</li>${T.prevN ? `<li>📆 ${esc(({sl: "od tega preneseno iz {y}", de: "davon übertragen aus {y}", en: "of which carried over from {y}", hr: "od toga preneseno iz {y}"}[L] || "{y}").replace("{y}", T.prevY))}: ${T.prevN}</li>` : ""}${T.charityN ? `<li>😇 ${esc(P.charity)}: ${T.charityN}</li>` : ""}${T.extraN ? `<li>➕ ${esc(P.extra)}: ${T.extraN}</li>` : ""}${T.prob ? `<li>${esc(P.prob)}: ${T.prob}</li>` : ""}</ul></div>` +
+    `<div class="tp-sec"><b>${esc(P.dev)} (${T.need})</b><div class="tp-split"><span>${esc(P.pl)}: <b>${T.planned}</b></span><span>${esc(P.unpl)}: <b>${T.need - T.planned}</b></span></div><ul>${T.prevN ? `<li>📆 ${esc(({sl: "od tega preneseno iz {y}", de: "davon übertragen aus {y}", en: "of which carried over from {y}", hr: "od toga preneseno iz {y}"}[L] || "{y}").replace("{y}", T.prevY))}: ${T.prevN}</li>` : ""}${T.charityN ? `<li>😇 ${esc(P.charity)}: ${T.charityN}</li>` : ""}${T.extraN ? `<li>➕ ${esc(P.extra)}: ${T.extraN}</li>` : ""}${T.prob ? `<li>${esc(P.prob)}: ${T.prob}</li>` : ""}</ul></div>` +
     `<div class="tp-sec tp-sug">${lightHTML}<b>💡 ${esc(P.sug)}</b><div>${sugHTML}</div></div>` +
     `<details class="tp-sec tp-days" ${tempoDaysOpen ? "open" : ""}><summary><b>${esc(P.byDay)}</b></summary><table class="tp-tab"><tr><th>${esc(P.day)}</th><th>${esc(P.inPlan)}</th><th>${esc(P.sugCol)}</th></tr>${rows}</table></details>`;
   pnl.querySelector(".tp-days").addEventListener("toggle", ev => { tempoDaysOpen = ev.target.open; });
@@ -19772,8 +19801,116 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "18.12.2026 21:37";
+const APP_VER = "19.12.2026 09:28";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
+// ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
+function helpWords() {
+  return ({sl: {btn: "Znaki", tip: "Kaj pomenijo znaki", title: "❓ Kaj pomenijo znaki", hint: "Namig: drži prst (ali miško) pol sekunde na znaku ali gumbu – pokaže se razlaga.", close: "Zapri"},
+    de: {btn: "Zeichen", tip: "Was die Zeichen bedeuten", title: "❓ Was die Zeichen bedeuten", hint: "Tipp: Finger (oder Maus) eine halbe Sekunde auf ein Zeichen oder einen Knopf halten – die Erklärung erscheint.", close: "Schließen"},
+    en: {btn: "Symbols", tip: "What the symbols mean", title: "❓ What the symbols mean", hint: "Tip: hold your finger (or mouse) on a symbol or button for half a second – the explanation appears.", close: "Close"},
+    hr: {btn: "Znakovi", tip: "Šta znače znakovi", title: "❓ Šta znače znakovi", hint: "Savjet: drži prst (ili miš) pola sekunde na znaku ili dugmetu – pojavi se objašnjenje.", close: "Zatvori"}})[lang()] || {};
+}
+// [znak, razlaga, 1 = samo v legendi (znak je pogost, ne iščemo ga v besedilu)]
+const HELP_LEG = {
+  sl: [["Termini", [["📌", "Termini izbranega dne – naprave s terminom na ta dan."], ["📅", "Termin iz Outlooka / Termini naslednjih dni (7 dni naprej)."],
+      ["⚠", "Opozorilo: termin ni na listi (manjka tehnični list – pokliči pisarno) ali število Mängel pri postajah."], ["📄", "Stammblatt prejet – tehnični list je prišel."],
+      ["🔗", "Poveži z napravo – ročno poveži termin z napravo na listi (🔗✕ odveži)."], ["⏳", "Prosti čas pred terminom / še neplanirano (v Tempu)."]]],
+    ["Naprave", [["😇", "Dobrodelno delo – narejeno kot uslužnost, ni bilo na listi; šteje v Tempo in statistiko."], ["➕", "Dodatno – ročno dodana naprava ali nova med mesecem."],
+      ["🏗️", "Abnahme (prevzem)."], ["🎓", "AW Schulung (šolanje)."], ["AO", "Außerordentliche Prüfung (izredni pregled)."], ["📝", "Zapiski naprave."],
+      ["🔧", "V obratovanju – naprava spet obratuje, lahko gre v predlog."], ["⛔", "Razjasnitev / ni šlo – 14 dni se ne predlaga; v Tempu ne šteje, dokler ni ✓ urejeno."],
+      ["🔍", "Kje je – iskanje pokaže, kje je naprava (lista, plan, termin, opravljeno)."], ["post.", "Postaje (Haltestellen) iz zadnjega poročila; ⚠ = število Mängel."]]],
+    ["Plan", [["✓", "Opravljeno (kljukica).", 1], ["↶", "Vrni – razveljavi zadnjo spremembo ali kljukico."], ["↩", "Iz plana – napravo vrne na seznam."],
+      ["🏁", "Zaključi dan."], ["📋", "Dodano v dnevni ali tedenski plan.", 1]]],
+    ["Tempo in statistika", [["🎯", "Tempo – koliko naprav na dan do konca leta."], ["😌", "Mirna faza – dovolj je 4 na dan (petek 2)."], ["🚀", "Hitra faza – 7 na dan (petek 3)."],
+      ["❓", "Za razjasnitev – ne šteje v Tempo, dokler ni ✓ urejeno."], ["📆", "Preneseno iz prejšnjega leta."], ["➖", "Odvzeto z liste – izginilo z liste brez tvoje kljukice (samo informacija)."],
+      ["💾", "Varnostna kopija podatkov (Arhiv)."], ["⏰", "Rok stranke (npr. do 31.01.)."]]]],
+  de: [["Termine", [["📌", "Termine des gewählten Tages – Geräte mit Termin an diesem Tag."], ["📅", "Termin aus Outlook / Termine der nächsten Tage (7 Tage voraus)."],
+      ["⚠", "Warnung: Termin nicht auf der Liste (Stammblatt fehlt – Büro anrufen) oder Anzahl der Mängel bei den Haltestellen."], ["📄", "Stammblatt erhalten – das technische Blatt ist da."],
+      ["🔗", "Mit Gerät verbinden – Termin manuell mit einem Gerät auf der Liste verbinden (🔗✕ trennen)."], ["⏳", "Freie Zeit vor dem Termin / noch nicht geplant (im Tempo)."]]],
+    ["Geräte", [["😇", "Ehrenamt – zusätzlich erledigt, war nicht auf der Liste; zählt im Tempo und in der Statistik."], ["➕", "Zusätzlich – manuell hinzugefügtes Gerät oder neu im Monat."],
+      ["🏗️", "Abnahme."], ["🎓", "AW-Schulung."], ["AO", "Außerordentliche Prüfung."], ["📝", "Notizen zum Gerät."],
+      ["🔧", "In Betrieb – Gerät läuft wieder, kann vorgeschlagen werden."], ["⛔", "Zu klären / ging nicht – 14 Tage kein Vorschlag; zählt im Tempo erst nach ✓ erledigt."],
+      ["🔍", "Wo ist – die Suche zeigt, wo das Gerät ist (Liste, Plan, Termin, erledigt)."], ["post.", "Haltestellen aus dem letzten Gutachten; ⚠ = Anzahl der Mängel."]]],
+    ["Plan", [["✓", "Erledigt (Haken).", 1], ["↶", "Zurück – letzte Änderung oder Haken rückgängig."], ["↩", "Aus dem Plan – Gerät zurück auf die Liste."],
+      ["🏁", "Tag abschließen."], ["📋", "Im Tages- oder Wochenplan.", 1]]],
+    ["Tempo und Statistik", [["🎯", "Tempo – wie viele Geräte pro Tag bis Jahresende."], ["😌", "Ruhige Phase – 4 pro Tag reichen (Freitag 2)."], ["🚀", "Schnelle Phase – 7 pro Tag (Freitag 3)."],
+      ["❓", "Zu klären – zählt im Tempo erst nach ✓ erledigt."], ["📆", "Übertragen aus dem Vorjahr."], ["➖", "Von der Liste entfernt – ohne deinen Haken verschwunden (nur Info)."],
+      ["💾", "Datensicherung (Archiv)."], ["⏰", "Kundenfrist (z. B. bis 31.01.)."]]]],
+  en: [["Appointments", [["📌", "Appointments of the selected day – devices with an appointment that day."], ["📅", "Outlook appointment / upcoming appointments (7 days ahead)."],
+      ["⚠", "Warning: appointment not on the list (data sheet missing – call the office) or number of defects at the stops."], ["📄", "Data sheet received – the technical sheet has arrived."],
+      ["🔗", "Link to device – manually link the appointment to a device on the list (🔗✕ unlink)."], ["⏳", "Free time before the appointment / not planned yet (in Tempo)."]]],
+    ["Devices", [["😇", "Charity work – done as a favour, was not on the list; counts in Tempo and statistics."], ["➕", "Extra – manually added device or new during the month."],
+      ["🏗️", "Acceptance (Abnahme)."], ["🎓", "AW training."], ["AO", "Extraordinary inspection."], ["📝", "Device notes."],
+      ["🔧", "In service – the device runs again and can be proposed."], ["⛔", "To clarify / didn't work – not proposed for 14 days; not counted in Tempo until ✓ resolved."],
+      ["🔍", "Where is – search shows where the device is (list, plan, appointment, done)."], ["post.", "Stops from the last report; ⚠ = number of defects."]]],
+    ["Plan", [["✓", "Done (tick).", 1], ["↶", "Undo – reverts the last change or tick."], ["↩", "Out of plan – returns the device to the list."],
+      ["🏁", "Close the day."], ["📋", "In the day or week plan.", 1]]],
+    ["Tempo and statistics", [["🎯", "Tempo – how many devices per day until year end."], ["😌", "Calm phase – 4 a day are enough (Friday 2)."], ["🚀", "Fast phase – 7 a day (Friday 3)."],
+      ["❓", "To clarify – not counted in Tempo until ✓ resolved."], ["📆", "Carried over from last year."], ["➖", "Removed from the list – disappeared without your tick (info only)."],
+      ["💾", "Data backup (Archive)."], ["⏰", "Customer deadline (e.g. by 31.01.)."]]]],
+  hr: [["Termini", [["📌", "Termini odabranog dana – uređaji s terminom tog dana."], ["📅", "Termin iz Outlooka / termini narednih dana (7 dana unaprijed)."],
+      ["⚠", "Upozorenje: termin nije na spisku (nedostaje tehnički list – nazovi kancelariju) ili broj Mängel kod stanica."], ["📄", "Stammblatt primljen – tehnički list je stigao."],
+      ["🔗", "Poveži s uređajem – ručno poveži termin s uređajem na spisku (🔗✕ odveži)."], ["⏳", "Slobodno vrijeme prije termina / još neplanirano (u Tempu)."]]],
+    ["Uređaji", [["😇", "Dobrotvorni rad – urađeno kao usluga, nije bilo na spisku; broji se u Tempo i statistiku."], ["➕", "Dodatno – ručno dodan uređaj ili nov tokom mjeseca."],
+      ["🏗️", "Abnahme (preuzimanje)."], ["🎓", "AW obuka (Schulung)."], ["AO", "Vanredni pregled (außerordentlich)."], ["📝", "Bilješke uređaja."],
+      ["🔧", "U pogonu – uređaj ponovo radi, može ići u prijedlog."], ["⛔", "Razjašnjenje / nije išlo – 14 dana se ne predlaže; u Tempu se ne broji dok nije ✓ riješeno."],
+      ["🔍", "Gdje je – pretraga pokazuje gdje je uređaj (spisak, plan, termin, obavljeno)."], ["post.", "Stanice (Haltestellen) iz zadnjeg izvještaja; ⚠ = broj Mängel."]]],
+    ["Plan", [["✓", "Obavljeno (kvačica).", 1], ["↶", "Vrati – poništi zadnju promjenu ili kvačicu."], ["↩", "Iz plana – vraća uređaj na spisak."],
+      ["🏁", "Završi dan."], ["📋", "Dodano u dnevni ili sedmični plan.", 1]]],
+    ["Tempo i statistika", [["🎯", "Tempo – koliko uređaja dnevno do kraja godine."], ["😌", "Mirna faza – dovoljno je 4 dnevno (petak 2)."], ["🚀", "Brza faza – 7 dnevno (petak 3)."],
+      ["❓", "Za razjašnjenje – ne broji se u Tempo dok nije ✓ riješeno."], ["📆", "Preneseno iz prethodne godine."], ["➖", "Oduzeto sa spiska – nestalo sa spiska bez tvoje kvačice (samo informacija)."],
+      ["💾", "Sigurnosna kopija podataka (Arhiv)."], ["⏰", "Rok stranke (npr. do 31.01.)."]]]]
+};
+function helpLeg() { return HELP_LEG[lang()] || HELP_LEG.sl; }
+let helpOpen = false;
+function renderHelp() {
+  let ov = document.getElementById("hlpOv");
+  if (!helpOpen) { if (ov) ov.remove(); return; }
+  const W = helpWords();
+  if (!ov) { ov = document.createElement("div"); ov.id = "hlpOv"; ov.className = "aw-ov dn-ov"; document.body.appendChild(ov); ov.addEventListener("click", ev => { if (ev.target === ov) { helpOpen = false; renderHelp(); } }); }
+  ov.innerHTML = `<div class="aw-win dn-win hlp-win" role="dialog"><div class="dn-head"><b>${esc(W.title)}</b><button type="button" class="dn-x" onclick="helpOpen=false;renderHelp()" aria-label="${esc(W.close)}">✕</button></div><div class="dn-body">` +
+    `<p class="muted hlp-hint">${esc(W.hint)}</p>` +
+    helpLeg().map(([h, it]) => `<div class="hlp-sec"><b>${esc(h)}</b>${it.map(([s, t]) => `<div class="hlp-row"><span class="hlp-s">${esc(s)}</span><span>${esc(t)}</span></div>`).join("")}</div>`).join("") + `</div></div>`;
+}
+document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("#helpTop, .hp-mob")) { ev.preventDefault(); helpOpen = true; renderHelp(); } });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && helpOpen) { helpOpen = false; renderHelp(); } });
+// razlaga za element pod prstom: naslov (title) gumba + znak iz legende v kratkem besedilu
+function helpTipFor(target) {
+  let el = target && target.nodeType === 1 ? target : target && target.parentElement, sym = null, title = "";
+  const map = []; helpLeg().forEach(([, it]) => it.forEach(([s, t, no]) => { if (!no) map.push([s, t]); }));
+  for (let k = 0; el && k < 4; k++, el = el.parentElement) {
+    if (el === document.body || el.id === "hlpOv" || el.id === "hlpTip") break;
+    if (!title && el.getAttribute && el.getAttribute("title")) title = el.getAttribute("title");
+    const tx = (el.textContent || "").trim();
+    if (!sym && tx && tx.length <= 60) { let bi = 1e9; map.forEach(([s, t]) => { const i = tx.indexOf(s); if (i >= 0 && i < bi) { bi = i; sym = [s, t]; } }); }
+    if (sym && title) break;
+  }
+  if (!sym && !title) return "";
+  return (sym ? `<b>${esc(sym[0])}</b> ${esc(sym[1])}` : "") + (title && (!sym || !title.includes(sym[1])) ? `${sym ? "<br>" : ""}<span class="hlp-tt">${esc(title)}</span>` : "");
+}
+let hlpTimer = 0, hlpXY = null, hlpEat = false;
+function helpTipHide() { const b = document.getElementById("hlpTip"); if (b) b.hidden = true; }
+function helpTipShow(x, y, html) {
+  let b = document.getElementById("hlpTip");
+  if (!b) { b = document.createElement("div"); b.id = "hlpTip"; b.className = "hlp-tip"; b.setAttribute("role", "tooltip"); document.body.appendChild(b); }
+  b.innerHTML = html; b.hidden = false;
+  const w = b.offsetWidth, h = b.offsetHeight, vw = window.innerWidth;
+  b.style.left = Math.max(8, Math.min(vw - w - 8, x - w / 2)) + "px";
+  b.style.top = (y - h - 18 > 8 ? y - h - 18 : y + 22) + "px";
+  clearTimeout(helpTipShow.t); helpTipShow.t = setTimeout(helpTipHide, 6000);
+}
+document.addEventListener("pointerdown", ev => {
+  hlpEat = false; helpTipHide(); clearTimeout(hlpTimer);
+  if (ev.button > 0 || !ev.target.closest || ev.target.closest("input, textarea, select, #hlpOv")) return;
+  const tg = ev.target, x = ev.clientX, y = ev.clientY; hlpXY = [x, y];
+  hlpTimer = setTimeout(() => { const html = helpTipFor(tg); if (!html) return; hlpEat = true; helpTipShow(x, y, html); try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }, 550);
+}, true);
+document.addEventListener("pointermove", ev => { if (hlpXY && Math.hypot(ev.clientX - hlpXY[0], ev.clientY - hlpXY[1]) > 10) clearTimeout(hlpTimer); }, true);
+["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => clearTimeout(hlpTimer), true));
+document.addEventListener("scroll", () => { clearTimeout(hlpTimer); helpTipHide(); }, true);
+// po dolgem pritisku se klik ne izvede (da se npr. naprava ne odkljuka, ko bereš razlago)
+window.addEventListener("click", ev => { if (hlpEat) { hlpEat = false; ev.preventDefault(); ev.stopPropagation(); } }, true);
+window.addEventListener("contextmenu", ev => { if (hlpEat || (document.getElementById("hlpTip") && !document.getElementById("hlpTip").hidden)) ev.preventDefault(); }, true);
 function openArchWin(tab) { awOpen = true; if (tab) awTab = tab; document.body.classList.add("aw-on"); renderArchWin(); }
 function closeArchWin() { awOpen = false; const ov = $("archWin"); if (ov) ov.hidden = true; document.body.classList.remove("aw-on"); }
 const awFmt = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : "";
