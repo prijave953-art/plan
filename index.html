@@ -377,6 +377,14 @@
   .tempo-panel .tp-light { padding: 6px 10px; border-radius: 8px; font-weight: 600; margin-bottom: 6px; }
   .tempo-panel .tp-light.ok { background: #eaf7ea; color: #1f6b25; } .tempo-panel .tp-light.warn { background: #fff6dc; color: #7a5a00; } .tempo-panel .tp-light.bad { background: #fdecea; color: #a12626; }
   .tempo-top .tp-num { font-weight: 800; }
+  /* 19.12.2026: hitra faza → večja številka; utripa samo, ko 7 na dan ne zadošča (bad), dokler v planu izbranega dne ni dovolj naprav */
+  .tempo-top.warn .tp-num, .tempo-top.bad .tp-num { font-size: 1.3em; }
+  .tempo-top.gas { animation: tpGas 1.4s ease-in-out infinite; }
+  .tempo-top.warn.gas { --gas: 230,150,0; } .tempo-top.bad.gas { --gas: 210,40,40; }
+  @keyframes tpGas { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--gas), 0); border-color: rgba(var(--gas), .5); } 50% { box-shadow: 0 0 0 6px rgba(var(--gas), .7); border-color: rgba(var(--gas), 1); background: #ffc94d; color: #4a3300; } }
+  .tempo-top.bad.gas { animation-name: tpGasR; }
+  @keyframes tpGasR { 0%, 100% { box-shadow: 0 0 0 0 rgba(210,40,40,0); } 50% { box-shadow: 0 0 0 6px rgba(210,40,40,.7); background: #ff9d92; color: #5c0f0f; } }
+  @media (prefers-reduced-motion: reduce) { .tempo-top.gas { animation: none; outline: 3px solid rgba(var(--gas), .8); } }
   .lnk-ev-btn { margin: 4px 6px 0 0; background: #eaf2ff; border-color: #9cc0f5; }
 .lnk-ev { margin: 6px 0; } .lnk-list { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow: auto; margin-top: 8px; }
 .lnk-it { flex-shrink: 0; height: auto !important; min-height: 0; white-space: normal; line-height: 1.35; text-align: left; padding: 6px 8px; border: 1px solid #d5dbe5; border-radius: 8px; background: #fff; cursor: pointer; } .lnk-it:hover { background: #eef5ff; }
@@ -1356,7 +1364,10 @@
   .topbar #undo, .topbar #resetFilters, .route-row #gpsTop, .route-row #archTop, .route-row #helpTop { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .route-row #archTop { position: relative; }
   /* 19.12.2026: ❓ Znaki – legenda in oblaček z razlago (dolg pritisk) */
-  .route-row #helpTop .hp-q { font-size: 1.05em; line-height: 1; }
+  .route-row #helpTop { flex-direction: column; gap: 3px; padding: 5px 8px; }  /* 19.12.: ozek kot GPS – da gumbi v nemščini ostanejo v eni vrstici */
+  .route-row #helpTop .hp-q { font-size: 1.15em; line-height: 1; }
+  .route-row #helpTop .hp-l { font-size: .85rem; }
+  @media (min-width: 601px) and (max-width: 1000px) { .route-row #archTop { flex-direction: column; gap: 3px; } .route-row #archTop > span { font-size: .85rem; } }
   .hlp-win { max-width: 560px; }
   .hlp-hint { margin: 0 0 8px; }
   .hlp-sec { margin: 0 0 10px; }
@@ -1648,7 +1659,7 @@
     <!-- 📚 Arhiv v svojem oknu (9.12.2026) -->
     <button id="archTop" type="button" title="Arhiv"><svg class="tb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>Arhiv</span></button>
     <!-- ❓ Znaki: legenda znakov (19.12.2026) -->
-    <button id="helpTop" type="button" title="Kaj pomenijo znaki"><span class="hp-q" aria-hidden="true">❓</span><span class="hp-l">Znaki</span></button>
+    <button id="helpTop" type="button" title="Kaj pomenijo znaki"><span class="hp-q" aria-hidden="true">❓</span><span class="hp-l">Legenda</span></button>
   </div>
   <!-- Značke: delovni dnevi do konca leta · preostali dopust · nadure (dotik na 🏖️/⏱ = vpis stanja) -->
   <div class="badge-row">
@@ -16972,7 +16983,7 @@ function tempoInfo() {
     ny: TICKETS.filter(x => !x.fromCal && !x.manual && !completed[x.id] && isNextYear(x, now)).length};
   return {need, prob, days: days.length, cap, per, over, extraMin, perDayExtra, prevN: devs.filter(x => !x.fromCal && isPrevYear(x, now)).length, prevY: Number(y) - 1, cls: phase, switchDay, fastUntil, todayGoal, lastM, horizon, midDays, midCap, midLeft, effDays,
     fromList, fromCal, charityN, extraN, planned, skipped, table, workdays: allDays.length, vacN: allDays.filter(x => vac.has(x)).length, zaN: allDays.filter(x => za.has(x)).length,
-    closedToday: !!(dayClosed && dayClosed >= now)};
+    closedToday: !!(dayClosed && dayClosed >= now), dayCount: x => (x === curPD ? plan.map(p => p.id) : (plans && plans[x]) || []).length};
 }
 function renderTempoTop() {
   const b = document.getElementById("tempoTop"); if (!b) return;
@@ -16993,7 +17004,9 @@ function renderTempoTop() {
   const detail = !T.need ? "" : (T.over ? W.over.replace("{n}", T.over).replace("{h}", formatTime(T.extraMin)).replace("{m}", formatTime(T.perDayExtra))
     : W.fits.replace("{c}", T.cap)).replace("{max}", TEMPO_MAX).replace("{fri}", TEMPO_FRI) + (T.prob ? ` · ❓ ${T.prob} ${W.prob}` : "");
   // barva samo, ko ne gre
-  b.className = `leave-top tempo-top ${T.need ? T.cls : ""}`;
+  // 19.12.2026: »daj gas« – utripa SAMO, ko tudi 7 na dan (petek 3) ne zadošča do konca leta, in dokler v planu izbranega dne ni vsaj toliko naprav, kot je cilj
+  let gas = false; try { const pd = $("date") && $("date").value; gas = !!T.need && T.cls === "bad" && (!pd || T.dayCount(pd) < Number(per)); } catch (e) {}
+  b.className = `leave-top tempo-top ${T.need ? T.cls : ""}${gas ? " gas" : ""}`;
   b.innerHTML = `🎯 <span class="tp-num">${esc(per)}/${esc(W.day)}</span><small>${esc(sub)}</small>`;
   b.title = `${W.title}: ${sub}${detail ? " · " + detail : ""}`;
   // okence s podrobnostmi
@@ -19801,14 +19814,14 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "19.12.2026 09:28";
+const APP_VER = "19.12.2026 09:44";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
-  return ({sl: {btn: "Znaki", tip: "Kaj pomenijo znaki", title: "❓ Kaj pomenijo znaki", hint: "Namig: drži prst (ali miško) pol sekunde na znaku ali gumbu – pokaže se razlaga.", close: "Zapri"},
-    de: {btn: "Zeichen", tip: "Was die Zeichen bedeuten", title: "❓ Was die Zeichen bedeuten", hint: "Tipp: Finger (oder Maus) eine halbe Sekunde auf ein Zeichen oder einen Knopf halten – die Erklärung erscheint.", close: "Schließen"},
-    en: {btn: "Symbols", tip: "What the symbols mean", title: "❓ What the symbols mean", hint: "Tip: hold your finger (or mouse) on a symbol or button for half a second – the explanation appears.", close: "Close"},
-    hr: {btn: "Znakovi", tip: "Šta znače znakovi", title: "❓ Šta znače znakovi", hint: "Savjet: drži prst (ili miš) pola sekunde na znaku ili dugmetu – pojavi se objašnjenje.", close: "Zatvori"}})[lang()] || {};
+  return ({sl: {btn: "Legenda", tip: "Kaj pomenijo znaki", title: "❓ Kaj pomenijo znaki", hint: "Namig: drži prst (ali miško) pol sekunde na znaku ali gumbu – pokaže se razlaga.", close: "Zapri"},
+    de: {btn: "Legende", tip: "Was die Zeichen bedeuten", title: "❓ Was die Zeichen bedeuten", hint: "Tipp: Finger (oder Maus) eine halbe Sekunde auf ein Zeichen oder einen Knopf halten – die Erklärung erscheint.", close: "Schließen"},
+    en: {btn: "Legend", tip: "What the symbols mean", title: "❓ What the symbols mean", hint: "Tip: hold your finger (or mouse) on a symbol or button for half a second – the explanation appears.", close: "Close"},
+    hr: {btn: "Legenda", tip: "Šta znače znakovi", title: "❓ Šta znače znakovi", hint: "Savjet: drži prst (ili miš) pola sekunde na znaku ili dugmetu – pojavi se objašnjenje.", close: "Zatvori"}})[lang()] || {};
 }
 // [znak, razlaga, 1 = samo v legendi (znak je pogost, ne iščemo ga v besedilu)]
 const HELP_LEG = {
