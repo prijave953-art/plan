@@ -1374,6 +1374,9 @@
   .hlp-sec > b { display: block; margin: 4px 0 4px; color: #12345a; }
   .hlp-row { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid #eef1f4; font-size: .92rem; }
   .hlp-s { flex: 0 0 2.6em; text-align: center; font-size: 1.1em; font-weight: 700; }
+  .hlp-tabs { display: flex; gap: 6px; margin: 0 0 10px; } .hlp-tabs button { flex: 1; min-height: 38px; border: 1px solid #b9c3ce; border-radius: 10px; background: #fff; color: #12345a; font-weight: 600; } .hlp-tabs button.on { background: #12345a; color: #fff; border-color: #12345a; }
+  .hlp-how { border: 1px solid #d5dbe1; border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; background: #fff; } .hlp-how > summary { font-weight: 700; color: #12345a; cursor: pointer; } .hlp-how p { margin: 6px 0; font-size: .92rem; } .hlp-how ol { margin: 6px 0; padding-left: 1.4em; font-size: .92rem; line-height: 1.45; } .hlp-how li { margin: 3px 0; } .hlp-how .hlp-note { background: #fff6dc; border-radius: 8px; padding: 6px 8px; color: #5a4300; }
+  .io-link .hlp-howbtn { margin-left: 6px; }
   .hlp-tip { position: fixed; z-index: 10050; max-width: 290px; background: #12345a; color: #fff; border-radius: 10px; padding: 8px 11px; font-size: .86rem; line-height: 1.35; box-shadow: 0 6px 22px rgba(0,0,0,.25); pointer-events: none; }
   .hlp-tip[hidden] { display: none; }
   .hlp-tip .hlp-tt { opacity: .85; }
@@ -1659,7 +1662,7 @@
     <!-- 📚 Arhiv v svojem oknu (9.12.2026) -->
     <button id="archTop" type="button" title="Arhiv"><svg class="tb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>Arhiv</span></button>
     <!-- ❓ Znaki: legenda znakov (19.12.2026) -->
-    <button id="helpTop" type="button" title="Kaj pomenijo znaki"><span class="hp-q" aria-hidden="true">❓</span><span class="hp-l">Legenda</span></button>
+    <button id="helpTop" type="button" title="Kaj pomenijo znaki"><span class="hp-q" aria-hidden="true">❓</span><span class="hp-l">Pomoč</span></button>
   </div>
   <!-- Značke: delovni dnevi do konca leta · preostali dopust · nadure (dotik na 🏖️/⏱ = vpis stanja) -->
   <div class="badge-row">
@@ -19749,7 +19752,7 @@ function awIoHTML(year) {
       `<select id="awStatYear" aria-label="${esc(W.stat)}">${awYears().map(y => `<option ${String(y) === String(year) ? "selected" : ""}>${y}</option>`).join("")}</select></div>` + act('data-awio="mapsExport"', "🗺", "map", W.maps, W.mapsS) + `</div>` +
     `<details class="io-more"><summary>${esc(W.more)}</summary>` +
       `<div class="io-link"><b>🔗 ${esc(W.link)}</b><small>${esc(W.linkS)}</small><input type="url" id="awIcsUrl" placeholder="https://… .ics" value="${esc(icsUrl())}" autocomplete="off" autocapitalize="off" spellcheck="false">` +
-      `<span class="io-link-btns"><button type="button" data-awlink="save">${esc(W.linkSave)}</button>${icsUrl() ? `<button type="button" data-awlink="del">${esc(W.linkDel)}</button>` : ""}</span><small id="awIcsInfo">${esc(($("icsLinkInfo") || {}).textContent || "")}</small></div>` +
+      `<span class="io-link-btns"><button type="button" data-awlink="save">${esc(W.linkSave)}</button><button type="button" class="hlp-howbtn" data-helphow="cal">${esc(helpHow().how)}</button>${icsUrl() ? `<button type="button" data-awlink="del">${esc(W.linkDel)}</button>` : ""}</span><small id="awIcsInfo">${esc(($("icsLinkInfo") || {}).textContent || "")}</small></div>` +
       act('data-awio="icsClear"', "✕", "bak", W.clear, W.clearS) +
       ($("listReset") && !$("listReset").hidden ? act('data-awio="listReset"', "↺", "bak", W.reset, W.resetS) : "") +
     `</details>`;
@@ -19814,14 +19817,14 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "19.12.2026 09:44";
+const APP_VER = "19.12.2026 12:11";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
-  return ({sl: {btn: "Legenda", tip: "Kaj pomenijo znaki", title: "❓ Kaj pomenijo znaki", hint: "Namig: drži prst (ali miško) pol sekunde na znaku ali gumbu – pokaže se razlaga.", close: "Zapri"},
-    de: {btn: "Legende", tip: "Was die Zeichen bedeuten", title: "❓ Was die Zeichen bedeuten", hint: "Tipp: Finger (oder Maus) eine halbe Sekunde auf ein Zeichen oder einen Knopf halten – die Erklärung erscheint.", close: "Schließen"},
-    en: {btn: "Legend", tip: "What the symbols mean", title: "❓ What the symbols mean", hint: "Tip: hold your finger (or mouse) on a symbol or button for half a second – the explanation appears.", close: "Close"},
-    hr: {btn: "Legenda", tip: "Šta znače znakovi", title: "❓ Šta znače znakovi", hint: "Savjet: drži prst (ili miš) pola sekunde na znaku ili dugmetu – pojavi se objašnjenje.", close: "Zatvori"}})[lang()] || {};
+  return ({sl: {btn: "Pomoč", tip: "Pomoč: kaj pomenijo znaki in navodila (avtomatizacija, uvoz)", title: "❓ Kaj pomenijo znaki", hint: "Namig: drži prst (ali miško) pol sekunde na znaku ali gumbu – pokaže se razlaga.", close: "Zapri"},
+    de: {btn: "Hilfe", tip: "Hilfe: Bedeutung der Zeichen und Anleitungen (Automatisierung, Import)", title: "❓ Was die Zeichen bedeuten", hint: "Tipp: Finger (oder Maus) eine halbe Sekunde auf ein Zeichen oder einen Knopf halten – die Erklärung erscheint.", close: "Schließen"},
+    en: {btn: "Help", tip: "Help: what the symbols mean and how-to guides (automation, import)", title: "❓ What the symbols mean", hint: "Tip: hold your finger (or mouse) on a symbol or button for half a second – the explanation appears.", close: "Close"},
+    hr: {btn: "Pomoć", tip: "Pomoć: šta znače znakovi i uputstva (automatizacija, uvoz)", title: "❓ Šta znače znakovi", hint: "Savjet: drži prst (ili miš) pola sekunde na znaku ili dugmetu – pojavi se objašnjenje.", close: "Zatvori"}})[lang()] || {};
 }
 // [znak, razlaga, 1 = samo v legendi (znak je pogost, ne iščemo ga v besedilu)]
 const HELP_LEG = {
@@ -19875,15 +19878,205 @@ const HELP_LEG = {
       ["💾", "Sigurnosna kopija podataka (Arhiv)."], ["⏰", "Rok stranke (npr. do 31.01.)."]]]]
 };
 function helpLeg() { return HELP_LEG[lang()] || HELP_LEG.sl; }
+// 19.12.2026: 📖 Navodila – avtomatizacija termini (iCal) + petkova lista (Power Automate → OneDrive → iPad). Brez imen podjetja/naslovov!
+// [id, naslov, uvod, [koraki], opomba]
+const HELP_HOW = {
+  sl: {tabL: "❓ Znaki", tabH: "📖 Navodila", how: "📖 Kako?", intro: "Dve poti: ročno (brez nastavitev) ali samodejno (enkratna nastavitev – potem gre skoraj vse samo). Podatki ostanejo v službenem Microsoftu in na tej napravi.", s: [
+    ["man", "✋ Brez avtomatizacije (ročno)", "Če Power Automate ali objava koledarja nista na voljo, gre vse tudi ročno – traja le malo dlje.", [
+      "Lista: na iPadu odpri petkov mail v aplikaciji Outlook → tapni priponko (Excel ali PDF) → ⋯ / Deli → »Shrani v Datoteke« (Save to Files) → izberi mapo, npr. »Na mojem iPadu«.",
+      "V aplikaciji tapni 📊 Servisni nalogi → izberi shranjeno datoteko. Nova lista zamenja staro, kljukice in plan ostanejo.",
+      "Termini: na računalniku v namiznem Outlooku → Datoteka → »Shrani koledar« (Save Calendar) → »Več možnosti«: obdobje (npr. naslednjih 30 dni) in »Vse podrobnosti« (Full details) → shrani datoteko .ics.",
+      "Datoteko .ics prenesi na iPad (npr. službeni mail sam sebi ali službeni OneDrive) in jo shrani v Datoteke.",
+      "V aplikaciji tapni 📅 Termini → izberi datoteko .ics.",
+      "Ročni uvoz ponovi, ko pride nova lista (petek) oziroma ko se termini spremenijo – aplikacija te opomni v petkovem okvirčku."],
+      "Ročno uvoženi termini ostanejo, dokler jih ne odstraniš (Arhiv → ⋯ Več možnosti → Odstrani uvožene termine). Službenih datotek ne pošiljaj na zasebni mail."],
+    ["cal", "📅 Termini samodejno (povezava koledarja iCal)", "Termini iz Outlooka se osvežijo sami, ko odpreš aplikacijo – brez izvoza datotek.", [
+      "Na računalniku odpri Outlook v brskalniku (Outlook Web) s službenim računom.",
+      "Zgoraj desno ⚙ Nastavitve → Koledar → »Koledarji v skupni rabi« (Shared calendars).",
+      "Pod »Objavi koledar« (Publish a calendar) izberi svoj koledar in »Lahko si ogleda vse podrobnosti« (Can view all details) – sicer ni naslovov.",
+      "Klikni »Objavi« (Publish). Pokažeta se dve povezavi – kopiraj povezavo ICS (konča se z .ics).",
+      "V aplikaciji: Arhiv → 📥 Uvoz/Izvoz → ⋯ Več možnosti → »Povezava do koledarja (iCal)« → prilepi → »Shrani in preizkusi«.",
+      "Odslej: ob odprtju se termini osvežijo sami; ročno z gumbom 📅 Termini."],
+      "Povezava je skrivna: kdor jo ima, vidi tvoj koledar. Ne pošiljaj je nikomur (tudi ne po mailu ali v klepet). Ostane samo na tej napravi in ni v varnostni kopiji. Če »Objavi koledar« ni na voljo, ga je službeni IT izklopil."],
+    ["list", "📊 Petkova lista samodejno v OneDrive (Power Automate)", "Tok v oblaku vsak petek sam shrani Excel priponko v tvoj službeni OneDrive. Urejanje je najlažje na računalniku (na iPadu urejevalnik ne drsi).", [
+      "Outlook (neobvezno): pravilo, ki petkov mail z listo premakne v svojo mapo.",
+      "Službeni OneDrive → »Moje datoteke« → nova mapa (npr. »Lista«). Je zasebna – vidiš jo samo ti (stolpec »Skupna raba« = Zasebno). Ne v SharePoint/Teams!",
+      "make.powerautomate.com → prijava s službenim računom → »+ Ustvari« → »Avtomatiziran tok v oblaku« (Automated cloud flow).",
+      "Sprožilec: »Ob prejemu novega e-poštnega sporočila (V3)« (When a new email arrives). Če piše »Povezava ni vzpostavljena« → »Sprememba povezave« in prijava.",
+      "Klikni kartico sprožilca – levo se odpre okno »Parametri«. Mapa: klikni ikono mape 📁 in izberi mapo z listo (podmape odpreš s puščico »>«). »Samo s prilogami« = Da, »Vključi priloge« = Da (brez tega so datoteke prazne).",
+      "Pod sprožilcem klikni ⊕ → »Dodaj dejanje« → v iskalnik »Pogoj« (Condition). Dokler tok nima vsaj enega koraka, se ne da shraniti.",
+      "V pogoju: klikni v levo polje – ob njem se pokažeta ikoni ⚡ in fx. Strela ⚡ = »dinamična vsebina« (podatki iz maila) → izberi »Priloge Ime« (če ga ni: »Pokaži več«). Srednje polje: »vsebuje«. Desno vpiši: .xls. Prazno drugo vrstico pusti – ne shrani se.",
+      "V zeleni veji True klikni ⊕ → »Dodaj dejanje« → v iskalnik »OneDrive« → pri »OneDrive for Business« (ne samo »OneDrive«) »Pokaži več« → »Ustvari datoteko« (Create file).",
+      "Pot mape = ikona 📁 → tvoja mapa. Ime datoteke = ⚡ »Priloge Ime«. Vsebina datoteke = ⚡ »Priloge Vsebina«. Okvir »For each« se doda sam – je pravilno. Če je »Ustvari datoteko« pristala POD pogojem: povleci jo v okno True; če vlečenje ne gre: ⋮ → Izbriši in jo dodaj na novo v True.",
+      "Zgoraj desno »Shrani« – zeleno »Vaš tok je pripravljen« pomeni, da je v redu. Preizkus: Mapa začasno = Prejeto, pošlji si mail z Excel prilogo (ne pravo listo), počakaj nekaj minut, preveri OneDrive – nato Mapo vrni nazaj in shrani.",
+      "Se je sprožil? »Nazaj« → stran toka → »Zgodovina zagonov (28 dni)«: »Uspešno« = deluje; prazno = ni se sprožil (premik starih mailov v mapo ga običajno ne sproži – počakaj na pravi mail); »Neuspešno« = klikni in poglej, kateri korak ima rdeč ✕."],
+      "Prazna vrstica pod pogojem je samo polje za vnos in se ne shrani. OneDrive for Business (službeni), ne osebni OneDrive."],
+    ["ipad", "📱 Uvoz liste na iPadu (3 dotiki)", "iPad spletni aplikaciji ne dovoli, da bi sama brala OneDrive – zato ostane en kratek uvoz, brez iskanja po mapah.", [
+      "Enkrat: namesti aplikacijo OneDrive in se prijavi s službenim računom.",
+      "Enkrat: aplikacija Datoteke → OneDrive (službeni) → tvoja mapa → dolg pritisk → »Priljubljeno«.",
+      "Vsak petek: v aplikaciji tapni 📊 Servisni nalogi → v izbirniku Priljubljene → tvoja mapa → najnovejša datoteka.",
+      "Termini: se osvežijo sami (povezava iCal) – ročno 📅 Termini."],
+      "Datoteke imajo v imenu datum, zato se ne prepisujejo; stare lahko občasno zbrišeš. Če OneDrive ob prijavi zahteva dodatno aplikacijo podjetja, najprej premisli, ali jo želiš na tej napravi."],
+    ["week", "✅ Ko vse deluje – vsak dan termini, vsak teden lista", "Nastavitve so končane: Power Automate sam shranjuje listo, termini pridejo prek povezave. Ostane samo kratka rutina.", [
+      "Vsak dan (termini iz Outlooka): ob odprtju aplikacije se osvežijo sami. Če piše »Koledar ni aktualiziran«, tapni 📅 Termini.",
+      "Vsak petek (lista): Power Automate ob prihodu maila sam shrani novo listo v tvojo mapo v OneDrive – ti ne narediš nič.",
+      "V aplikaciji tapni 📊 Servisni nalogi → Priljubljene → tvoja mapa → najnovejša datoteka (datum v imenu). Lista se uvozi, kljukice in plan ostanejo.",
+      "Preveri petkov okvirček »📋 Petek – konec tedna«: zeleno = vse uvoženo; rdeče/utripa = nekaj še manjka.",
+      "Če nove liste v petek ni v OneDrive: Power Automate → tvoj tok → »Zgodovina zagonov« (glej razdelek Power Automate) ali uvozi ročno (razdelek »Brez avtomatizacije«)."],
+      "Enkrat mesečno lahko stare liste v OneDrive mapi zbrišeš. Varnostno kopijo aplikacije (💾 Arhiv → Kopija) naredi vsaj enkrat na teden."]]},
+  de: {tabL: "❓ Zeichen", tabH: "📖 Anleitung", how: "📖 Wie?", intro: "Zwei Wege: manuell (ohne Einrichtung) oder automatisch (einmal einrichten – danach läuft fast alles von selbst). Die Daten bleiben im Firmen-Microsoft und auf diesem Gerät.", s: [
+    ["man", "✋ Ohne Automatisierung (manuell)", "Wenn Power Automate oder das Veröffentlichen des Kalenders nicht verfügbar ist, geht alles auch von Hand – es dauert nur etwas länger.", [
+      "Liste: am iPad die Freitags-Mail in der Outlook-App öffnen → Anhang (Excel oder PDF) tippen → ⋯ / Teilen → »In Dateien sichern« (Save to Files) → Ordner wählen, z. B. »Auf meinem iPad«.",
+      "In der App 📊 Servicetickets tippen → gespeicherte Datei wählen. Die neue Liste ersetzt die alte, Haken und Plan bleiben.",
+      "Termine: am Computer im Desktop-Outlook → Datei → »Kalender speichern« (Save Calendar) → »Weitere Optionen«: Zeitraum (z. B. nächste 30 Tage) und »Alle Details« (Full details) → .ics-Datei speichern.",
+      "Die .ics-Datei aufs iPad bringen (z. B. Firmen-Mail an dich selbst oder Firmen-OneDrive) und in Dateien sichern.",
+      "In der App 📅 Termine tippen → .ics-Datei wählen.",
+      "Den manuellen Import wiederholen, wenn eine neue Liste kommt (Freitag) bzw. sich Termine ändern – die App erinnert dich im Freitags-Feld."],
+      "Manuell importierte Termine bleiben, bis du sie entfernst (Archiv → ⋯ Weitere Optionen → Importierte Termine entfernen). Firmendateien nicht an private Mail schicken."],
+    ["cal", "📅 Termine automatisch (Kalender-Link iCal)", "Die Outlook-Termine aktualisieren sich beim Öffnen der App von selbst – ohne Dateien zu exportieren.", [
+      "Am Computer Outlook im Browser (Outlook Web) mit dem Firmenkonto öffnen.",
+      "Oben rechts ⚙ Einstellungen → Kalender → »Freigegebene Kalender« (Shared calendars).",
+      "Unter »Kalender veröffentlichen« (Publish a calendar) deinen Kalender und »Kann alle Details anzeigen« (Can view all details) wählen – sonst fehlen die Adressen.",
+      "»Veröffentlichen« klicken. Es erscheinen zwei Links – den ICS-Link kopieren (endet auf .ics).",
+      "In der App: Archiv → 📥 Import/Export → ⋯ Weitere Optionen → »Kalender-Link (iCal)« → einfügen → »Speichern und testen«.",
+      "Ab jetzt: beim Öffnen aktualisieren sich die Termine selbst; manuell mit 📅 Termine."],
+      "Der Link ist geheim: Wer ihn hat, sieht deinen Kalender. Niemandem schicken (auch nicht per Mail oder Chat). Er bleibt nur auf diesem Gerät und ist nicht in der Sicherung. Fehlt »Kalender veröffentlichen«, hat die Firmen-IT es deaktiviert."],
+    ["list", "📊 Freitagsliste automatisch in OneDrive (Power Automate)", "Ein Cloud-Flow speichert jeden Freitag den Excel-Anhang in deinem Firmen-OneDrive. Bearbeiten am besten am Computer (am iPad scrollt der Editor nicht).", [
+      "Outlook (optional): Regel, die die Freitags-Mail mit der Liste in einen eigenen Ordner verschiebt.",
+      "Firmen-OneDrive → »Meine Dateien« → neuer Ordner (z. B. »Liste«). Er ist privat – nur du siehst ihn (Spalte »Freigabe« = Privat). Nicht in SharePoint/Teams!",
+      "make.powerautomate.com → mit dem Firmenkonto anmelden → »+ Erstellen« → »Automatisierter Cloud-Flow« (Automated cloud flow).",
+      "Trigger: »Wenn eine neue E-Mail eintrifft (V3)« (When a new email arrives). Steht »Keine Verbindung« → »Verbindung ändern« und anmelden.",
+      "Auf die Trigger-Karte klicken – links öffnet sich »Parameter«. Ordner: Ordnersymbol 📁 klicken und den Ordner mit der Liste wählen (Unterordner mit dem Pfeil »>«). »Nur mit Anlagen« = Ja, »Anlagen einschließen« = Ja (sonst sind die Dateien leer).",
+      "Unter dem Trigger ⊕ → »Aktion hinzufügen« → im Suchfeld »Bedingung« (Condition). Solange der Flow keinen Schritt hat, lässt er sich nicht speichern.",
+      "In der Bedingung: ins linke Feld klicken – daneben erscheinen ⚡ und fx. Der Blitz ⚡ = »dynamischer Inhalt« (Daten aus der Mail) → »Anlagen Name« wählen (falls nicht sichtbar: »Mehr anzeigen«). Mittleres Feld: »enthält«. Rechts: .xls eintragen. Die leere zweite Zeile lassen – sie wird nicht gespeichert.",
+      "Im grünen Zweig True ⊕ → »Aktion hinzufügen« → im Suchfeld »OneDrive« → bei »OneDrive for Business« (nicht nur »OneDrive«) »Mehr anzeigen« → »Datei erstellen« (Create file).",
+      "Ordnerpfad = Symbol 📁 → dein Ordner. Dateiname = ⚡ »Anlagen Name«. Dateiinhalt = ⚡ »Anlagen Inhalt«. Der Rahmen »For each« kommt von selbst – das ist richtig. Ist »Datei erstellen« UNTER der Bedingung gelandet: in das Fenster True ziehen; geht Ziehen nicht: ⋮ → Löschen und in True neu hinzufügen.",
+      "Oben rechts »Speichern« – grün »Ihr Flow ist bereit« heißt: in Ordnung. Test: Ordner vorübergehend = Posteingang, dir selbst eine Mail mit Excel-Anhang schicken (nicht die echte Liste), ein paar Minuten warten, OneDrive prüfen – dann Ordner zurückstellen und speichern.",
+      "Ausgelöst? »Zurück« → Seite des Flows → »Ausführungsverlauf (28 Tage)«: »Erfolgreich« = funktioniert; leer = nicht ausgelöst (alte Mails in den Ordner verschieben löst ihn meist nicht aus – auf die echte Mail warten); »Fehler« = anklicken und sehen, welcher Schritt ein rotes ✕ hat."],
+      "Die leere Zeile unter der Bedingung ist nur ein Eingabefeld und wird nicht gespeichert. OneDrive for Business (Firma), nicht das private OneDrive."],
+    ["ipad", "📱 Liste am iPad importieren (3 Tipper)", "iPadOS erlaubt einer Web-App nicht, OneDrive selbst zu lesen – deshalb bleibt ein kurzer Import, ohne Ordner zu suchen.", [
+      "Einmal: die App OneDrive installieren und mit dem Firmenkonto anmelden.",
+      "Einmal: App Dateien → OneDrive (Firma) → dein Ordner → lange drücken → »Favorit«.",
+      "Jeden Freitag: in der App 📊 Servicetickets tippen → in der Auswahl Favoriten → dein Ordner → neueste Datei.",
+      "Termine: aktualisieren sich selbst (iCal-Link) – manuell 📅 Termine."],
+      "Die Dateien haben das Datum im Namen und überschreiben sich nicht; alte ab und zu löschen. Verlangt OneDrive bei der Anmeldung eine zusätzliche Firmen-App, zuerst überlegen, ob du sie auf diesem Gerät willst."],
+    ["week", "✅ Wenn alles läuft – täglich Termine, wöchentlich Liste", "Die Einrichtung ist fertig: Power Automate speichert die Liste selbst, die Termine kommen über den Link. Es bleibt nur eine kurze Routine.", [
+      "Jeden Tag (Outlook-Termine): aktualisieren sich beim Öffnen der App selbst. Steht »Kalender nicht aktualisiert«, 📅 Termine tippen.",
+      "Jeden Freitag (Liste): Power Automate speichert beim Eintreffen der Mail die neue Liste selbst in deinem OneDrive-Ordner – du machst nichts.",
+      "In der App 📊 Servicetickets tippen → Favoriten → dein Ordner → neueste Datei (Datum im Namen). Die Liste wird importiert, Haken und Plan bleiben.",
+      "Freitags-Feld »📋 Freitag – Wochenabschluss« prüfen: grün = alles importiert; rot/blinkt = etwas fehlt noch.",
+      "Ist am Freitag keine neue Liste im OneDrive: Power Automate → dein Flow → »Ausführungsverlauf« (siehe Abschnitt Power Automate) oder manuell importieren (Abschnitt »Ohne Automatisierung«)."],
+      "Einmal im Monat kannst du alte Listen im OneDrive-Ordner löschen. Die Sicherung der App (💾 Archiv → Kopie) mindestens einmal pro Woche machen."]]},
+  en: {tabL: "❓ Symbols", tabH: "📖 How-to", how: "📖 How?", intro: "Two ways: manual (no setup) or automatic (set up once – then almost everything runs by itself). The data stays in your work Microsoft account and on this device.", s: [
+    ["man", "✋ Without automation (manual)", "If Power Automate or publishing the calendar is not available, everything also works by hand – it just takes a little longer.", [
+      "List: on the iPad open the Friday mail in the Outlook app → tap the attachment (Excel or PDF) → ⋯ / Share → »Save to Files« → choose a folder, e.g. »On My iPad«.",
+      "In the app tap 📊 Service tickets → choose the saved file. The new list replaces the old one; ticks and plan stay.",
+      "Appointments: on a computer in desktop Outlook → File → »Save Calendar« → »More options«: date range (e.g. next 30 days) and »Full details« → save the .ics file.",
+      "Bring the .ics file to the iPad (e.g. work mail to yourself or work OneDrive) and save it in Files.",
+      "In the app tap 📅 Appointments → choose the .ics file.",
+      "Repeat the manual import when a new list arrives (Friday) or appointments change – the app reminds you in the Friday box."],
+      "Manually imported appointments stay until you remove them (Archive → ⋯ More options → Remove imported appointments). Do not send work files to a private mail address."],
+    ["cal", "📅 Appointments automatically (calendar link iCal)", "Outlook appointments refresh by themselves when you open the app – no file exports.", [
+      "On a computer open Outlook in the browser (Outlook Web) with your work account.",
+      "Top right ⚙ Settings → Calendar → »Shared calendars«.",
+      "Under »Publish a calendar« choose your calendar and »Can view all details« – otherwise addresses are missing.",
+      "Click »Publish«. Two links appear – copy the ICS link (ends with .ics).",
+      "In the app: Archive → 📥 Import/Export → ⋯ More options → »Calendar link (iCal)« → paste → »Save and test«.",
+      "From now on: appointments refresh on opening; manually with 📅 Appointments."],
+      "The link is secret: anyone who has it sees your calendar. Never send it to anyone (not by mail or chat). It stays only on this device and is not in the backup. If »Publish a calendar« is missing, your company IT has turned it off."],
+    ["list", "📊 Friday list automatically to OneDrive (Power Automate)", "A cloud flow saves the Excel attachment to your work OneDrive every Friday. Editing is easiest on a computer (on iPad the editor does not scroll).", [
+      "Outlook (optional): a rule that moves the Friday mail with the list into its own folder.",
+      "Work OneDrive → »My files« → new folder (e.g. »List«). It is private – only you see it (column »Sharing« = Private). Not in SharePoint/Teams!",
+      "make.powerautomate.com → sign in with your work account → »+ Create« → »Automated cloud flow«.",
+      "Trigger: »When a new email arrives (V3)«. If it says »Not connected« → »Change connection« and sign in.",
+      "Click the trigger card – »Parameters« opens on the left. Folder: click the folder icon 📁 and pick the folder with the list (subfolders with the arrow »>«). »Only with Attachments« = Yes, »Include Attachments« = Yes (otherwise the files are empty).",
+      "Under the trigger ⊕ → »Add an action« → search »Condition«. A flow cannot be saved until it has at least one step.",
+      "In the condition: click the left field – ⚡ and fx appear next to it. The lightning ⚡ = »dynamic content« (data from the mail) → choose »Attachments Name« (if missing: »See more«). Middle field: »contains«. Right: type .xls. Leave the empty second row – it is not saved.",
+      "In the green True branch ⊕ → »Add an action« → search »OneDrive« → at »OneDrive for Business« (not just »OneDrive«) »See more« → »Create file«.",
+      "Folder path = icon 📁 → your folder. File name = ⚡ »Attachments Name«. File content = ⚡ »Attachments Content«. The »For each« frame is added automatically – that is correct. If »Create file« ended up BELOW the condition: drag it into the True box; if dragging fails: ⋮ → Delete and add it again inside True.",
+      "Top right »Save« – green »Your flow is ready« means OK. Test: Folder temporarily = Inbox, send yourself a mail with an Excel attachment (not the real list), wait a few minutes, check OneDrive – then set the folder back and save.",
+      "Did it run? »Back« → flow page → »Run history (28 days)«: »Succeeded« = works; empty = not triggered (moving old mails into the folder usually does not trigger it – wait for the real mail); »Failed« = click it and see which step has a red ✕."],
+      "The empty row under the condition is only an input field and is not saved. OneDrive for Business (work), not personal OneDrive."],
+    ["ipad", "📱 Import the list on iPad (3 taps)", "iPadOS does not let a web app read OneDrive by itself – so one short import remains, without searching folders.", [
+      "Once: install the OneDrive app and sign in with your work account.",
+      "Once: Files app → OneDrive (work) → your folder → long press → »Favorite«.",
+      "Every Friday: in the app tap 📊 Service tickets → in the picker Favorites → your folder → newest file.",
+      "Appointments: refresh by themselves (iCal link) – manually 📅 Appointments."],
+      "The files have the date in their name and do not overwrite each other; delete old ones now and then. If OneDrive asks for an extra company app at sign-in, first decide whether you want it on this device."],
+    ["week", "✅ When everything works – appointments daily, list weekly", "Setup is done: Power Automate saves the list by itself, appointments come via the link. Only a short routine remains.", [
+      "Every day (Outlook appointments): they refresh by themselves when the app opens. If it says »Calendar not refreshed«, tap 📅 Appointments.",
+      "Every Friday (list): when the mail arrives, Power Automate saves the new list into your OneDrive folder by itself – you do nothing.",
+      "In the app tap 📊 Service tickets → Favorites → your folder → newest file (date in the name). The list is imported; ticks and plan stay.",
+      "Check the Friday box »📋 Friday – end of week«: green = everything imported; red/blinking = something is still missing.",
+      "If there is no new list in OneDrive on Friday: Power Automate → your flow → »Run history« (see the Power Automate section) or import manually (section »Without automation«)."],
+      "Once a month you can delete old lists in the OneDrive folder. Make the app backup (💾 Archive → Backup) at least once a week."]]},
+  hr: {tabL: "❓ Znakovi", tabH: "📖 Uputstvo", how: "📖 Kako?", intro: "Dva puta: ručno (bez podešavanja) ili automatski (jednom podesiš – poslije skoro sve ide samo). Podaci ostaju u službenom Microsoftu i na ovom uređaju.", s: [
+    ["man", "✋ Bez automatizacije (ručno)", "Ako Power Automate ili objava kalendara nisu dostupni, sve ide i ručno – samo traje malo duže.", [
+      "Spisak: na iPadu otvori petkov mail u aplikaciji Outlook → dodirni prilog (Excel ili PDF) → ⋯ / Dijeli → »Spremi u Datoteke« (Save to Files) → izaberi mapu, npr. »Na mom iPadu«.",
+      "U aplikaciji dodirni 📊 Servisni nalozi → izaberi spremljenu datoteku. Novi spisak zamijeni stari, kvačice i plan ostaju.",
+      "Termini: na računaru u desktop Outlooku → Datoteka → »Spremi kalendar« (Save Calendar) → »Više opcija«: period (npr. narednih 30 dana) i »Svi detalji« (Full details) → spremi .ics datoteku.",
+      "Prenesi .ics datoteku na iPad (npr. službenim mailom sebi ili službeni OneDrive) i spremi je u Datoteke.",
+      "U aplikaciji dodirni 📅 Termini → izaberi .ics datoteku.",
+      "Ručni uvoz ponovi kad stigne novi spisak (petak) odnosno kad se termini promijene – aplikacija te podsjeti u petkovom okviru."],
+      "Ručno uvezeni termini ostaju dok ih ne ukloniš (Arhiva → ⋯ Više opcija → Ukloni uvezene termine). Službene datoteke ne šalji na privatni mail."],
+    ["cal", "📅 Termini automatski (link kalendara iCal)", "Termini iz Outlooka se sami osvježe kad otvoriš aplikaciju – bez izvoza datoteka.", [
+      "Na računaru otvori Outlook u pregledniku (Outlook Web) sa službenim računom.",
+      "Gore desno ⚙ Postavke → Kalendar → »Dijeljeni kalendari« (Shared calendars).",
+      "Pod »Objavi kalendar« (Publish a calendar) izaberi svoj kalendar i »Može vidjeti sve detalje« (Can view all details) – inače nema adresa.",
+      "Klikni »Objavi« (Publish). Pojave se dva linka – kopiraj ICS link (završava se sa .ics).",
+      "U aplikaciji: Arhiva → 📥 Uvoz/Izvoz → ⋯ Više opcija → »Link kalendara (iCal)« → zalijepi → »Spremi i testiraj«.",
+      "Od sada: pri otvaranju se termini sami osvježe; ručno dugmetom 📅 Termini."],
+      "Link je tajan: ko ga ima, vidi tvoj kalendar. Ne šalji ga nikome (ni mailom ni u chat). Ostaje samo na ovom uređaju i nije u sigurnosnoj kopiji. Ako »Objavi kalendar« nije dostupan, službeni IT ga je isključio."],
+    ["list", "📊 Petkov spisak automatski u OneDrive (Power Automate)", "Tok u oblaku svakog petka sam spremi Excel prilog u tvoj službeni OneDrive. Uređivanje je najlakše na računaru (na iPadu se uređivač ne pomjera).", [
+      "Outlook (neobavezno): pravilo koje petkov mail sa spiskom premjesti u posebnu mapu.",
+      "Službeni OneDrive → »Moje datoteke« → nova mapa (npr. »Spisak«). Privatna je – vidiš je samo ti (kolona »Dijeljenje« = Privatno). Ne u SharePoint/Teams!",
+      "make.powerautomate.com → prijava službenim računom → »+ Kreiraj« → »Automatizirani tok u oblaku« (Automated cloud flow).",
+      "Okidač: »Kad stigne nova e-poruka (V3)« (When a new email arrives). Ako piše »Veza nije uspostavljena« → »Promijeni vezu« i prijava.",
+      "Klikni karticu okidača – lijevo se otvori prozor »Parametri«. Mapa: klikni ikonu mape 📁 i izaberi mapu sa spiskom (podmape otvaraš strelicom »>«). »Samo s prilozima« = Da, »Uključi priloge« = Da (bez toga su datoteke prazne).",
+      "Ispod okidača klikni ⊕ → »Dodaj radnju« → u pretragu »Uslov« (Condition). Dok tok nema barem jedan korak, ne može se spremiti.",
+      "U uslovu: klikni u lijevo polje – pored njega se pojave ikone ⚡ i fx. Munja ⚡ = »dinamički sadržaj« (podaci iz maila) → izaberi »Prilozi Ime« (ako ga nema: »Prikaži više«). Srednje polje: »sadrži«. Desno upiši: .xls. Prazan drugi red ostavi – ne sprema se.",
+      "U zelenoj grani True klikni ⊕ → »Dodaj radnju« → u pretragu »OneDrive« → kod »OneDrive for Business« (ne samo »OneDrive«) »Prikaži više« → »Kreiraj datoteku« (Create file).",
+      "Putanja mape = ikona 📁 → tvoja mapa. Ime datoteke = ⚡ »Prilozi Ime«. Sadržaj datoteke = ⚡ »Prilozi Sadržaj«. Okvir »For each« se doda sam – to je ispravno. Ako je »Kreiraj datoteku« završila ISPOD uslova: prevuci je u prozor True; ako prevlačenje ne ide: ⋮ → Obriši i dodaj je ponovo u True.",
+      "Gore desno »Spremi« – zeleno »Vaš tok je spreman« znači da je u redu. Test: Mapa privremeno = Prijemno sanduče, pošalji sebi mail s Excel prilogom (ne pravi spisak), sačekaj nekoliko minuta, provjeri OneDrive – zatim vrati mapu i spremi.",
+      "Je li se pokrenuo? »Nazad« → stranica toka → »Historija pokretanja (28 dana)«: »Uspješno« = radi; prazno = nije se pokrenuo (premještanje starih mailova u mapu ga obično ne pokrene – sačekaj pravi mail); »Neuspješno« = klikni i pogledaj koji korak ima crveni ✕."],
+      "Prazan red ispod uslova je samo polje za unos i ne sprema se. OneDrive for Business (službeni), ne lični OneDrive."],
+    ["ipad", "📱 Uvoz spiska na iPadu (3 dodira)", "iPadOS ne dozvoljava web aplikaciji da sama čita OneDrive – zato ostaje jedan kratak uvoz, bez traženja po mapama.", [
+      "Jednom: instaliraj aplikaciju OneDrive i prijavi se službenim računom.",
+      "Jednom: aplikacija Datoteke → OneDrive (službeni) → tvoja mapa → dugi pritisak → »Omiljeno«.",
+      "Svakog petka: u aplikaciji dodirni 📊 Servisni nalozi → u biraču Omiljeno → tvoja mapa → najnovija datoteka.",
+      "Termini: osvježe se sami (iCal link) – ručno 📅 Termini."],
+      "Datoteke imaju datum u imenu pa se ne prepisuju; stare povremeno obriši. Ako OneDrive pri prijavi traži dodatnu aplikaciju firme, prvo razmisli želiš li je na ovom uređaju."],
+    ["week", "✅ Kad sve radi – svaki dan termini, svake sedmice spisak", "Podešavanje je gotovo: Power Automate sam sprema spisak, termini dolaze preko linka. Ostaje samo kratka rutina.", [
+      "Svaki dan (termini iz Outlooka): osvježe se sami pri otvaranju aplikacije. Ako piše »Kalendar nije ažuriran«, dodirni 📅 Termini.",
+      "Svakog petka (spisak): Power Automate pri dolasku maila sam spremi novi spisak u tvoju mapu u OneDrive – ti ne radiš ništa.",
+      "U aplikaciji dodirni 📊 Servisni nalozi → Omiljeno → tvoja mapa → najnovija datoteka (datum u imenu). Spisak se uveze, kvačice i plan ostaju.",
+      "Provjeri petkov okvir »📋 Petak – kraj sedmice«: zeleno = sve uvezeno; crveno/treperi = nešto još nedostaje.",
+      "Ako u petak nema novog spiska u OneDrive: Power Automate → tvoj tok → »Historija pokretanja« (vidi odjeljak Power Automate) ili uvezi ručno (odjeljak »Bez automatizacije«)."],
+      "Jednom mjesečno možeš obrisati stare spiskove u OneDrive mapi. Sigurnosnu kopiju aplikacije (💾 Arhiva → Kopija) napravi barem jednom sedmično."]]}
+};
+function helpHow() { return HELP_HOW[lang()] || HELP_HOW.sl; }
+let helpTab = "z", helpSec = "";
+function helpHowHTML() {
+  const H = helpHow();
+  return `<p class="muted hlp-hint">${esc(H.intro)}</p>` + H.s.map(([id, t, intro, steps, note]) =>
+    `<details class="hlp-how" data-sec="${id}" ${helpSec === id ? "open" : ""}><summary>${esc(t)}</summary><p>${esc(intro)}</p><ol>${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol><p class="hlp-note">⚠ ${esc(note)}</p></details>`).join("");
+}
+document.addEventListener("click", ev => {
+  const tb = ev.target.closest && ev.target.closest("[data-hlptab]");
+  if (tb) { helpTab = tb.dataset.hlptab; helpSec = ""; renderHelp(); return; }
+  const hw = ev.target.closest && ev.target.closest("[data-helphow]");
+  if (hw) { ev.preventDefault(); helpTab = "n"; helpSec = hw.dataset.helphow; helpOpen = true; renderHelp(); const d = document.querySelector(`#hlpOv details[data-sec="${helpSec}"]`); if (d) d.scrollIntoView({block: "start"}); }
+});
 let helpOpen = false;
 function renderHelp() {
   let ov = document.getElementById("hlpOv");
   if (!helpOpen) { if (ov) ov.remove(); return; }
   const W = helpWords();
   if (!ov) { ov = document.createElement("div"); ov.id = "hlpOv"; ov.className = "aw-ov dn-ov"; document.body.appendChild(ov); ov.addEventListener("click", ev => { if (ev.target === ov) { helpOpen = false; renderHelp(); } }); }
-  ov.innerHTML = `<div class="aw-win dn-win hlp-win" role="dialog"><div class="dn-head"><b>${esc(W.title)}</b><button type="button" class="dn-x" onclick="helpOpen=false;renderHelp()" aria-label="${esc(W.close)}">✕</button></div><div class="dn-body">` +
-    `<p class="muted hlp-hint">${esc(W.hint)}</p>` +
-    helpLeg().map(([h, it]) => `<div class="hlp-sec"><b>${esc(h)}</b>${it.map(([s, t]) => `<div class="hlp-row"><span class="hlp-s">${esc(s)}</span><span>${esc(t)}</span></div>`).join("")}</div>`).join("") + `</div></div>`;
+  ov.innerHTML = `<div class="aw-win dn-win hlp-win" role="dialog"><div class="dn-head"><b>${esc(helpTab === "n" ? helpHow().tabH : W.title)}</b><button type="button" class="dn-x" onclick="helpOpen=false;renderHelp()" aria-label="${esc(W.close)}">✕</button></div><div class="dn-body">` +
+    `<div class="hlp-tabs"><button type="button" data-hlptab="z" class="${helpTab === "z" ? "on" : ""}">${esc(helpHow().tabL)}</button><button type="button" data-hlptab="n" class="${helpTab === "n" ? "on" : ""}">${esc(helpHow().tabH)}</button></div>` +
+    (helpTab === "n" ? helpHowHTML() : `<p class="muted hlp-hint">${esc(W.hint)}</p>` +
+    helpLeg().map(([h, it]) => `<div class="hlp-sec"><b>${esc(h)}</b>${it.map(([s, t]) => `<div class="hlp-row"><span class="hlp-s">${esc(s)}</span><span>${esc(t)}</span></div>`).join("")}</div>`).join("")) + `</div></div>`;
 }
 document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("#helpTop, .hp-mob")) { ev.preventDefault(); helpOpen = true; renderHelp(); } });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && helpOpen) { helpOpen = false; renderHelp(); } });
