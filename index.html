@@ -19899,7 +19899,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "21.12.2026 22:24";
+const APP_VER = "21.12.2026 22:38";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
@@ -20477,7 +20477,10 @@ function renderListInfo() {
   $("listRefresh").title = t.listRefreshTip;
   { const MQ = {sl: ["Excel za Maps", "Shrani Excel z odprtimi napravami po mesecih za uvoz v Google My Maps"], de: ["Excel für Maps", "Excel mit offenen Anlagen nach Monaten für Google My Maps speichern"],
       en: ["Excel for Maps", "Save an Excel file of open devices by month for Google My Maps"], hr: ["Excel za Maps", "Spremi Excel s otvorenim uređajima po mjesecima za Google My Maps"]}[lang()] || [];
-    $("mapsQuick").textContent = "🗺 " + MQ[0]; $("mapsQuick").title = MQ[1]; }
+    $("mapsQuick").textContent = "🗺 " + MQ[0]; $("mapsQuick").title = MQ[1];
+    // 21.12.2026: zelen, dokler za trenutno listo Excel za Maps še ni shranjen; po shranjevanju bel, ob novi listi spet zelen
+    let ms = ""; try { ms = localStorage.getItem("inspectionPlanner_mapsSaved") || ""; } catch (e) {}
+    $("mapsQuick").classList.toggle("ics-maps", !!TICKETS.length && ms !== (listSource.at || "")); }
   $("listRefresh").classList.toggle("due", due);
 }
 // Zadnji petek ob 2.00 (petkov mail z Route listo).
@@ -20852,9 +20855,14 @@ function mapsByMonth() {
     const m = Number(x.month) || 0, y = m ? inspYear(x, date) || Number(date.slice(0, 4)) : 0;
     const key = m ? `${y}-${String(m).padStart(2, "0")}` : "9999";
     if (!out.has(key)) out.set(key, []);
-    const tx = terminTxt(x), ort = (String(x.address).split(",").slice(1).join(",").trim()) || x.plz || "";
-    out.get(key).push({top: tx ? ["📅", "👷", "📢"].indexOf(tx.slice(0, 2)) : 3, plz: Number(x.plz || (ort.match(/\b\d{4}\b/) || [])[0]) || 99999, a: String(x.address),
-      row: [x.address + ", Österreich", x.district || "", ort, [x.fromCal && offListWait(calEv(x)) ? "Besprechung" : TYPE_NAMES.de[x.type] || x.type, x.unit].filter(Boolean).join(" · "), x.customer,
+    // 21.12.2026: Adresse = samo ulica in hišna št., Bezirk = PLZ (npr. 1100), Ort = kraj (npr. Wien)
+    const tx = terminTxt(x), parts = String(x.address).split(",").map(s => s.trim()).filter(Boolean);
+    let pi = -1; parts.forEach((s, i) => { if (/^\d{4}\b/.test(s)) pi = i; });
+    const pm = pi >= 0 ? parts[pi].match(/^(\d{4})\s*(.*)$/) : null;
+    const street = (pi > 0 ? parts.slice(0, pi) : parts.slice(0, 1)).join(", ");
+    const plz = String(x.plz || (pm && pm[1]) || ""), ort = (pm && pm[2]) || (pi < 0 ? parts.slice(1).join(", ") : "") || (/^1\d\d0$/.test(plz) ? "Wien" : "");
+    out.get(key).push({top: tx ? ["📅", "👷", "📢"].indexOf(tx.slice(0, 2)) : 3, plz: Number(plz) || 99999, a: String(x.address),
+      row: [street, plz, ort, [x.fromCal && offListWait(calEv(x)) ? "Besprechung" : TYPE_NAMES.de[x.type] || x.type, x.unit].filter(Boolean).join(" · "), x.customer,
         tx, x.month, [x.note, x.info].filter(Boolean).join(" · ")]});
   });
   out.forEach(l => l.sort((p, q) => p.top - q.top || p.plz - q.plz || p.a.localeCompare(q.a, "de", {numeric: true})));
@@ -20873,6 +20881,8 @@ async function mapsSave(key) {
     const buf = XLSX.write(wb, {bookType: "xlsx", type: "array"});
     const name = `Maps_${key === "all" || key === "9999" ? "" : key + "_"}${mon.replace(/ \d{4}$/, "").replace(/ /g, "_")}.xlsx`;
     if (!(await saveFileSmall(name, new Blob([buf], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})))) return false;
+    try { localStorage.setItem("inspectionPlanner_mapsSaved", listSource.at || ""); } catch (e) {}
+    renderListInfo();
     notify(`🗺️ ${t.mapsExported}: ${name} · ${list.length} ${t.devices}. ${t.mapsHint}`);
     return true;
   } catch (e) {
