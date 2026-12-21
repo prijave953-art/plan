@@ -15154,6 +15154,8 @@ function renderLaterMenu() {
   const t = words(), date = $("date").value;
   const list = TICKETS.filter(x => !completed[x.id] && isLater(x, date))
     .map(x => ({x, u: urgencyOf([x], date)}))
+    // 21.12.2026: samo IZJEME – naprave za naslednji mesec (rok od 1. naslednjega meseca) so redni potek in se vidijo po mesecih
+    .filter(({x}) => { const ref = new Date(date + "T12:00:00"), w = inspectionWindow(x, date); return !!w && w.start > new Date(ref.getFullYear(), ref.getMonth() + 1, 1); })
     .sort((a, b) => a.u.start - b.u.start || compareTickets(a.x, b.x));
   $("laterSummary").textContent = `📆 ${t.laterMenu} (${list.length})`;
   $("laterList").innerHTML = list.length ? list.map(({x, u}) =>
@@ -19899,7 +19901,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "21.12.2026 23:32";
+const APP_VER = "21.12.2026 23:42";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
