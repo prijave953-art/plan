@@ -19899,7 +19899,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "21.12.2026 21:53";
+const APP_VER = "21.12.2026 22:24";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
@@ -20841,29 +20841,21 @@ async function saveFileAsk(name, blob, okMsg) {
 // mymaps.google.com → Nov zemljevid → Uvozi → datoteka; stolpec "Naslov" za lokacijo, "Naprava" za ime točke.
 // 21.12.2026: VEDNO nemško (kot v izvirni listi). Vsak mesec je SVOJA datoteka z enim zavihkom (en uvoz = en sloj v My Maps).
 // V mesecu: najprej naprave s terminom (po Bezirkih), nato ostale (po Bezirkih).
-const MAPS_HEAD = ["Adresse", "Bezirk", "Ort", "Typ/Stiege", "Kunde", "Termin", "Termin am", "Prüfmonat", "Notiz", "Status"];
+// 21.12.2026: termini zgoraj po vrsti (📅 Termin → 👷 Termin + MB → 📢 Verständigung), znotraj po Bezirkih – uporabnik jih v My Maps označi ročno
+const MAPS_HEAD = ["Adresse", "Bezirk", "Ort", "Typ/Stiege", "Kunde", "Termin", "Prüfmonat", "Notiz"];   // 21.12.2026: brez »Termin am« in »Status« (uporabnik ju ne potrebuje)
 function mapsByMonth() {
   const date = $("date").value;
   const terminTxt = x => { const k = terminPast(x) ? null : terminKind(x.note);
-    return k ? (k.icon === "📢" ? "📢 Verständigung" : k.icon === "👷" ? "👷 Termin + Monteur" : "📅 Termin") : nextTermin(x) ? "📅 Termin" : ""; };
-  const terminAt = x => { const n = nextTermin(x); return n ? `${n.date.slice(8, 10)}.${n.date.slice(5, 7)}.${n.date.slice(0, 4)}${n.time ? " " + n.time : ""}` : ""; };
-  // stolpec Status – za barve v My Maps (Uredi slog → po stolpcu)
-  const failDe = f => { const r = (TEXT.de.failReasons || {})[f.reason] || f.reason; return f.reason === "other" && f.note ? f.note : r + (f.note ? " – " + f.note : ""); };
-  const stateTxt = x => { const u = urgencyOf([x], date);
-    if (failActive(x)) return "⛔ Klärung" + (failed[x.id] ? " – " + failDe(failed[x.id]) : "");
-    if (dueOf(x.id)) return "📌 eigene Frist";
-    { const c = coordSync()[x.id]; if (c && !c.ok) return "⚠ Abstimmung (Liste)"; }
-    if (inPlan(x)) return "im Plan";
-    return u && u.state === "over" ? "Frist abgelaufen" : "offen"; };
+    return k ? (k.icon === "📢" ? "📢 Verständigung" : k.icon === "👷" ? "👷 Termin + MB" : "📅 Termin") : nextTermin(x) ? "📅 Termin" : ""; };
   const out = new Map();
   TICKETS.filter(x => !completed[x.id]).forEach(x => {
     const m = Number(x.month) || 0, y = m ? inspYear(x, date) || Number(date.slice(0, 4)) : 0;
     const key = m ? `${y}-${String(m).padStart(2, "0")}` : "9999";
     if (!out.has(key)) out.set(key, []);
     const tx = terminTxt(x), ort = (String(x.address).split(",").slice(1).join(",").trim()) || x.plz || "";
-    out.get(key).push({top: tx ? 0 : 1, plz: Number(x.plz || (ort.match(/\b\d{4}\b/) || [])[0]) || 99999, a: String(x.address),
+    out.get(key).push({top: tx ? ["📅", "👷", "📢"].indexOf(tx.slice(0, 2)) : 3, plz: Number(x.plz || (ort.match(/\b\d{4}\b/) || [])[0]) || 99999, a: String(x.address),
       row: [x.address + ", Österreich", x.district || "", ort, [x.fromCal && offListWait(calEv(x)) ? "Besprechung" : TYPE_NAMES.de[x.type] || x.type, x.unit].filter(Boolean).join(" · "), x.customer,
-        tx, terminAt(x), x.month, [x.note, x.info].filter(Boolean).join(" · "), stateTxt(x)]});
+        tx, x.month, [x.note, x.info].filter(Boolean).join(" · ")]});
   });
   out.forEach(l => l.sort((p, q) => p.top - q.top || p.plz - q.plz || p.a.localeCompare(q.a, "de", {numeric: true})));
   return new Map([...out.entries()].sort((p, q) => p[0].localeCompare(q[0])));
@@ -20875,7 +20867,7 @@ async function mapsSave(key) {
     if (typeof XLSX === "undefined") await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
     const mon = key === "all" ? "Alle" : key === "9999" ? "ohne Monat" : `${MONTHS.de[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
     const rows = [MAPS_HEAD].concat(list.map(r => r.row)), ws = XLSX.utils.aoa_to_sheet(rows);
-    ws["!cols"] = [40, 16, 22, 26, 28, 22, 17, 10, 34, 22].map(w => ({wch: w}));
+    ws["!cols"] = [40, 16, 22, 26, 28, 22, 10, 40].map(w => ({wch: w}));
     if (rows.length > 1) ws["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: rows.length - 1, c: MAPS_HEAD.length - 1}})};
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, mon);
     const buf = XLSX.write(wb, {bookType: "xlsx", type: "array"});
@@ -20895,7 +20887,7 @@ $("mapsExport").addEventListener("click", () => {
   if (typeof XLSX === "undefined") loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js").catch(() => {});   // vnaprej, da iPad ob tapu takoj odpre »Deli«
   const by = mapsByMonth(), old = document.getElementById("mapsDlgOv"); if (old) old.remove();
   const ov = document.createElement("div"); ov.id = "mapsDlgOv"; ov.className = "ics-ov"; document.body.appendChild(ov);
-  const row = (key, name, list) => { const n = list.filter(r => !r.top).length;
+  const row = (key, name, list) => { const n = list.filter(r => r.top < 3).length;
     return `<button type="button" class="io-act" data-mapsm="${key}"><span class="io-ic map">🗺</span><span><b>${esc(name)}</b><small>${list.length} ${esc(words().devices)}${n ? ` · 📅 ${n} ${esc(W[1])}` : ""}</small></span></button>`; };
   ov.innerHTML = `<div class="ics-dlg" role="dialog"><div class="dn-head"><b>🗺 ${esc(W[0])}</b><button type="button" class="dn-x" data-mapsm="x" aria-label="${esc(W[4])}">✕</button></div><div class="dn-body">` +
     ([...by.entries()].map(([k, l]) => row(k, k === "9999" ? W[5] : `${MONTHS[lang()][Number(k.slice(5)) - 1]} ${k.slice(0, 4)}`, l)).join("") || `<p class="muted">${esc(W[3])}</p>`) +
