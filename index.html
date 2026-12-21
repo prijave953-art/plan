@@ -19899,7 +19899,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "21.12.2026 23:17";
+const APP_VER = "21.12.2026 23:32";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
@@ -20860,7 +20860,9 @@ function mapsByMonth() {
     const street = (pi > 0 ? parts.slice(0, pi) : parts.slice(0, 1)).join(", ");
     const plz = String(x.plz || (pm && pm[1]) || ""), ort = (pm && pm[2]) || (pi < 0 ? parts.slice(1).join(", ") : "") || (/^1\d\d0$/.test(plz) ? "Wien" : "");
     out.get(key).push({top: tx ? ["Termin", "Termin + MB", "Verständigung"].indexOf(tx) : 3, plz: Number(plz) || 99999, a: String(x.address),
-      row: [street, plz, ort, [x.fromCal && offListWait(calEv(x)) ? "Besprechung" : TYPE_NAMES.de[x.type] || x.type, x.unit].filter(Boolean).join(" · "), x.customer,
+      row: [street, plz, ort, (() => { const tn = x.fromCal && offListWait(calEv(x)) ? "Besprechung" : TYPE_NAMES.de[x.type] || x.type || "", u = String(x.unit || "").trim();
+          // 21.12.2026: brez ponavljanja – Zusatz »Tor« / »KFZ Parker« že vsebuje vrsto, zato samo Zusatz
+          return u && tn && u.toLowerCase().includes(String(tn).toLowerCase()) ? u : [tn, u].filter(Boolean).join(" · "); })(), x.customer,
         tx, x.month, ""]});   // 21.12.2026: Notiz vedno prazen – izpolni ga uporabnik v My Maps (opomba liste je že v stolpcu Termin)
   });
   out.forEach(l => l.sort((p, q) => p.top - q.top || p.plz - q.plz || p.a.localeCompare(q.a, "de", {numeric: true})));
