@@ -1773,7 +1773,7 @@
           <div class="ics-row">
             <!-- 11.12.2026: pod Servicetickets hitri izvoz Excela za Google My Maps (isto kot Arhiv → Uvoz/Izvoz → Google Maps) -->
             <span class="ics-col"><button type="button" class="small ics-refresh" id="listRefresh">📊 Servisni nalogi</button>
-            <button type="button" class="small ics-refresh ics-maps" id="mapsQuick">🗺 Excel za Maps</button></span>
+            <button type="button" class="small ics-refresh" id="mapsQuick">🗺 Excel za Maps</button></span>
             <p class="muted" id="listInfo"></p>
           </div>
           <div class="ics-row">
@@ -19899,7 +19899,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "21.12.2026 23:02";
+const APP_VER = "21.12.2026 23:10";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
@@ -20477,10 +20477,7 @@ function renderListInfo() {
   $("listRefresh").title = t.listRefreshTip;
   { const MQ = {sl: ["Excel za Maps", "Shrani Excel z odprtimi napravami po mesecih za uvoz v Google My Maps"], de: ["Excel für Maps", "Excel mit offenen Anlagen nach Monaten für Google My Maps speichern"],
       en: ["Excel for Maps", "Save an Excel file of open devices by month for Google My Maps"], hr: ["Excel za Maps", "Spremi Excel s otvorenim uređajima po mjesecima za Google My Maps"]}[lang()] || [];
-    $("mapsQuick").textContent = "🗺 " + MQ[0]; $("mapsQuick").title = MQ[1];
-    // 21.12.2026: zelen, dokler za trenutno listo Excel za Maps še ni shranjen; po shranjevanju bel, ob novi listi spet zelen
-    let ms = ""; try { ms = localStorage.getItem("inspectionPlanner_mapsSaved") || ""; } catch (e) {}
-    $("mapsQuick").classList.toggle("ics-maps", !!TICKETS.length && ms !== (listSource.at || "")); }
+    $("mapsQuick").textContent = "🗺 " + MQ[0]; $("mapsQuick").title = MQ[1]; }   // 21.12.2026: gumb vedno bel
   $("listRefresh").classList.toggle("due", due);
 }
 // Zadnji petek ob 2.00 (petkov mail z Route listo).
@@ -20849,7 +20846,7 @@ const MAPS_HEAD = ["Adresse", "Bezirk", "Ort", "Typ/Stiege", "Kunde", "Termin", 
 function mapsByMonth() {
   const date = $("date").value;
   const terminTxt = x => { const k = terminPast(x) ? null : terminKind(x.note);
-    return k ? (k.icon === "📢" ? "📢 Verständigung" : k.icon === "👷" ? "👷 Termin + MB" : "📅 Termin") : nextTermin(x) ? "📅 Termin" : ""; };
+    return k ? (k.icon === "📢" ? "Verständigung" : k.icon === "👷" ? "Termin + MB" : "Termin") : nextTermin(x) ? "Termin" : ""; };   // 21.12.2026: brez ikon
   const out = new Map();
   TICKETS.filter(x => !completed[x.id]).forEach(x => {
     const m = Number(x.month) || 0, y = m ? inspYear(x, date) || Number(date.slice(0, 4)) : 0;
@@ -20861,7 +20858,7 @@ function mapsByMonth() {
     const pm = pi >= 0 ? parts[pi].match(/^(\d{4})\s*(.*)$/) : null;
     const street = (pi > 0 ? parts.slice(0, pi) : parts.slice(0, 1)).join(", ");
     const plz = String(x.plz || (pm && pm[1]) || ""), ort = (pm && pm[2]) || (pi < 0 ? parts.slice(1).join(", ") : "") || (/^1\d\d0$/.test(plz) ? "Wien" : "");
-    out.get(key).push({top: tx ? ["📅", "👷", "📢"].indexOf(tx.slice(0, 2)) : 3, plz: Number(plz) || 99999, a: String(x.address),
+    out.get(key).push({top: tx ? ["Termin", "Termin + MB", "Verständigung"].indexOf(tx) : 3, plz: Number(plz) || 99999, a: String(x.address),
       row: [street, plz, ort, [x.fromCal && offListWait(calEv(x)) ? "Besprechung" : TYPE_NAMES.de[x.type] || x.type, x.unit].filter(Boolean).join(" · "), x.customer,
         tx, x.month, ""]});   // 21.12.2026: Notiz vedno prazen – izpolni ga uporabnik v My Maps (opomba liste je že v stolpcu Termin)
   });
@@ -20869,7 +20866,7 @@ function mapsByMonth() {
   return new Map([...out.entries()].sort((p, q) => p[0].localeCompare(q[0])));
 }
 async function mapsSave(key) {
-  const t = words(), by = mapsByMonth(), list = key === "all" ? [].concat(...by.values()) : by.get(key) || [];
+  const t = words(), by = mapsByMonth(), list = key === "all" ? [].concat(...by.values()).sort((p, q) => p.top - q.top || p.plz - q.plz || p.a.localeCompare(q.a, "de", {numeric: true})) : by.get(key) || [];   // 21.12.2026: tudi »Vsi meseci« – termini na vrhu celotne datoteke
   // 11.12.2026: Excel (.xlsx) namesto CSV – nemški Excel CSV z vejicami odpre v enem stolpcu; My Maps uvozi oboje
   try {
     if (typeof XLSX === "undefined") await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
@@ -20881,8 +20878,6 @@ async function mapsSave(key) {
     const buf = XLSX.write(wb, {bookType: "xlsx", type: "array"});
     const name = `Maps_${key === "all" || key === "9999" ? "" : key + "_"}${mon.replace(/ \d{4}$/, "").replace(/ /g, "_")}.xlsx`;
     if (!(await saveFileSmall(name, new Blob([buf], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})))) return false;
-    try { localStorage.setItem("inspectionPlanner_mapsSaved", listSource.at || ""); } catch (e) {}
-    renderListInfo();
     notify(`🗺️ ${t.mapsExported}: ${name} · ${list.length} ${t.devices}. ${t.mapsHint}`);
     return true;
   } catch (e) {
@@ -20898,7 +20893,7 @@ $("mapsExport").addEventListener("click", () => {
   const by = mapsByMonth(), old = document.getElementById("mapsDlgOv"); if (old) old.remove();
   const ov = document.createElement("div"); ov.id = "mapsDlgOv"; ov.className = "ics-ov"; document.body.appendChild(ov);
   const row = (key, name, list) => { const n = list.filter(r => r.top < 3).length;
-    return `<button type="button" class="io-act" data-mapsm="${key}"><span class="io-ic map">🗺</span><span><b>${esc(name)}</b><small>${list.length} ${esc(words().devices)}${n ? ` · 📅 ${n} ${esc(W[1])}` : ""}</small></span></button>`; };
+    return `<button type="button" class="io-act" data-mapsm="${key}"><span class="io-ic map">🗺</span><span><b>${esc(name)}</b><small>${list.length} ${esc(words().devices)}${n ? ` · ${n} ${esc(W[1])}` : ""}</small></span></button>`; };
   ov.innerHTML = `<div class="ics-dlg" role="dialog"><div class="dn-head"><b>🗺 ${esc(W[0])}</b><button type="button" class="dn-x" data-mapsm="x" aria-label="${esc(W[4])}">✕</button></div><div class="dn-body">` +
     ([...by.entries()].map(([k, l]) => row(k, k === "9999" ? W[5] : `${MONTHS[lang()][Number(k.slice(5)) - 1]} ${k.slice(0, 4)}`, l)).join("") || `<p class="muted">${esc(W[3])}</p>`) +
     (by.size > 1 ? row("all", W[2], [].concat(...by.values())) : "") + `</div></div>`;
