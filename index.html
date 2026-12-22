@@ -1409,6 +1409,25 @@
   .hlp-tip .hlp-tt { opacity: .85; }
   .topbar .hp-mob { display: none; background: #fff; color: #12345a; border: 1px solid #b9c3ce; border-radius: 12px; font-size: 1.05rem; padding: 4px 12px; margin-left: auto; align-items: center; justify-content: center; }
   @media (max-width: 600px) { .route-row #helpTop { display: none; } .topbar .hp-mob { display: inline-flex; } }
+  /* 22.12.2026: optimizacija – datum poleg Tempa, večji gumbi, ⬆ levo */
+  html body .plan-box .plan-box-buttons { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 24px; margin-top: 10px; }
+  html body .plan-box .plan-box-buttons #clearDone { width: auto !important; min-width: 45%; padding: 4px 22px !important; min-height: 46px !important; font-size: 1rem !important; margin: 0; }
+  html body .plan-box .plan-box-buttons #clearPlan { width: auto !important; min-height: 38px !important; padding: 4px 14px !important; margin: 0; color: #5d6b7a; }
+  html body .to-top-float:not(.map-float) { right: auto; left: max(14px, env(safe-area-inset-left)); }
+  @media (min-width: 761px) {
+    html body .topbar .date-row { grid-column: 2 / 4; gap: 4px; min-width: 0; margin-left: 18px; }
+    html body .topbar .badge-row .date-row button { width: 40px !important; flex: none; padding: 0 !important; }
+    html body .topbar .date-row input { min-height: 44px; height: 44px; margin: 0; padding: 4px 6px; font-weight: 600; text-align: center; }
+    html body #dateLabel { display: none; }
+    html body .ics-refresh { min-height: 34px !important; padding: 3px 11px !important; font-size: .82rem !important; }
+    html body .ics-row #icsInfo, html body .ics-row #listInfo { font-size: .84rem !important; }
+    html body .ics-col { gap: 6px; }
+    html body .ticket:not(.plan-box *) .done-col { gap: 8px !important; }
+    html body .ticket:not(.plan-box *) .done-col .act-row { gap: 8px; }
+    html body .ticket:not(.plan-box *) .done-col .icon-btn { height: 40px; min-height: 40px !important; font-size: 1.15rem !important; }
+    html body .ticket:not(.plan-box *) .done-col .icon-btn:not(.termin-btn) { width: 40px !important; }
+    html body .plan-box .pin-link { position: relative; } html body .plan-box .pin-link::after { content: ""; position: absolute; inset: -10px -14px -10px -6px; }   /* večja površina za dotik, videz isti */
+  }
   button, [title] { -webkit-touch-callout: none; }
   #awTitle .aw-ver { display: block; font-size: .68rem; font-weight: 400; color: #778; line-height: 1.2; margin-top: 1px; }
   /* 11.12.2026: gumb Arhiv brez pike – obarvan cel gumb (kot ostala polja): zelena / oranžna / rdeča */
@@ -14147,11 +14166,12 @@ function autoTerminPlan() {
   if (ch) save();
 }
 // značka: naprava s terminom kaže datum termina namesto roka
+function firstTermin(group) { return group.map(nextTermin).filter(Boolean).sort((p, q) => (p.date + (p.time || "")).localeCompare(q.date + (q.time || "")))[0]; }
 function termBadge(group, u) {
-  const e = group.map(nextTermin).filter(Boolean).sort((p, q) => (p.date + (p.time || "")).localeCompare(q.date + (q.time || "")))[0];
+  const e = firstTermin(group);
   if (!e) return urgencyBadge(u);
   const wd = new Intl.DateTimeFormat(LOCALES[lang()] || "sl-SI", {weekday: "short"}).format(new Date(e.date + "T12:00:00"));
-  return `<span class="badge termin-date">📅 ${esc(wd)} ${esc(formatDateShort(e.date))}${e.time ? " " + esc(e.time) : ""}</span>`;
+  return `<span class="badge termin-date"${e.title ? ` title="${esc(e.title)}"` : ""}>📅 ${esc(wd)} ${esc(formatDateShort(e.date))}${e.time ? " " + esc(e.time) : ""}</span>`;
 }
 // Ima termin v Outlooku na poznejši dan (in ne na izbrani dan) → tega dne ga ne predlagamo.
 // 18.12.2026: naprava s terminom (od danes naprej) na DRUG dan → nikoli v predlog za ta dan (prej ali pozneje); termin je termin
@@ -14461,8 +14481,10 @@ function outlookBadges(group) {
     const ev = TICKETS.filter(y => y.address === group[0].address && !group.includes(y)).flatMap(y => EVENT_MATCH.get(y.id) || []).filter(e => e.date === date).sort((a, b) => (a.time || "").localeCompare(b.time || ""))[0];
     if (ev) return `<span class="badge outlook-today">🔗 ${esc({sl: "ob terminu", de: "beim Termin", en: "with appointment", hr: "uz termin"}[lang()] || "ob terminu")}${ev.time ? " " + esc(ev.time) : ""}</span>`;
   }
+  // 22.12.2026: datum in ura sta že ob naslovu (termBadge) → tu samo, če tam ni isti termin (npr. opravljeno)
+  const top = group.every(x => completed[x.id]) ? null : firstTermin(group);
   return group.flatMap(t => EVENT_MATCH.get(t.id) || [])
-    .filter(e => e.date === date && !seen.has(e.date + e.time + e.title) && seen.add(e.date + e.time + e.title))
+    .filter(e => e.date === date && !(top && top.date === e.date && (top.time || "") === (e.time || "")) && !seen.has(e.date + e.time + e.title) && seen.add(e.date + e.time + e.title))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
     .map(e => `<span class="badge ${e.date === date ? "outlook-today" : "outlook"}">📌 ${formatDateShort(e.date)} ${esc(e.time)} – ${esc(e.title || "")}</span>`)
     .join("");
@@ -14581,6 +14603,7 @@ function ticketHTML(group, options = {}) {
   const u = urgencyOf(group, $("date").value);
   // levi stolpec: samo velika ikona vrste naprave; gumbi (+ / ✓ / ⛔) so v desnem stolpcu
   const fromCal = group.some(x => x.fromCal) && !allDone;
+  const two = !allDone && options.action !== "remove" && WIDE_MQ.matches;   // 22.12.2026: gumbi v dveh vrstah → nižja kartica (plan in telefon kot prej)
   const nyYear = allDone ? 0 : Math.max(0, ...group.filter(x => isNextYear(x)).map(x => inspYear(x)));
   return `<div class="ticket ${doneClass} ${proposedClass} ${fromCal ? "from-cal" : ""} ${group.some(x => x.manual) ? "has-stb" : ""} ${nyYear ? "next-year" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""} ${options.action === "pick" && group.every(x => proposalSkip.has(x.id)) ? "skipped" : ""}" data-tid="${ids}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="ticket-actions">${typeIconsHTML(group)}</div>
@@ -14600,11 +14623,11 @@ function ticketHTML(group, options = {}) {
       ${unique(group.map(x => x.info)).map(n => `<div class="info-note">ℹ ${esc(n)}</div>`).join("")}
       ${group.some(isExcluded) ? `<span class="badge alert">⚠ ${esc(t.coordReason)}</span>` : ""}
     </div>
-    <div class="done-col">
-      <div class="act-row">${devNoteBtn(group)}${devBadge(group)}${terminBtn}${action}</div>
-      <button type="button" class="icon-btn done-btn ${allDone ? "on" : ""}" title="${esc(tip.done)}" aria-label="${esc(tip.done)}"
+    <div class="done-col${two ? " two" : ""}">
+      <div class="act-row">${devNoteBtn(group)}${devBadge(group)}${two ? helpBtnHTML(group) : ""}${terminBtn}${action}</div>
+      ${two ? `<div class="act-row fail-row">${inOpHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔</button>` : ""}<button type="button" class="icon-btn done-btn ${allDone ? "on" : ""}" title="${esc(tip.done)}" aria-label="${esc(tip.done)}"
         aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">${allDone ? "↶" : "✓"}<span class="btn-lbl">${esc(allDone ? btnLbl().undo : btnLbl().done)}</span></button>
-      ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}${helpBtnHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔<span class="btn-lbl">${esc(btnLbl().fail)}</span></button></div>`}
+      ${two ? "</div>" : allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}${helpBtnHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔<span class="btn-lbl">${esc(btnLbl().fail)}</span></button></div>`}
     </div>
   </div>`;
 }
@@ -18850,6 +18873,16 @@ function slimTopbar() {
 }
 window.addEventListener("scroll", slimTopbar, {passive: true});
 window.addEventListener("resize", slimTopbar);
+// 22.12.2026: datum je na iPadu in računalniku v pripeti vrstici, na telefonu ostane v nastavitvah dneva
+const WIDE_MQ = window.matchMedia("(min-width: 761px)");
+function placeDate() {
+  const row = document.querySelector(".date-row"), top = document.querySelector(".topbar .badge-row");
+  if (!row || !top) return;
+  if (WIDE_MQ.matches) { if (row.parentElement !== top) top.append(row); }
+  else if (row.parentElement === top) $("dateLabel").after(row);
+}
+placeDate();
+WIDE_MQ.addEventListener("change", () => { placeDate(); renderAll(); });
 try { if (localStorage.getItem("inspectionPlanner_mobOpen") === "1") document.body.classList.add("mob-open"); } catch (e) {}
 function renderMobSum() {
   const b = $("mobSum");
@@ -20229,7 +20262,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "22.12.2026 18:08";
+const APP_VER = "22.12.2026 19:04";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
