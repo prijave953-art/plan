@@ -150,7 +150,11 @@
   .plan-box .stop.drag-ok a { -webkit-user-drag: none; -webkit-touch-callout: none; }
   .plan-box .stop .grip { margin-right: 4px; opacity: .45; letter-spacing: -2px; }
   .plan-box .stop.lift { position: relative; z-index: 30; background: #fff; border-radius: 8px; box-shadow: 0 0 0 2px #0b4f8a, 0 10px 24px rgba(10, 30, 60, .35); opacity: .95; pointer-events: none; }
-  .plan-box .drop-line { position: relative; z-index: 29; height: 4px; margin: -2px 0; border-radius: 3px; background: #0b4f8a; }
+  /* drugi naslovi se med vlečenjem umaknejo; črtkano polje = kam bo naslov padel */
+  body.dragging-stop .plan-box #plan { position: relative; }
+  body.dragging-stop .plan-box #plan > :not(.lift):not(.drop-slot) { transition: transform .18s ease-out; }
+  .plan-box .drop-slot { position: absolute; left: 1px; right: 1px; z-index: 0; box-sizing: border-box; border: 2px dashed #0b4f8a; border-radius: 8px; background: #e8f1fb; pointer-events: none; transition: top .18s ease-out; }
+  @media (prefers-reduced-motion: reduce) { body.dragging-stop .plan-box #plan > *, .plan-box .drop-slot { transition: none !important; } }
   body.dragging-stop, body.dragging-stop * { cursor: grabbing !important; -webkit-user-select: none !important; user-select: none !important; }
   .ord-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; padding: 4px 8px; border-radius: 8px; background: #e8f1fb; color: #12345a; font-size: .84rem; } .ord-bar button { margin: 0 0 0 auto; min-height: 34px; }
   dialog#terminDialog { width: min(380px, 92vw); padding: 18px; border: 0; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
@@ -1736,17 +1740,17 @@
       <option value="hr">Bosanski</option>
     </select>
     <script>
-    // 22.12.2026: jezik se shrani; prvič: jezik naprave (neznan → nemško), naprava z obstoječimi podatki ostane slovenska
+    // 22.12.2026: dokler ni seznama naprav in jezika nihče ne izbere sam: jezik naprave (neznan → nemško). Naprava s seznamom obdrži shranjenega (brez njega slovensko).
     (() => { const K = "inspectionPlanner_lang", s = document.getElementById("language"), ok = v => [...s.options].some(o => o.value === v);
       const map = {sl: "sl", de: "de", en: "en", bs: "hr", hr: "hr", sr: "hr", sh: "hr"};
-      let v = ""; try { v = localStorage.getItem(K) || ""; } catch (e) {}
-      if (!ok(v)) {
-        let old = false; try { old = Object.keys(localStorage).some(k => k.startsWith("inspectionPlanner_")); } catch (e) {}
-        v = old ? "sl" : map[String(navigator.language || "").slice(0, 2).toLowerCase()] || "de";
+      let v = "", own = false, list = false; try { v = localStorage.getItem(K) || ""; own = localStorage.getItem(K + "Own") === "1"; list = !!localStorage.getItem("inspectionPlanner_import"); } catch (e) {}
+      if (!ok(v) || (!own && !list)) {
+        const dev = [...(navigator.languages || []), navigator.language].map(x => map[String(x || "").slice(0, 2).toLowerCase()]).find(Boolean);
+        v = list ? "sl" : dev || "de";
         try { localStorage.setItem(K, v); } catch (e) {}
       }
       s.value = v; document.documentElement.lang = v === "hr" ? "bs" : v;
-      s.addEventListener("change", () => { document.documentElement.lang = s.value === "hr" ? "bs" : s.value; try { localStorage.setItem(K, s.value); } catch (e) {} });
+      s.addEventListener("change", () => { document.documentElement.lang = s.value === "hr" ? "bs" : s.value; try { localStorage.setItem(K, s.value); localStorage.setItem(K + "Own", "1"); } catch (e) {} });
     })();
     </script>
   </div>
@@ -17853,22 +17857,38 @@ $("plan").addEventListener("click", ev => {
     d.on = true; d.sc = scroller(); d.s0 = d.sc ? d.sc.scrollTop : 0; d.w0 = scrollY;
     // naslov ostane v okviru plana – sicer se pojavi drsnik in se vrstice med vlečenjem premaknejo
     { const b = box.getBoundingClientRect(), r = d.el.getBoundingClientRect(); d.t0 = r.top - b.top + box.scrollTop; d.max = Math.max(0, box.scrollHeight - d.t0 - r.height); }
+    measure();
     if (box.scrollHeight <= box.clientHeight + 2) box.style.overflowY = "hidden";   // brez drsnika med vlečenjem
     d.el.classList.add("lift"); document.body.classList.add("dragging-stop");
-    d.line = document.createElement("div"); d.line.className = "drop-line";
+    d.line = document.createElement("div"); d.line.className = "drop-slot"; d.line.style.height = d.h + "px"; d.line.style.top = d.t0 + "px"; box.append(d.line);
     try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
     place(); d.raf = requestAnimationFrame(tick);
   }
+  // izmerimo prvotna mesta vseh naslovov (polje »prosto« pred terminom gre skupaj s terminom)
+  function measure() {
+    const b = box.getBoundingClientRect(), at = r => r.top - b.top + box.scrollTop, us = []; let pre = [];
+    [...box.children].forEach(c => {
+      if (c.classList.contains("ord-bar")) return;
+      pre.push(c); if (!c.classList.contains("stop")) return;
+      const els = c === d.el ? [c] : pre, top = at(els[0].getBoundingClientRect()), r = c.getBoundingClientRect();
+      us.push({el: c, els, key: c.dataset.stop, top, bot: at(r) + r.height}); pre = [];
+    });
+    const i = us.findIndex(u => u.el === d.el); d.h = us[i].bot - us[i].top;
+    d.step = us[i + 1] ? us[i + 1].top - us[i].top : d.h + (us[i - 1] ? us[i].top - us[i - 1].bot : 0);
+    d.up = us.slice(0, i); d.down = us.slice(i + 1);
+  }
   function place() {
     const moved = (d.sc ? d.sc.scrollTop - d.s0 : 0) + (d.sc === null || d.sc !== document.scrollingElement ? scrollY - d.w0 : 0);
-    d.el.style.transform = `translateY(${Math.max(-d.t0, Math.min(d.max, d.cy - d.y + moved))}px)`;
-    if (Math.abs(d.cy - d.y) < 6 && d.before === undefined) return;
-    const all = [...box.querySelectorAll(".stop")].filter(s => s !== d.el);
-    const nx = all.find(s => { const r = s.getBoundingClientRect(); return d.cy < r.top + r.height / 2; });
-    const b = nx ? nx.dataset.stop : null;
+    const dy = Math.max(-d.t0, Math.min(d.max, d.cy - d.y + moved)), top = d.t0 + dy, bot = top + d.h;
+    d.el.style.transform = `translateY(${dy}px)`;
+    // sosed se umakne, ko ga naslov prekrije čez polovico
+    const up = d.up.filter(u => top < (u.top + u.bot) / 2), down = d.down.filter(u => bot > (u.top + u.bot) / 2);
+    const nx = up[0] || d.down[down.length] || null, b = nx ? nx.key : null;
     if (b === d.before) return;
     d.before = b;
-    if (nx) nx.before(d.line); else if (all.length) all[all.length - 1].after(d.line);
+    const put = (u, v) => u.els.forEach(x => { x.style.transform = v ? `translateY(${v}px)` : ""; });
+    d.up.forEach(u => put(u, up.includes(u) ? d.step : 0)); d.down.forEach(u => put(u, down.includes(u) ? -d.step : 0));
+    d.line.style.top = (up.length ? up[0].top : down.length ? down[down.length - 1].bot - d.h : d.t0) + "px";
   }
   function tick() {   // ob robu se seznam sam pomika
     if (!d || !d.on) return;
@@ -17883,9 +17903,13 @@ $("plan").addEventListener("click", ev => {
     clearTimeout(o.t); cancelAnimationFrame(o.raf);
     if (!o.on) return;
     box.style.overflowY = "";
-    o.el.classList.remove("lift"); o.el.style.transform = ""; document.body.classList.remove("dragging-stop"); if (o.line) o.line.remove();
+    const was = o.el.getBoundingClientRect().top;
+    document.body.classList.remove("dragging-stop"); o.el.classList.remove("lift"); [...box.children].forEach(c => { c.style.transform = ""; }); if (o.line) o.line.remove();
     eat = true; setTimeout(() => { eat = false; }, 350);   // po vlečenju se povezava na naslovu ne odpre
     if (drop && o.before !== undefined) planMoveTo(o.addr, o.before);
+    // naslov mehko zdrsne na svoje mesto
+    const el = [...box.querySelectorAll(".stop")].find(s => s.dataset.stop === o.addr), dy = el ? was - el.getBoundingClientRect().top : 0;
+    if (el && el.animate && Math.abs(dy) > 2 && !matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{transform: `translateY(${dy}px)`, position: "relative", zIndex: 5}, {transform: "none", position: "relative", zIndex: 5}], {duration: 180, easing: "ease-out"});
   }
   box.addEventListener("touchstart", ev => { if (ev.touches.length !== 1) { stopDrag(false); return; } press(ev, ev.touches[0].clientX, ev.touches[0].clientY, true); }, {passive: true});
   document.addEventListener("touchmove", ev => {
@@ -20262,7 +20286,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "22.12.2026 19:04";
+const APP_VER = "22.12.2026 19:19";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
