@@ -765,11 +765,11 @@
   .badge.termin-date { background: #12345a; color: #fff; font-weight: 600; }   /* 16.12.2026 */
   .badge.py-badge { background: #e65100; color: #fff; font-weight: 600; }
   .md-ev-btn { display: inline-block; margin: 4px 0; background: #fff4e0 !important; border: 1px solid #f0c27a !important; color: #8a4b00 !important; font-weight: 600; border-radius: 999px !important; padding: 3px 12px !important; }
-  .md-hist { display: flex; flex-direction: column; gap: 3px; background: #f4f8ff; border: 1px dashed #9db7dc; border-radius: 8px; padding: 6px; max-height: 220px; overflow-y: auto; }
+  .md-hist { display: flex; flex-direction: column; gap: 3px; background: #f4f8ff; border: 1px dashed #9db7dc; border-radius: 8px; padding: 6px; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .md-hist[hidden] { display: none; }
-  .md-hist > small { color: #12345a; font-weight: 600; }
-  .md-hist button { text-align: left; display: flex; flex-direction: column; gap: 1px; padding: 4px 8px !important; min-height: 0 !important; font-size: .78rem; background: #fff !important; }
-  .md-hist button small { color: #555; font-size: .72rem; white-space: normal; }
+  .md-hist > small { flex: 0 0 auto; color: #12345a; font-weight: 600; }
+  .md-hist button { flex: 0 0 auto; display: block; width: 100%; height: auto !important; text-align: left; padding: 7px 9px !important; min-height: 44px !important; font-size: .82rem; line-height: 1.25; white-space: normal; overflow: visible; background: #fff !important; }   /* 22.12.2026: brez stiskanja (iPad) – seznam se pomika */
+  .md-hist button b { display: block; } .md-hist button small { display: block; margin-top: 1px; color: #555; font-size: .74rem; white-space: normal; }
   .q-char { display: block; font-size: .62rem; font-weight: 600; color: #7a4fa0; line-height: 1; }
   .md-linked { font-size: .74rem; color: #12345a; padding: 0 0 4px 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .md-linked button { padding: 2px 8px !important; min-height: 0 !important; font-size: .74rem; }
@@ -1170,7 +1170,7 @@
   .gap-it small { color: #6b7785; white-space: nowrap; }
   html body .gap-it .gap-add { min-height: 26px !important; min-width: 30px; padding: 0 8px !important; font-weight: 700; }
   .wh-box { border: 1.5px solid #9cc3e6; background: #f4f9fe; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; }
-  .wh-h { display: block; color: #12345a; margin-bottom: 4px; }
+  .wh-h { display: flex; align-items: center; gap: 6px; color: #12345a; margin-bottom: 4px; } .wh-clr { margin-left: auto; min-height: 36px; }
   .wh-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 4px 0; border-top: 1px solid #e1ebf5; font-size: .88rem; }
   .wh-row[data-goto], .wh-row[data-dwgo] { cursor: pointer; }
   .wh-row[data-goto]:hover .wh-a, .wh-row[data-dwgo]:hover .wh-a { text-decoration: underline; }
@@ -1342,7 +1342,7 @@
   #monthPanel .mq-yr, .sp-mp .mq-yr { color: #1f5fbf; font-weight: 700; }
   #monthPanel .mq-tot, .sp-mp .mq-tot { border-top: 1px solid #d5dde6; margin-top: 4px; padding-top: 5px; font-weight: 700; }
   #monthPanel .mq-extra, .sp-mp .mq-extra { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--ca-line, #dde3ea); font-size: .72rem; color: #5b2a86; }
-  .mq-newlist { margin: 0 0 6px 22px; padding: 4px 0 2px 6px; border-left: 3px solid #a32d2d; } .mq-newlist button { display: block; width: 100%; min-height: 44px; margin: 0 0 4px; padding: 6px 8px; text-align: left; white-space: normal; background: #fff; border: 1px solid #e3b9b9; border-radius: 8px; color: #1d2733; font-size: .85rem; line-height: 1.25; } .mq-newlist b { font-weight: 600; } .mq-newlist small { display: block; color: #5d6b7a; font-weight: 400; font-size: .76rem; } .mq-newlist summary { cursor: pointer; padding: 6px 4px; color: #a32d2d; font-size: .8rem; font-weight: 600; }
+  .mq-newlist { margin: 0 0 6px 22px; padding: 4px 0 2px 6px; border-left: 3px solid #a32d2d; } .mq-newlist button { display: block; width: 100%; min-height: 44px; margin: 0 0 4px; padding: 6px 8px; text-align: left; white-space: normal; background: #fff; border: 1px solid #e3b9b9; border-radius: 8px; color: #1d2733; font-size: .85rem; line-height: 1.25; } .mq-newlist b { font-weight: 600; } .mq-newlist small { display: block; color: #5d6b7a; font-weight: 400; font-size: .76rem; } .mq-newlist { max-height: 45vh; overflow-y: auto; } .mq-newlist[hidden] { display: none; } .mq-newlist p { margin: 2px 2px 5px; color: #a32d2d; font-size: .76rem; font-weight: 600; } .mq-new[data-newshow] { position: relative; cursor: pointer; } #monthPanel .mq .mq-new[data-newshow], .sp-mp .mq .mq-new[data-newshow] { width: max-content; white-space: nowrap; } .mq-new[data-newshow]::after { content: ""; position: absolute; inset: -4px -14px -8px -4px; } .mq-new i { font-style: normal; font-size: 1em; display: inline-block; animation: mqTri 1.1s ease-in-out infinite; } .mq-new[aria-expanded="true"] i { animation: none; } @keyframes mqTri { 50% { opacity: .15; } } @media (prefers-reduced-motion: reduce) { .mq-new i { animation: none; } } #monthPanel .mq-alert .mq-open, .sp-mp .mq-alert .mq-open, #monthPanel .mq-alert .mq-done, .sp-mp .mq-alert .mq-done { align-self: start; line-height: 1.2; }
   .badge.dev-closed { font-size: .78rem; background: #fcebeb; color: #791f1f; border: 1px solid #a32d2d; white-space: normal; align-self: center; }
   .dropdown.month-due > summary { background: #fcebeb !important; border-color: #a32d2d !important; color: #791f1f !important; animation: custPulse 1.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .dropdown.month-due > summary { animation: none; } }
@@ -1501,6 +1501,16 @@
   .termin-free { margin: 8px 0; padding: 0 10px 10px; background: #fff4e5; border: 3px solid #e65100; border-radius: 10px;
     font-size: .95rem; overflow-wrap: anywhere; animation: tfPulse 1.6s ease-in-out infinite; }
   .termin-free .tf-alert { margin: 0 -10px 8px; padding: 6px 10px; background: #e65100; color: #fff; font-weight: 600; border-radius: 6px 6px 0 0; }
+  /* 22.12.2026: brez prekrivanja – opozorilo čez celo širino, oznake pod njim; brez opozorila odmik od roba */
+  .termin-free .tf-alert.cal-alert { display: block; margin: 0 -10px 8px; border-radius: 6px 6px 0 0; }
+  .termin-free > :first-child:not(.tf-alert) { margin-top: 10px; }
+  .termin-free .md-ev-btn { margin-right: 8px; }
+  .stb-chk { white-space: nowrap; margin-right: 6px; max-width: 100%; box-sizing: border-box; }
+  .stb-chk input { flex: 0 0 auto; }
+  .ticket.from-cal .tf-alert.cal-alert { margin-right: 6px; }
+  /* dnevni plan: kartica z oznakami (termin ni na listi, Stammblatt) → besedilo čez celo širino, gumbi v vrsti pod njim */
+  .plan-box .ticket.from-cal .ticket-info, .plan-box .ticket.has-stb .ticket-info { flex: 1 1 calc(100% - 44px); }
+  .plan-box .ticket.from-cal .done-col, .plan-box .ticket.has-stb .done-col { margin-left: auto; }
   @keyframes tfPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(230,81,0,.45); } 50% { box-shadow: 0 0 0 6px rgba(230,81,0,0); } }
   .termini-list .no-device { background: #fff4e5 !important; border-left: 4px solid #e65100 !important; }
   .termini-list .no-device small { color: #b23c00; font-weight: 500; }
@@ -1662,7 +1672,7 @@
   </div>
   <div class="header-search">
     <label for="search" id="searchLabel" class="sr-only">Iskanje: naslov, naprava ali tovarniška številka</label>
-    <input type="search" id="search" placeholder="🔍 Iskanje: naslov, naprava ali tovarniška številka">
+    <input type="search" id="search" name="dp-iskanje" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="🔍 Iskanje: naslov, naprava ali tovarniška številka">
   </div>
 </header>
 <div class="topbar">
@@ -14557,10 +14567,10 @@ function ticketHTML(group, options = {}) {
   // levi stolpec: samo velika ikona vrste naprave; gumbi (+ / ✓ / ⛔) so v desnem stolpcu
   const fromCal = group.some(x => x.fromCal) && !allDone;
   const nyYear = allDone ? 0 : Math.max(0, ...group.filter(x => isNextYear(x)).map(x => inspYear(x)));
-  return `<div class="ticket ${doneClass} ${proposedClass} ${fromCal ? "from-cal" : ""} ${nyYear ? "next-year" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""} ${options.action === "pick" && group.every(x => proposalSkip.has(x.id)) ? "skipped" : ""}" data-tid="${ids}"${u ? ` style="--urg:${u.color}"` : ""}>
+  return `<div class="ticket ${doneClass} ${proposedClass} ${fromCal ? "from-cal" : ""} ${group.some(x => x.manual) ? "has-stb" : ""} ${nyYear ? "next-year" : ""} ${options.action === "undoAdd" ? "added" : ""} ${u ? "urg" : ""} ${options.action === "pick" && group.every(x => proposalSkip.has(x.id)) ? "skipped" : ""}" data-tid="${ids}"${u ? ` style="--urg:${u.color}"` : ""}>
     <div class="ticket-actions">${typeIconsHTML(group)}</div>
     <div class="ticket-info">
-      ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => helpCat(x)) ? ` <span class="badge manual-badge">${mdBadgeTxt(group)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
+      ${!allDone && group.some(x => isPrevYear(x)) ? `<span class="badge py-badge" title="${esc(pyWords().tip)}">📆 ${esc(pyWords().for)} ${Math.min(...group.filter(x => isPrevYear(x)).map(x => inspYear(x)))}</span> ` : ""}      ${nyYear ? `<span class="badge ny-badge">📆 ${nyYear}</span> ` : ""}<strong>${terminIcon(group)}${addrHTML(group, options)}${unit}</strong> ${allDone ? "" : termBadge(group, u)} ${failBadge(group)}${group.some(x => helpCat(x)) ? ` <span class="badge manual-badge">${mdBadgeTxt(group)}${group.filter(x => x.manual && x.kind && x.kind !== "regular").map(x => " · " + esc(gutTL(x.kind)))[0] || ""}</span>` : ""}${allDone ? "" : dueBadge(group)}${newDevBadge(group)}${group.some(isAbnahme) ? ` <span class="badge abnahme-badge">🏗️ ${esc(t.abnName)}</span>` : ""}${group.some(isSchulung) ? ` <span class="badge schulung-badge">🎓 ${esc(t.schName)}</span>` : ""}
       ${fromCal ? calAlertHTML(calEv(group.find(x => x.fromCal)), t.notOnListLong) + ncBtn(calEv(group.find(x => x.fromCal))) + linkEvBtn(calEv(group.find(x => x.fromCal))) + mdEvBtn(calEv(group.find(x => x.fromCal))) : ""}${evLinkedLine(group)}
       ${stbDevHTML(group, allDone)}
       ${devNoteLine(group)}
@@ -14576,7 +14586,7 @@ function ticketHTML(group, options = {}) {
       ${group.some(isExcluded) ? `<span class="badge alert">⚠ ${esc(t.coordReason)}</span>` : ""}
     </div>
     <div class="done-col">
-      <div class="act-row">${devNoteBtn(group)}${newDevBadge(group)}${devBadge(group)}${terminBtn}${action}</div>
+      <div class="act-row">${devNoteBtn(group)}${devBadge(group)}${terminBtn}${action}</div>
       <button type="button" class="icon-btn done-btn ${allDone ? "on" : ""}" title="${esc(tip.done)}" aria-label="${esc(tip.done)}"
         aria-pressed="${allDone}" onclick="toggleDone('${ids}', ${!allDone})">${allDone ? "↶" : "✓"}<span class="btn-lbl">${esc(allDone ? btnLbl().undo : btnLbl().done)}</span></button>
       ${allDone ? "" : `<div class="act-row fail-row">${inOpHTML(group)}${helpBtnHTML(group)}<button type="button" class="icon-btn fail-btn" title="${esc(t.failBtn)}" aria-label="${esc(t.failBtn)}" onclick="openFail('${ids}')">⛔<span class="btn-lbl">${esc(btnLbl().fail)}</span></button></div>`}
@@ -14945,8 +14955,11 @@ function mdHistShow() {
   if (q.length < 3) { box.hidden = true; box.innerHTML = ""; return; }
   if (!mdHistCache) mdHistCache = mdHistory();
   const W = mdCatWords(), tn = TYPE_NAMES[lang()] || TYPE_NAMES.sl;
-  const hits = mdHistCache.filter(h => devNorm(h.street).replace(/[^a-z0-9]/g, "").includes(q))
-    .sort((a, b) => a.street.localeCompare(b.street, undefined, {numeric: true}) || a.unit.localeCompare(b.unit, undefined, {numeric: true})).slice(0, 10);
+  // 22.12.2026: najprej ulice, ki se začnejo z vpisanim, nato beseda znotraj imena; zadetek sredi besede samo, če drugih ni
+  const rk = h => { const n = devNorm(h.street), c = n.replace(/[^a-z0-9]/g, ""); if (c.startsWith(q)) return 0; const w = n.split(/[^a-z0-9]+/); if (w.some((x, i) => i && w.slice(i).join("").startsWith(q))) return 1; return c.includes(q) ? 2 : 9; };
+  let rh = mdHistCache.map(h => [rk(h), h]).filter(([r]) => r < 9); if (rh.some(([r]) => r < 2)) rh = rh.filter(([r]) => r < 2);
+  const rm = new Map(rh.map(([r, h]) => [h, r])), hits = [...rm.keys()]
+    .sort((a, b) => rm.get(a) - rm.get(b) || a.street.localeCompare(b.street, undefined, {numeric: true}) || a.unit.localeCompare(b.unit, undefined, {numeric: true})).slice(0, 10);
   if (!hits.length) { box.hidden = true; box.innerHTML = ""; return; }
   box.innerHTML = `<small>${esc(W.hist)}</small>` + hits.map((h, i) => `<button type="button" data-mdh="${i}"><b>${esc(h.src)} ${esc(h.street)}${h.unit ? " – " + esc(h.unit) : ""}</b>` +
     `<small>${[h.plz + " " + h.ort, h.type ? tn[h.type] || h.type : "", h.fab ? "Nr. " + h.fab : "", h.cust, h.d ? W.last + " " + h.d.slice(8, 10) + "." + h.d.slice(5, 7) + "." + h.d.slice(0, 4) : ""].filter(s => s && s.trim()).map(esc).join(" · ")}</small></button>`).join("");
@@ -15132,11 +15145,11 @@ function renderFailMenu() {
   $("failMenu").classList.toggle("fail-due", nDue > 0);
   const name = x => `${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}`;
   const coordHTML = !coord.length ? "" : `<div class="termini-day">⚠ ${esc(C.head)} (${coord.length})</div>` +
-    cDue.map(x => `<div class="fail-item due"><button type="button" data-cfind="${esc(x.factory || x.address)}"><b>${name(x)}</b>` +
+    cDue.map(x => `<div class="fail-item due"><button type="button" data-cfind="${esc(x.id)}"><b>${name(x)}</b>` +
       `<small>${esc(exclusionReason(x))} · ${esc(C.since)} ${formatDateShort(cst[x.id].seen)}</small><span class="fail-due-badge">${esc(t.failDueBadge)}</span></button>` +
       `<div class="fail-due-btns"><button type="button" class="small" data-crecheck="${esc(x.id)}">⏳ ${esc(t.failSnooze)}</button>` +
       `<button type="button" class="small" data-cok="${esc(x.id)}">✓ ${esc(t.failResolved)}</button></div></div>`).join("") +
-    cRest.map(x => `<button type="button" data-cfind="${esc(x.factory || x.address)}"><b>${name(x)}</b>` +
+    cRest.map(x => `<button type="button" data-cfind="${esc(x.id)}"><b>${name(x)}</b>` +
       `<small>${esc(exclusionReason(x))} · ${esc(C.since)} ${formatDateShort(cst[x.id].seen)} (${esc(t.failLeft.replace("{n}", FAIL_DAYS - cAge(x)))})</small></button>`).join("");
   $("failList").innerHTML = (due.map(x => {
     const f = failed[x.id];
@@ -15202,7 +15215,7 @@ function renderLaterMenu() {
     .sort((a, b) => a.u.start - b.u.start || compareTickets(a.x, b.x));
   $("laterSummary").textContent = `📆 ${t.laterMenu} (${list.length})`;
   $("laterList").innerHTML = list.length ? list.map(({x, u}) =>
-    `<button type="button" data-find="${esc(x.factory || x.address)}"><b>${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b>` +
+    `<button type="button" data-find="${esc(x.id)}"><b>${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b>` +
     `<small>📆 ${esc(t.urgFrom)} ${esc(u.startText)}${x.note ? " · " + esc(x.note) : ""}</small></button>`).join("")
     : `<p class="muted">${esc(t.failNone)}</p>`;
 }
@@ -15217,7 +15230,7 @@ function renderOverdueMenu() {
   $("overdueSummary").textContent = `⚠ ${t.urgOver.charAt(0).toUpperCase() + t.urgOver.slice(1)} (${list.length})`;
   $("overdueMenu").classList.toggle("has-overdue", list.length > 0);
   $("overdueList").innerHTML = list.length ? list.map(({x, u}) =>
-    `<button type="button" data-find="${esc(x.factory || x.address)}"><b>${terminIcon([x])}${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b>` +
+    `<button type="button" data-find="${esc(x.id)}"><b>${terminIcon([x])}${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b>` +
     `<small>⚠ ${esc(t.urgOver)} ${esc(u.endText)} · ${esc(x.plz)} ${esc(x.district)} · ${t.monthShort}: ${esc(x.month)}${failActive(x) ? " · ⛔" : ""}</small></button>`).join("")
     : `<p class="muted">${esc(t.failNone)}</p>`;
 }
@@ -15235,7 +15248,7 @@ function renderAbnahmeMenu() {
     const u = urgencyOf([x], date);
     const kind = (isAbnahme(x) ? "🏗️" : "") + (isSchulung(x) ? "🎓" : "");
     const why = [x.order, x.note, x.info].filter(s => ABNAHME_RE.test(s || "") || /schulung/i.test(s || "")).join(" · ");
-    return `<button type="button" data-find="${esc(x.factory || x.address)}"><b>${kind} ${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b>` +
+    return `<button type="button" data-find="${esc(x.id)}"><b>${kind} ${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b>` +
       `<small>${esc(why)}${u ? " · " + esc(u.state === "early" ? t.urgFrom + " " + u.startText : t.urgUntil + " " + u.endText) : ""}</small></button>`;
   }).join("") : `<p class="muted">${esc(t.failNone)}</p>`;
 }
@@ -15245,9 +15258,7 @@ $("abnahmeList").addEventListener("click", event => {
   const btn = event.target.closest("button[data-find]");
   if (!btn) return;
   $("abnahmeMenu").open = false;
-  $("search").value = btn.dataset.find;
-  renderAll();
-  $("suggestionsTitle").scrollIntoView({behavior: "smooth", block: "start"});
+  jumpToDevice(btn.dataset.find);
 });
 document.addEventListener("click", event => {
   if (!$("abnahmeMenu").contains(event.target)) $("abnahmeMenu").open = false;
@@ -15256,9 +15267,7 @@ $("laterList").addEventListener("click", event => {
   const btn = event.target.closest("button[data-find]");
   if (!btn) return;
   $("laterMenu").open = false;
-  $("search").value = btn.dataset.find;
-  renderAll();
-  $("suggestionsTitle").scrollIntoView({behavior: "smooth", block: "start"});
+  jumpToDevice(btn.dataset.find);
 });
 document.addEventListener("click", event => {
   if (!$("laterMenu").contains(event.target)) $("laterMenu").open = false;
@@ -15267,9 +15276,7 @@ $("failList").addEventListener("click", event => {
   const cf = event.target.closest("button[data-cfind]");
   if (cf) {   // uskladitev: napravo poiščemo (pokaže se med predlogi)
     $("failMenu").open = false;
-    $("search").value = cf.dataset.cfind;
-    renderAll();
-    $("suggestionsTitle").scrollIntoView({behavior: "smooth", block: "start"});
+    jumpToDevice(cf.dataset.cfind);
     return;
   }
   const btn = event.target.closest("button[data-id]");
@@ -15691,7 +15698,7 @@ function renderWhere() {
   if (!rows.length) { box.innerHTML = ""; box.hidden = true; return; }
   const MAX = 25;
   box.hidden = false;
-  box.innerHTML = `<div class="wh-box"><b class="wh-h">🔍 ${esc(W.title)} <small>(${rows.length})</small></b>${rows.slice(0, MAX).join("")}` +
+  box.innerHTML = `<div class="wh-box"><b class="wh-h">🔍 ${esc(W.title)} <small>(${rows.length})</small><button type="button" class="small wh-clr" data-whclear="1">✕ ${esc({sl: "Pokaži vse", de: "Alle anzeigen", en: "Show all", hr: "Prikaži sve"}[lang()])}</button></b>${rows.slice(0, MAX).join("")}` +
     (rows.length > MAX ? `<p class="muted">${esc(W.more.replace("{n}", rows.length - MAX))}</p>` : "") + `</div>`;
 }
 function renderSuggestions() {
@@ -16306,6 +16313,23 @@ $("stats").addEventListener("click", event => {
   if (!btn) return;
   goToTicket(btn.dataset.goto);
 });
+// 22.12.2026: klik na napravo v meniju (Termini, Razjasnitev, Kasneje, Abnahme, nova naprava) → naravnost do kartice, iskanje ostane prazno.
+// Samo če je naprava na seznamu skrita (npr. Kasneje, drug dan), se vpiše naslov (ne tov. št.); »✕ Pokaži vse« ga počisti.
+function jumpToDevice(id) {
+  const x = TICKETS.find(y => y.id === id); if (!x) return;
+  const card = () => [...document.querySelectorAll("#suggestions [data-tid], #plan [data-tid]")].find(el => el.dataset.tid.split(",").includes(id));
+  $("search").value = ""; renderAll();
+  if (!card()) { $("search").value = `${x.address} ${x.unit || ""}`.trim(); renderAll(); }
+  if (!card() && (multi.customers.size || $("radius").value)) { multi.customers.clear(); $("radius").value = ""; fillCustomers(); renderAll(); }
+  const c = card();
+  if (!c) { $("suggestionsTitle").scrollIntoView({behavior: "smooth", block: "start"}); return; }   // »Kje je« pove, kje je naprava
+  for (let d = c.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+  goToTicket(id);
+}
+document.addEventListener("click", ev => {
+  if (!ev.target.closest || !ev.target.closest("[data-whclear]")) return;
+  ev.preventDefault(); $("search").value = ""; renderAll();
+});
 function goToTicket(id, where = "#suggestions [data-tid], #plan [data-tid]") {
   if (where === "#suggestions") where = "#suggestions [data-tid]";
   const card = [...document.querySelectorAll(where)]
@@ -16563,11 +16587,25 @@ function extraThisMonth() {
   return Object.values(yearLog).filter(e => e.t === "d" && e.pm === 0 && (e.d || "").startsWith(ym)).length;
 }
 // 22.12.2026: katera naprava je nova v že zaključenem mesecu – seznam pod mesecem (klik jo poišče) in oznaka na kartici
-function newDevListHTML(list) {
-  const row = x => `<button type="button" data-newfind="${esc(x.factory || x.address)}"><b>${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b><small>${esc([(x.address.split(",")[1] || "").trim(), x.customer, x.factory].filter(Boolean).join(" · "))}</small></button>`;
-  const n = list.length - 3, more = {sl: `še ${n}`, de: `${n} weitere`, en: `${n} more`, hr: `još ${n}`}[lang()];
-  return `<div class="mq-newlist">${list.slice(0, 3).map(row).join("")}${list.length > 3 ? `<details><summary>${esc(more)}</summary>${list.slice(3).map(row).join("")}</details>` : ""}</div>`;
+let newDevShow = new Set();   // 22.12.2026: seznam je zaprt, odpre ga klik na »nova naprava« (ob zaprtju menija se spet zapre)
+function newDevListHTML(list, m, head) {
+  const row = x => `<button type="button" data-newfind="${esc(x.id)}"><b>${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b><small>${esc([(x.address.split(",")[1] || "").trim(), x.customer, x.factory].filter(Boolean).join(" · "))}</small></button>`;
+  return `<div class="mq-newlist" data-newlist="${m}" ${newDevShow.has(m) ? "" : "hidden"}><p>⚠ ${esc(head)} (${list.length})</p>${list.map(row).join("")}</div>`;
 }
+function newDevToggle(m) {
+  if (newDevShow.has(m)) newDevShow.delete(m); else newDevShow.add(m);
+  newDevPaint();
+}
+function newDevPaint() {
+  document.querySelectorAll("[data-newlist]").forEach(d => { d.hidden = !newDevShow.has(Number(d.dataset.newlist)); });
+  document.querySelectorAll("[data-newshow]").forEach(b => { const on = newDevShow.has(Number(b.dataset.newshow)); b.setAttribute("aria-expanded", on); b.querySelector("i").textContent = on ? "▲" : "▼"; });
+}
+document.addEventListener("click", ev => {   // oznaka je znotraj <label> – klik nanjo ne sme izbrati meseca
+  const b = ev.target.closest && ev.target.closest("[data-newshow]"); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation(); newDevToggle(Number(b.dataset.newshow));
+}, true);
+document.addEventListener("keydown", ev => { const b = (ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-newshow]"); if (b) { ev.preventDefault(); newDevToggle(Number(b.dataset.newshow)); } });
+document.addEventListener("toggle", ev => { const d = ev.target; if (d && !d.open && newDevShow.size && d.querySelector && d.querySelector("[data-newlist]")) { newDevShow.clear(); newDevPaint(); } }, true);
 let newDevC = {raw: null, y: "", map: new Map()};
 function newDevMonth(x) {   // 0 = ni nova, sicer Prüfmonat zaključenega meseca
   if (!x || x.fromCal || completed[x.id] || isNextYear(x, localDateStr(new Date()))) return 0;
@@ -16590,8 +16628,7 @@ document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-newfind]"); if (!b) return;
   ev.preventDefault(); ev.stopPropagation();
   $("month").open = false; document.querySelectorAll("#sugPick .sp-dd[open]").forEach(d => { d.open = false; });
-  $("search").value = b.dataset.newfind; renderAll();
-  $("suggestionsTitle").scrollIntoView({behavior: "smooth", block: "start"});
+  jumpToDevice(b.dataset.newfind);
 }, true);
 function monthPanelHTML(set, allLabel) {
   const L = {sl: ["odprto", "opravljeno", "pretekel mesec", "nova naprava", "Prva lista", "konec meseca", "Dodatno ta mesec (prevzemi, AW-šolanja, termini izven liste)"],
@@ -16608,7 +16645,7 @@ function monthPanelHTML(set, allLabel) {
     const dLeft = Math.round((dueD - new Date(localDateStr(new Date()) + "T00:00:00")) / 864e5);
     const dueCls = !r.open ? "" : dLeft < 0 ? "mq-late" : dLeft <= 31 ? "mq-soon" : "mq-okd";
     const tip = r.s && r.s.first != null ? `${L[4]} ${r.s.first} · ${L[5]} ${r.s.last}` : "";
-    const tag = r.alert ? ` <small class="mq-tag mq-new">⚠ ${esc(L[3])}${r.newOpen > 1 ? ` (${r.newOpen})` : ""}</small>` : r.frozen && (r.done || r.open) ? ` <small class="mq-tag">${esc(L[2])}</small>` : "";
+    const tag = r.alert ? ` <small class="mq-tag mq-new" role="button" tabindex="0" aria-expanded="${newDevShow.has(m)}" data-newshow="${m}">⚠ ${esc(L[3])} <i>${newDevShow.has(m) ? "▲" : "▼"}</i></small>` : r.frozen && (r.done || r.open) ? ` <small class="mq-tag">${esc(L[2])}</small>` : "";
     // pretekel mesec brez odprtih naprav na listi: samo prikaz, brez izbire (izbira se vrne, ko se na listi kaj pojavi)
     const pick = !r.frozen || r.open > 0 || r.ny > 0 || set.has(v);   // tudi z napravami za naslednje leto (filter jih pokaže zgoraj)
     const tagEl = pick ? "label" : "div";
@@ -16616,7 +16653,7 @@ function monthPanelHTML(set, allLabel) {
       (pick ? `<input type="checkbox" value="${v}" ${set.has(v) ? "checked" : ""}>` : `<span class="mq-cb"></span>`) +
       // 18.12.2026: naprave za naslednje leto se tu ne kažejo (so v razdelku »📆 Za leto …« na dnu seznama)
       `<span>${esc(name)}${nyOnly ? ` <b class="mq-yr">${new Date().getFullYear() + 1}</b>` : ""}${tag}</span>` +
-      `<b class="mq-open ${nyOnly ? "mq-ny-open" : dueCls}">${nyOnly ? r.ny : r.open || (r.done ? 0 : "")}</b><span class="mq-done">${r.done || ""}</span></${tagEl}>` + (r.alert ? newDevListHTML(r.newList) : "");
+      `<b class="mq-open ${nyOnly ? "mq-ny-open" : dueCls}">${nyOnly ? r.ny : r.open || (r.done ? 0 : "")}</b><span class="mq-done">${r.done || ""}</span></${tagEl}>` + (r.alert ? newDevListHTML(r.newList, m, L[3]) : "");
   }).join("");
   const x = extraThisMonth();
   const SUM = {sl: "Skupaj", de: "Gesamt", en: "Total", hr: "Ukupno"}[lang()] || "Skupaj";
@@ -17992,7 +18029,7 @@ function renderTerminiMenu() {
       `<b>${first.fromCal ? "⚠ " : ""}${esc(item.time || "–")}</b> · ${esc(first.address)}${units ? " – " + esc(units) : ""}${first.fromCal ? ` <small>· ${esc(t.notOnListLong)}</small>` : ""}</button>`;
   }).join("") +
   (fromList.length ? `<div class="termini-day">📋 ${esc(t.terminiFromList)}</div>` + fromList.map(x =>
-    `<button type="button" data-find="${esc(x.factory || x.address)}"><b>${(terminKind(x.note) || {}).label || ""} ${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b>` +
+    `<button type="button" data-find="${esc(x.id)}"><b>${(terminKind(x.note) || {}).label || ""} ${esc(x.address.split(",")[0])}${x.unit ? " – " + esc(x.unit) : ""}</b>` +
     `<small>${esc(x.note)}</small></button>`).join("") : "");
 }
 $("terminiList").addEventListener("click", event => {
@@ -18001,9 +18038,7 @@ $("terminiList").addEventListener("click", event => {
   $("terminiMenu").open = false;
   if (btn.dataset.find) {
     // naprava iz liste: poiščemo jo (pokaže se med predlogi)
-    $("search").value = btn.dataset.find;
-    renderAll();
-    $("suggestionsTitle").scrollIntoView({behavior: "smooth", block: "start"});
+    jumpToDevice(btn.dataset.find);
     return;
   }
   $("date").value = btn.dataset.date;
@@ -19975,7 +20010,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "22.12.2026 16:07";
+const APP_VER = "22.12.2026 16:42";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
