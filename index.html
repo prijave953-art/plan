@@ -145,6 +145,14 @@
   .ticket-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
   .time-slot { margin: 12px 0 2px; padding: 4px 10px; border-radius: 6px; font-weight: 500; font-size: .9rem; color: var(--ca-navy); background: var(--ca-grey); }
   .time-slot.booked { color: #fff; background: #0f6cbd; }
+  /* 22.12.2026: ročni vrstni red – naslov držiš in preneseš */
+  .plan-box .stop.drag-ok { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .plan-box .stop.drag-ok a { -webkit-user-drag: none; -webkit-touch-callout: none; }
+  .plan-box .stop .grip { margin-right: 4px; opacity: .45; letter-spacing: -2px; }
+  .plan-box .stop.lift { position: relative; z-index: 30; background: #fff; border-radius: 8px; box-shadow: 0 0 0 2px #0b4f8a, 0 10px 24px rgba(10, 30, 60, .35); opacity: .95; pointer-events: none; }
+  .plan-box .drop-line { position: relative; z-index: 29; height: 4px; margin: -2px 0; border-radius: 3px; background: #0b4f8a; }
+  body.dragging-stop, body.dragging-stop * { cursor: grabbing !important; -webkit-user-select: none !important; user-select: none !important; }
+  .ord-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; padding: 4px 8px; border-radius: 8px; background: #e8f1fb; color: #12345a; font-size: .84rem; } .ord-bar button { margin: 0 0 0 auto; min-height: 34px; }
   dialog#terminDialog { width: min(380px, 92vw); padding: 18px; border: 0; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
   dialog#terminDialog::backdrop { background: rgba(0,0,0,.35); }
   .ticket-info b.hit { font-weight: 600; color: var(--ca-red); }
@@ -408,6 +416,7 @@
   .tempo-panel .tp-bad { color: #a12626; font-weight: 700; }
   .tempo-panel .tp-sug { padding: 8px 10px; border-radius: 8px; background: #f3f7fd; border: 1px solid #d6e4fb; }
   .tempo-panel .tp-days > summary { cursor: pointer; }
+  .tp-calc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid #d5dbe1; } .tp-calc input { width: 4.2em !important; min-width: 0; flex: none; min-height: 40px; margin: 0; padding: 4px 6px; font-size: 16px; text-align: center; box-sizing: border-box; } .tp-calc > div { flex: 1 0 100%; min-height: 1.4em; color: #12345a; } .tp-calc > div:empty { display: none; }
   dialog#leaveDialog { width: min(420px, 94vw); padding: 16px; border: 0; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
   dialog#leaveDialog::backdrop { background: rgba(0,0,0,.4); }
   #leaveDialog h3 { margin: 0 0 8px; font-size: 1rem; color: var(--ca-navy); }
@@ -1288,6 +1297,7 @@
   .ny-sec > summary { border-radius: 8px; animation: nyText 1.4s ease-in-out infinite; }
   @keyframes nyText { 0%, 100% { background: transparent; } 50% { background: #d6e4fb; } }
   .late-warn { margin: 2px 0 4px; padding: 3px 8px; border-radius: 6px; background: #fdecea; color: #a12626; font-size: .8rem; font-weight: 700; }
+  .moved-info { margin: 2px 0 4px; padding: 3px 8px; border-radius: 6px; background: #fff4e0; color: #7a4300; font-size: .8rem; font-weight: 600; }
   .cx-late { color: #a12626; }
   .cx-add { display: block; width: 100%; margin: 6px 0 2px; border: 1.5px dashed #1f5fbf !important; background: #f3f7fd !important; color: #1f5fbf !important; font-weight: 600; }
   .ny-sec { margin: 14px 0 6px; border: 1.5px dashed #1f5fbf; border-radius: 12px; padding: 0 8px 6px; background: #f3f7fd; }
@@ -1805,8 +1815,6 @@
           </div>
           <div class="ics-row">
             <button type="button" class="small ics-refresh" id="icsRefresh">📅 Osveži</button>
-            <!-- ⬇ prenos koledarja s shranjene povezave (Android/Chrome: datoteka gre v Prenose, nato 📅 Osveži → izberi) -->
-            <a class="small ics-refresh ics-dl" id="icsDownload" href="#" target="_blank" rel="noopener" hidden>⬇</a>
             <p class="muted" id="icsInfo"></p>
           </div>
           <!-- Pregled vseh prihodnjih terminov; klik na termin preskoči na njegov dan -->
@@ -13003,7 +13011,7 @@ function shortDay(s) {
   return `${(SHORT_WD[lang()] || SHORT_WD.sl)[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.${other ? d.getFullYear() : ""}`;
 }
 function longDay(s) {
-  const d = new Date(s + "T12:00:00"), loc = {sl: "sl-SI", de: "de-AT", en: "en-GB", hr: "bs-BA"}[lang()] || "sl-SI";
+  const d = new Date(s + "T12:00:00"), loc = {sl: "sl-SI", de: "de-AT", en: "en-GB", hr: "sr-Latn-BA"}[lang()] || "sl-SI";
   return `${d.toLocaleDateString(loc, {weekday: "long"}).toLowerCase()}, ${d.getDate()}. ${d.getMonth() + 1}.`;
 }
 // seznam: katere dni si delal nadure (+), krajše (−) in Üst-Abbau (−); ✕ izbriše vpis dneva
@@ -14114,6 +14122,13 @@ function terminSiblings(x, date, complex) {
     !(isExcluded(y) && !io[y.id] && !(cst[y.id] && cst[y.id].ok)) && !(EVENT_MATCH.get(y.id) || []).some(e => e.date >= localDateStr(new Date())) &&
     !(op.has(y.id) && op.get(y.id) !== date) && (complex || !autoSkip.has(`${y.id}|${date}|sib`)));   // gumb za kompleks se vrne tudi po odstranitvi
 }
+// 22.12.2026: 28 / 28a / 28b = isto dvorišče → ob terminu gredo zraven same, če jih je z drugo črko največ 3; pri več ostane gumb »🏢 V kompleksu …«
+const LETTER_MAX = 3;
+function letterSiblings(x, date) {
+  const k = stopKey(x);
+  if (TICKETS.filter(y => !y.fromCal && y.address !== x.address && stopKey(y) === k && !isNextYear(y, date)).length > LETTER_MAX) return [];   // šteje tudi opravljene, da se meja med letom ne premika
+  return terminSiblings(x, date, true).filter(y => stopKey(y) === k && !autoSkip.has(`${y.id}|${date}|sib`));
+}
 // na dan termina naprava sama v dnevni plan (ob uri termina); zaključen dan in odstranjeni termini ne
 function autoTerminPlan() {
   if (!plans || curPD === null) return;
@@ -14124,7 +14139,7 @@ function autoTerminPlan() {
     const k = termKey(x, e.date); if (!k || autoSkip.has(k)) return;
     if (e.date === curPD) { if (!plan.some(p => p.id === x.id)) { plan.push(x); ch = true; } }
     else if (!(plans[e.date] || []).includes(x.id)) { plans[e.date] = (plans[e.date] || []).concat(x.id); ch = true; }
-    terminSiblings(x, e.date).forEach(y => {
+    terminSiblings(x, e.date).concat(letterSiblings(x, e.date)).forEach(y => {
       if (e.date === curPD) { if (!plan.some(p => p.id === y.id)) { plan.push(y); ch = true; } }
       else if (!(plans[e.date] || []).includes(y.id)) { plans[e.date] = (plans[e.date] || []).concat(y.id); ch = true; }
     });
@@ -16064,15 +16079,15 @@ function renderPlan() {
   let prevEnd = Math.min(toMinutes(DAY_START), ...stAll.map(s => s.start));
   const endM = stAll.reduce((m, s) => Math.max(m, s.start + s.duration), 0);
   $("plan").innerHTML = plan.length
-    ? stAll.map(stop => {
+    ? orderBarHTML(stAll) + stAll.map(stop => {
         const nb = stAll.slice(stAll.indexOf(stop)).find(s => s.booked);   // naslednji termin (ta ali kasnejši)
         const gap = nb && stop.start - prevEnd >= 30 ? gapNearHTML(prevEnd, stop.start, nb) : "";
         prevEnd = Math.max(prevEnd, stop.start + stop.duration);
-        const head = gap + `<div class="time-slot ${stop.booked ? "booked" : ""}">🕘 ${hhmm(stop.start)}–${hhmm(stop.start + stop.duration)}` +
+        const drag = !stop.booked && stAll.length > 1, head = `<div class="time-slot ${stop.booked ? "booked" : ""}">${drag ? `<span class="grip" aria-hidden="true">⠿</span> ` : ""}🕘 ${hhmm(stop.start)}–${hhmm(stop.start + stop.duration)}` +
           (stop.booked ? ` · 📌 ${esc(t.terminFixed)}` : "") + `</div>` +
           // 18.12.2026: pred terminom je preveč dela → rdeče opozorilo z zamudo
-          (stop.late ? `<div class="late-warn">⚠ ${esc({sl: "Termin ob {t} – zamuda {m}", de: "Termin um {t} – Verspätung {m}", en: "Appointment at {t} – {m} late", hr: "Termin u {t} – kašnjenje {m}"}[lang()] || "").replace("{t}", hhmm(stop.start - stop.late)).replace("{m}", formatTime(stop.late))}</div>` : "");
-        return head + groupTickets(stop.tickets).map(group => groupHTML(group, {action: "remove"})).join("");
+          (stop.late ? `<div class="late-warn">⚠ ${esc({sl: "Termin ob {t} – zamuda {m}", de: "Termin um {t} – Verspätung {m}", en: "Appointment at {t} – {m} late", hr: "Termin u {t} – kašnjenje {m}"}[lang()] || "").replace("{t}", hhmm(stop.start - stop.late)).replace("{m}", formatTime(stop.late))}${lateBegin(stop)}</div>` : "") + tightHTML(stop);
+        return gap + `<div class="stop${drag ? " drag-ok" : ""}" data-stop="${esc(stop.key)}">` + head + groupTickets(stop.tickets).map(group => groupHTML(group, {action: "remove"})).join("") + `</div>`;
       }).join("") +
       // 18.12.2026: plan sega čez konec delovnega dne (16:30)
       (endM > dayEndM ? `<div class="late-warn">⚠ ${esc({sl: "Konec ob {e} – {m} čez {d}", de: "Ende um {e} – {m} nach {d}", en: "Ends at {e} – {m} after {d}", hr: "Kraj u {e} – {m} nakon {d}"}[lang()] || "").replace("{e}", hhmm(endM)).replace("{m}", formatTime(endM - dayEndM)).replace("{d}", dayEndS)}</div>` : "")
@@ -16943,6 +16958,8 @@ function renderStats() {
 }
 // ---------- Glava: velik datum in povzetek dneva ----------
 const LOCALES = {sl: "sl-SI", de: "de-AT", en: "en-GB", hr: ["bs-BA", "sr-Latn-BA"]};   // 18.12.2026: bosanski; brskalnik brez bs → srbska latinica (pet, pon …), ne angleško
+// 22.12.2026: Chrome/Edge bs-BA »podpirata«, a izpišeta »M04 7, Wed« → takrat ga izpustimo
+try { if (/M\d/.test(new Intl.DateTimeFormat("bs-BA", {month: "long"}).format(new Date(2026, 3, 7)))) LOCALES.hr = ["sr-Latn-BA"]; } catch (e) {}
 function dayHeadingText(date) {
   const d = new Date(date + "T12:00:00");
   const text = new Intl.DateTimeFormat(LOCALES[lang()] || "sl-SI", {weekday: "long", day: "numeric", month: "long"}).format(d);
@@ -17236,9 +17253,35 @@ function renderTempoTop() {
   pnl.innerHTML = `<div class="tp-head"><b>🎯 ${esc(W.title)}</b><button type="button" class="small" onclick="tempoExpanded=false;renderTempoTop()">✕ ${esc(P.close)}</button></div>` +
     `<div class="tp-sec"><b>${esc(P.dev)} (${T.need})</b><div class="tp-split"><span>${esc(P.pl)}: <b>${T.planned}</b></span><span>${esc(P.unpl)}: <b>${T.need - T.planned}</b></span></div><ul>${T.prevN ? `<li>📆 ${esc(({sl: "od tega preneseno iz {y}", de: "davon übertragen aus {y}", en: "of which carried over from {y}", hr: "od toga preneseno iz {y}"}[L] || "{y}").replace("{y}", T.prevY))}: ${T.prevN}</li>` : ""}${T.charityN ? `<li>😇 ${esc(P.charity)}: <b class="tp-n tp-blink">${T.charityN}</b></li>` : ""}${T.extraN ? `<li>➕ ${esc(P.extra)}: ${T.extraN}</li>` : ""}${T.prob ? `<li>${esc(P.prob)}: <b class="tp-n tp-blink">${T.prob}</b></li>` : ""}${T.offCal ? `<li>👥 ${esc(ncWords()[3])}: <b>${T.offCal}</b></li>` : ""}</ul></div>` +
     `<div class="tp-sec tp-sug">${lightHTML}<b>💡 ${esc(P.sug)}</b><div>${sugHTML}</div></div>` +
+    (T.need ? tempoCalcHTML() : "") +
     `<details class="tp-sec tp-days" ${tempoDaysOpen ? "open" : ""}><summary><b>${esc(P.byDay)}</b></summary><table class="tp-tab"><tr><th>${esc(P.day)}</th><th>${esc(P.inPlan)}</th><th>${esc(P.sugCol)}</th></tr>${rows}</table></details>`;
   pnl.querySelector(".tp-days").addEventListener("toggle", ev => { tempoDaysOpen = ev.target.open; });
 }
+// 22.12.2026: 🧮 Preračun – vpišeš naprave na dan, pokaže datum konca za odprte naprave, ki so zdaj na listi. Tempa ne spreminja in se ne shrani.
+let tempoCalcVal = "";
+function tempoCalcWords() {
+  return ({sl: {t: "Preračun", day: "naprav na dan", end: "Končaš", fri: "petek", bad: "Vpiši število od 1 do 20."}, de: {t: "Umrechnung", day: "Geräte pro Tag", end: "Fertig", fri: "Freitag", bad: "Zahl von 1 bis 20 eingeben."},
+    en: {t: "Calculator", day: "devices a day", end: "You finish", fri: "Friday", bad: "Enter a number from 1 to 20."}, hr: {t: "Preračun", day: "uređaja na dan", end: "Gotovo", fri: "petak", bad: "Upiši broj od 1 do 20."}})[lang()] || {};
+}
+function tempoCalcOut() {
+  const W = tempoCalcWords(), v = String(tempoCalcVal).trim(), n = Number(v);
+  if (!v) return "";
+  if (!(Number.isInteger(n) && n >= 1 && n <= 20)) return `<small>${esc(W.bad)}</small>`;
+  const now = localDateStr(new Date()), vac = leaveDays(LEAVE_VAC_RE), za = leaveDays(LEAVE_OT_RE), fri = Math.min(TEMPO_FRI, Math.max(1, Math.floor(n / 2)));   // petek 7–11: polovica, največ 3
+  const doneNow = Object.values(completed).filter(x => x === now).length;
+  let left = tempoInfo().need, d = dayClosed && dayClosed >= now ? nextWorkday(now) : now;
+  for (let guard = 0; guard < 1500; guard++) {
+    if (isWorkday(d) && !vac.has(d) && !za.has(d)) { left -= Math.max(0, (tempoIsFri(d) ? fri : n) - (d === now ? doneNow : 0)); if (left <= 0) break; }
+    const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + 1); d = localDateStr(x);
+  }
+  const opt = {weekday: "long", day: "numeric", month: "long"}; if (d.slice(0, 4) !== now.slice(0, 4)) opt.year = "numeric";
+  return `${esc(W.end)}: <b>${esc(new Intl.DateTimeFormat(LOCALES[lang()] || "sl-SI", opt).format(new Date(d + "T12:00:00")))}</b> <small>(${esc(W.fri)} ${fri})</small>`;
+}
+function tempoCalcHTML() {
+  const W = tempoCalcWords();
+  return `<div class="tp-sec tp-calc"><b>🧮 ${esc(W.t)}</b><input type="number" id="tempoCalc" min="1" max="20" step="1" inputmode="numeric" autocomplete="off" value="${esc(tempoCalcVal)}" aria-label="${esc(W.day)}"><span>${esc(W.day)}</span><div id="tempoCalcOut" aria-live="polite">${tempoCalcOut()}</div></div>`;
+}
+document.addEventListener("input", ev => { if (ev.target.id !== "tempoCalc") return; tempoCalcVal = ev.target.value; $("tempoCalcOut").innerHTML = tempoCalcOut(); });
 let tempoDaysOpen = false;document.addEventListener("click", ev => { if (!ev.target.closest) return; if (ev.target.closest("#tempoTop")) { tempoExpanded = !tempoExpanded; renderTempoTop(); } else if (tempoExpanded && !ev.target.closest("#tempoPanel")) { tempoExpanded = false; renderTempoTop(); } });
 function renderAll() {
   syncPlanDate();   // 14.12.2026: plan izbranega dne
@@ -17267,7 +17310,7 @@ function renderAll() {
 // Pred vsako spremembo plana ali "opravljeno" shranimo prejšnje stanje.
 const undoStack = [];
 function remember() {
-  undoStack.push(JSON.stringify({plan, pd: curPD, autoSkip: [...autoSkip], completed, failed, dueMap, yearLog, dayClosed, date: $("date").value}));
+  undoStack.push(JSON.stringify({ord: orderAll(), plan, pd: curPD, autoSkip: [...autoSkip], completed, failed, dueMap, yearLog, dayClosed, date: $("date").value}));
   if (undoStack.length > 50) undoStack.shift();
   updateUndo();
 }
@@ -17279,6 +17322,7 @@ function undo() {
   if (previous.pd && previous.pd !== curPD) { stashPlan(); curPD = previous.pd; $("date").value = previous.pd; }
   plan = idsToPlan((previous.plan || []).map(x => x.id));
   if (previous.autoSkip) { autoSkip = new Set(previous.autoSkip); saveAutoSkip(); }
+  if (previous.ord) { try { localStorage.setItem(ORDER_KEY, JSON.stringify(previous.ord)); } catch (e) {} }
   completed = previous.completed;
   if (previous.failed) failed = previous.failed;
   if (previous.dueMap) { dueMap = previous.dueMap; saveDue(); }
@@ -17427,6 +17471,7 @@ $("clearPlan").addEventListener("click", () => {
   if (!plan.length) return;
   remember();
   skipTermin(plan.map(x => x.id));   // 16.12.2026
+  orderSet($("date").value, null);
   plan = [];
   $("notice").textContent = "";
   save();
@@ -17586,18 +17631,19 @@ $("icsRefresh").addEventListener("click", async () => {
 function icsNoDirect() { try { return localStorage.getItem("inspectionPlanner_icsNoDirect") === "1"; } catch (e) { return false; } }
 function setIcsNoDirect(on) { try { on ? localStorage.setItem("inspectionPlanner_icsNoDirect", "1") : localStorage.removeItem("inspectionPlanner_icsNoDirect"); } catch (e) {} }
 function icsDlgWords() {
-  return ({sl: {t: "📅 Termini iz Outlooka", p: "Outlook ne dovoli, da bi aplikacija koledar brala sama. Zato ga preneseš kot datoteko in jo izbereš – povezava ostane samo na tej napravi.", dl: "1. Prenesi koledar", dlS: "datoteka .ics gre v Prenose", pick: "2. Izberi preneseno datoteko", pickS: "Prenosi → .ics", how: "📖 Kako?", close: "Zapri"},
-    de: {t: "📅 Termine aus Outlook", p: "Outlook erlaubt der App nicht, den Kalender selbst zu lesen. Deshalb lädst du ihn als Datei herunter und wählst sie aus – der Link bleibt nur auf diesem Gerät.", dl: "1. Kalender herunterladen", dlS: ".ics-Datei kommt in Downloads", pick: "2. Heruntergeladene Datei wählen", pickS: "Downloads → .ics", how: "📖 Wie?", close: "Schließen"},
-    en: {t: "📅 Appointments from Outlook", p: "Outlook does not let the app read the calendar by itself. So you download it as a file and choose it – the link stays only on this device.", dl: "1. Download calendar", dlS: ".ics file goes to Downloads", pick: "2. Choose the downloaded file", pickS: "Downloads → .ics", how: "📖 How?", close: "Close"},
-    hr: {t: "📅 Termini iz Outlooka", p: "Outlook ne dozvoljava aplikaciji da sama čita kalendar. Zato ga preuzmeš kao datoteku i izabereš je – link ostaje samo na ovom uređaju.", dl: "1. Preuzmi kalendar", dlS: ".ics datoteka ide u Preuzimanja", pick: "2. Izaberi preuzetu datoteku", pickS: "Preuzimanja → .ics", how: "📖 Kako?", close: "Zatvori"}})[lang()] || {};
+  return ({sl: {t: "📅 Termini iz Outlooka", p: "Outlook ne dovoli, da bi aplikacija koledar brala sama. Zato ga preneseš kot datoteko in jo izbereš – povezava ostane samo na tej napravi.", dl: "Prenesi koledar", dlS: "če nove datoteke še nimaš – gre v Prenose", pick: "Izberi preneseno datoteko", pickS: "Prenosi → .ics", how: "📖 Kako?", close: "Zapri"},
+    de: {t: "📅 Termine aus Outlook", p: "Outlook erlaubt der App nicht, den Kalender selbst zu lesen. Deshalb lädst du ihn als Datei herunter und wählst sie aus – der Link bleibt nur auf diesem Gerät.", dl: "Kalender herunterladen", dlS: "falls noch keine neue Datei da ist – kommt in Downloads", pick: "Heruntergeladene Datei wählen", pickS: "Downloads → .ics", how: "📖 Wie?", close: "Schließen"},
+    en: {t: "📅 Appointments from Outlook", p: "Outlook does not let the app read the calendar by itself. So you download it as a file and choose it – the link stays only on this device.", dl: "Download calendar", dlS: "if you have no new file yet – goes to Downloads", pick: "Choose the downloaded file", pickS: "Downloads → .ics", how: "📖 How?", close: "Close"},
+    hr: {t: "📅 Termini iz Outlooka", p: "Outlook ne dozvoljava aplikaciji da sama čita kalendar. Zato ga preuzmeš kao datoteku i izabereš je – link ostaje samo na ovom uređaju.", dl: "Preuzmi kalendar", dlS: "ako još nemaš novu datoteku – ide u Preuzimanja", pick: "Izaberi preuzetu datoteku", pickS: "Preuzimanja → .ics", how: "📖 Kako?", close: "Zatvori"}})[lang()] || {};
 }
 function openIcsDlg() {
   const W = icsDlgWords(), url = icsUrl().trim().replace(/^webcal:\/\//i, "https://");
   let ov = document.getElementById("icsDlgOv");
   if (!ov) { ov = document.createElement("div"); ov.id = "icsDlgOv"; ov.className = "ics-ov"; document.body.appendChild(ov); ov.addEventListener("click", ev => { if (ev.target === ov || ev.target.closest("[data-icsdlg]")) ov.remove(); }); }
   ov.innerHTML = `<div class="ics-dlg" role="dialog"><div class="dn-head"><b>${esc(W.t)}</b><button type="button" class="dn-x" data-icsdlg="x" aria-label="${esc(W.close)}">✕</button></div><div class="dn-body">` +
-    `<a class="io-act ics-dl" href="${esc(url)}" target="_blank" rel="noopener noreferrer" download><span class="io-ic ics">⬇</span><span><b>${esc(W.dl)}</b><small>${esc(W.dlS)}</small></span></a>` +
+    // 22.12.2026: najprej izbira datoteke, prenos pod njo; brez ikone ⬇ (iPad jo nariše kot svoj moder gumb)
     `<button type="button" class="io-act" data-icsdlg="pick" onclick="$('icsFile').click()"><span class="io-ic ics">📂</span><span><b>${esc(W.pick)}</b><small>${esc(W.pickS)}</small></span></button>` +
+    `<a class="io-act ics-dl" href="${esc(url)}" target="_blank" rel="noopener noreferrer" download><span class="io-ic ics">📅</span><span><b>${esc(W.dl)}</b><small>${esc(W.dlS)}</small></span></a>` +
     `<button type="button" class="hlp-howbtn ics-how" data-icsdlg="how" data-helphow="cal">${esc(W.how)}</button></div></div>`;
   popPlace(ov.firstElementChild, $("icsRefresh"));
 }
@@ -17619,10 +17665,6 @@ function renderIcsLink(msg) {
   $("icsLinkSave").textContent = t.icsLinkSave;
   $("icsLinkDel").textContent = t.icsLinkDel;
   $("icsLinkDel").hidden = !url;
-  // ⬇: prava povezava na koledar (odpre jo brskalnik → .ics v Prenose); samo če je povezava vpisana
-  $("icsDownload").hidden = !url;
-  $("icsDownload").href = url ? url.trim().replace(/^webcal:\/\//i, "https://") : "#";
-  $("icsDownload").title = t.icsDownloadTip;
   if (document.activeElement !== $("icsLinkInput")) $("icsLinkInput").value = url;
   if (msg !== undefined) $("icsLinkInfo").textContent = msg;
   else if (!$("icsLinkInfo").textContent) $("icsLinkInfo").textContent = url ? t.icsLinkStored : t.icsLinkHint;
@@ -17688,39 +17730,206 @@ const DAY_END = "16:30", DAY_END_FRI = "11:00";   // 18.12.2026: petek 7:00–11
 function dayEndFor(d) { return new Date((d || localDateStr(new Date())) + "T12:00:00").getDay() === 5 ? DAY_END_FRI : DAY_END; }
 const TRAVEL_MIN = 0;   // 18.12.2026: uporabnik – brez 15-minutnih vmesnih časov (prej 15)
 function toMinutes(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+// 22.12.2026: groba ocena vožnje med naslovoma: zračna razdalja × 1,3 pri 25 km/h + 5 min parkiranje, na 5 min navzgor; isti naslov = 0
+// isti naslov v planu = ista ulica in hišna številka, tudi z drugo črko (npr. 28, 28a, 28b – isto dvorišče)
+function stopKey(x) {
+  const st = String(x.address || "").split(",")[0].trim().toLowerCase().replace(/(\d+)\s*[a-z](?![a-zäöüß0-9])/g, "$1").replace(/\s+/g, " ");
+  return `${x.plz || ""}|${st}`;
+}
+function driveMin(a, b) {
+  const x = a.tickets[0], y = b.tickets[0];
+  if (stopKey(x) === stopKey(y) || devAddrKey(x.address, x.plz) === devAddrKey(y.address, y.plz)) return 0;
+  const p = ticketCoords(x), q = ticketCoords(y);
+  return p && q ? Math.ceil((kmBetween(p, q) * 1.3 / 25 * 60 + 5) / 5) * 5 : 15;
+}
+function lateBegin(stop) {
+  return stop.begin ? " · " + esc(({sl: "začni ob {b}", de: "um {b} beginnen", en: "start at {b}", hr: "počni u {b}"}[lang()] || "").replace("{b}", hm(stop.begin))) : "";
+}
+function tightHTML(stop) {
+  const hm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, L = lang();
+  const beg = stop.begin ? " " + esc(({sl: "Začni ob {b}.", de: "Um {b} beginnen.", en: "Start at {b}.", hr: "Počni u {b}."}[L] || "").replace("{b}", hm(stop.begin))) : "";
+  if (stop.late) return "";   // »začni ob« je v isti vrstici kot zamuda (lateBegin)
+  if (stop.tight) {
+    const W = {sl: "Časovno se ne izide: termin ob {t}, vožnja približno {d}, časa je {f}.", de: "Geht sich zeitlich nicht aus: Termin um {t}, Fahrt ca. {d}, Zeit dafür: {f}.",
+      en: "Not enough time: appointment at {t}, drive about {d}, time available: {f}.", hr: "Vremenski se ne uklapa: termin u {t}, vožnja oko {d}, vremena ima {f}."}[L] || "";
+    return `<div class="late-warn">⚠ ${esc(W.replace("{t}", hm(stop.start)).replace("{d}", stop.tight.drive + " min").replace("{f}", stop.tight.free + " min"))}${beg}</div>`;
+  }
+  if (stop.moved) {
+    const W = {sl: ["Prestavljeno za termin ob {t}: pred njim ni dovolj časa (vožnja približno {d}).", "Če želiš prej, začni ob {b}."], de: ["Nach dem Termin um {t} eingeplant: davor reicht die Zeit nicht (Fahrt ca. {d}).", "Falls davor gewünscht: um {b} beginnen."],
+      en: ["Moved after the appointment at {t}: not enough time before it (drive about {d}).", "To do it before, start at {b}."], hr: ["Pomjereno poslije termina u {t}: prije njega nema dovoljno vremena (vožnja oko {d}).", "Ako želiš prije, počni u {b}."]}[L] || ["", ""];
+    return `<div class="moved-info">↕ ${esc(W[0].replace("{t}", hm(stop.moved.at)).replace("{d}", stop.moved.drive + " min"))}${stop.moved.begin !== null ? " " + esc(W[1].replace("{b}", hm(stop.moved.begin))) : ""}</div>`;
+  }
+  return "";
+}
+// 22.12.2026: ✋ ročni vrstni red dneva (vlečenje naslova v dnevnem planu). Shranjen po datumih: [{a: naslov, f: ura termina ali null}].
+// Termini ostanejo ob svoji uri; ročno postavljene naprave aplikacija ne premika nazaj, samo opozori.
+const ORDER_KEY = "inspectionPlanner_order";
+function orderAll() { try { return JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function orderSet(date, list) {
+  const o = orderAll(), now = localDateStr(new Date());
+  Object.keys(o).forEach(d => { if (d < now) delete o[d]; });
+  if (list && list.length) o[date] = list; else delete o[date];
+  try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch (e) {}
+}
+function manualSeq(stops, date) {
+  const saved = orderAll()[date];
+  if (!Array.isArray(saved) || !saved.length) return null;
+  const by = new Map(stops.map(s => [s.key, s])), seq = [];
+  saved.forEach(o => { const s = by.get(o.a); if (s && s.fixed === o.f) { seq.push(s); by.delete(o.a); } });
+  if (!seq.length) return null;
+  const rest = [...by.values()];
+  rest.filter(s => s.fixed === null).forEach(s => seq.push(s));   // nova naprava → na konec
+  rest.filter(s => s.fixed !== null).sort((a, b) => a.fixed - b.fixed).forEach(n => {   // nov termin ali druga ura → na svoje mesto
+    let now = toMinutes(DAY_START), i = 0;
+    for (; i < seq.length; i++) {
+      const s = seq[i];
+      if (s.fixed !== null) { if (s.fixed > n.fixed) break; now = Math.max(now, s.fixed) + s.duration; }
+      else { if (now + s.duration + driveMin(s, n) > n.fixed) break; now += s.duration; }
+    }
+    seq.splice(i, 0, n);
+  });
+  return seq;
+}
+// naslov prestavi pred drug naslov (before = null → na konec)
+function planMoveTo(addr, before) {
+  const seq = scheduleStops().map(s => ({a: s.key, f: s.fixed})), i = seq.findIndex(o => o.a === addr);
+  if (i < 0 || seq[i].f !== null || before === addr) return;
+  const old = seq.map(o => o.a).join("|"), it = seq.splice(i, 1)[0], j = before === null ? seq.length : seq.findIndex(o => o.a === before);
+  seq.splice(j < 0 ? seq.length : j, 0, it);
+  if (seq.map(o => o.a).join("|") === old) return;
+  remember();
+  orderSet($("date").value, seq);
+  save(); renderAll();
+}
+function orderWords() {
+  return {sl: ["Ročni vrstni red", "Samodejno"], de: ["Manuelle Reihenfolge", "Automatisch"], en: ["Manual order", "Automatic"], hr: ["Ručni redoslijed", "Automatski"]}[lang()] || ["Ročni vrstni red", "Samodejno"];
+}
+function orderBarHTML(st) {
+  if (!st.isManual) return "";
+  const W = orderWords();
+  return `<div class="ord-bar"><b>✋ ${esc(W[0])}</b><button type="button" class="small" data-ordauto="1">↺ ${esc(W[1])}</button></div>`;
+}
+$("plan").addEventListener("click", ev => {
+  if (!ev.target.closest("[data-ordauto]")) return;
+  remember(); orderSet($("date").value, null); save(); renderAll();
+});
+// Vlečenje: prst drži naslov 0,3 s (hiter poteg = navadno drsenje), miška takoj. Termini se ne premikajo.
+(() => {
+  const box = $("plan"); let d = null, eat = false;
+  const scroller = () => { for (let e = box; e && e !== document.body; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return null; };
+  function press(ev, x, y, touch) {
+    stopDrag(false);
+    const tg = ev.target; if (!tg.closest || tg.closest("button, input, label, select, summary, textarea")) return;
+    const el = tg.closest(".stop.drag-ok"); if (!el) return;
+    d = {el, addr: el.dataset.stop, x, y, cx: x, cy: y, on: false, touch, sc: null, before: undefined, t: 0, raf: 0};
+    if (touch) d.t = setTimeout(lift, 300);
+  }
+  function lift() {
+    if (!d || !d.el.isConnected) { d = null; return; }
+    clearTimeout(hlpTimer);   // ne pokaži razlage dolgega pritiska
+    d.on = true; d.sc = scroller(); d.s0 = d.sc ? d.sc.scrollTop : 0; d.w0 = scrollY;
+    // naslov ostane v okviru plana – sicer se pojavi drsnik in se vrstice med vlečenjem premaknejo
+    { const b = box.getBoundingClientRect(), r = d.el.getBoundingClientRect(); d.t0 = r.top - b.top + box.scrollTop; d.max = Math.max(0, box.scrollHeight - d.t0 - r.height); }
+    if (box.scrollHeight <= box.clientHeight + 2) box.style.overflowY = "hidden";   // brez drsnika med vlečenjem
+    d.el.classList.add("lift"); document.body.classList.add("dragging-stop");
+    d.line = document.createElement("div"); d.line.className = "drop-line";
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+    place(); d.raf = requestAnimationFrame(tick);
+  }
+  function place() {
+    const moved = (d.sc ? d.sc.scrollTop - d.s0 : 0) + (d.sc === null || d.sc !== document.scrollingElement ? scrollY - d.w0 : 0);
+    d.el.style.transform = `translateY(${Math.max(-d.t0, Math.min(d.max, d.cy - d.y + moved))}px)`;
+    if (Math.abs(d.cy - d.y) < 6 && d.before === undefined) return;
+    const all = [...box.querySelectorAll(".stop")].filter(s => s !== d.el);
+    const nx = all.find(s => { const r = s.getBoundingClientRect(); return d.cy < r.top + r.height / 2; });
+    const b = nx ? nx.dataset.stop : null;
+    if (b === d.before) return;
+    d.before = b;
+    if (nx) nx.before(d.line); else if (all.length) all[all.length - 1].after(d.line);
+  }
+  function tick() {   // ob robu se seznam sam pomika
+    if (!d || !d.on) return;
+    if (!d.el.isConnected) { stopDrag(false); return; }
+    const r = d.sc ? d.sc.getBoundingClientRect() : null, top = r ? Math.max(r.top, 0) : 0, bot = r ? Math.min(r.bottom, innerHeight) : innerHeight, E = 45;
+    const v = d.cy < top + E ? -7 : d.cy > bot - E ? 7 : 0;
+    if (v) { const s = d.sc ? d.sc.scrollTop : -1; if (d.sc) d.sc.scrollTop += v; if (!d.sc || d.sc.scrollTop === s) { if (d.cy < 200 || d.cy > innerHeight - E) window.scrollBy(0, v); } place(); }
+    d.raf = requestAnimationFrame(tick);
+  }
+  function stopDrag(drop) {
+    if (!d) return; const o = d; d = null;
+    clearTimeout(o.t); cancelAnimationFrame(o.raf);
+    if (!o.on) return;
+    box.style.overflowY = "";
+    o.el.classList.remove("lift"); o.el.style.transform = ""; document.body.classList.remove("dragging-stop"); if (o.line) o.line.remove();
+    eat = true; setTimeout(() => { eat = false; }, 350);   // po vlečenju se povezava na naslovu ne odpre
+    if (drop && o.before !== undefined) planMoveTo(o.addr, o.before);
+  }
+  box.addEventListener("touchstart", ev => { if (ev.touches.length !== 1) { stopDrag(false); return; } press(ev, ev.touches[0].clientX, ev.touches[0].clientY, true); }, {passive: true});
+  document.addEventListener("touchmove", ev => {
+    if (!d || !d.touch) return; const p = ev.touches[0];
+    if (!d.on) { if (Math.hypot(p.clientX - d.x, p.clientY - d.y) > 8) stopDrag(false); return; }
+    if (ev.cancelable) ev.preventDefault(); d.cx = p.clientX; d.cy = p.clientY; place();
+  }, {passive: false});
+  document.addEventListener("touchend", ev => { if (d && d.touch) { if (d.on && ev.cancelable) ev.preventDefault(); stopDrag(true); } }, {passive: false});
+  document.addEventListener("touchcancel", () => { if (d && d.touch) stopDrag(false); });
+  box.addEventListener("mousedown", ev => { if (ev.button === 0 && !(d && d.touch)) press(ev, ev.clientX, ev.clientY, false); });
+  document.addEventListener("mousemove", ev => { if (!d || d.touch) return; if (!(ev.buttons & 1)) { stopDrag(false); return; } d.cx = ev.clientX; d.cy = ev.clientY; if (!d.on) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 6) lift(); } else place(); });
+  document.addEventListener("mouseup", () => { if (d && !d.touch) stopDrag(true); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && d && d.on) stopDrag(false); });
+  box.addEventListener("dragstart", ev => ev.preventDefault());
+  box.addEventListener("contextmenu", ev => { if (d || eat) ev.preventDefault(); });
+  window.addEventListener("click", ev => { if (eat) { eat = false; ev.preventDefault(); ev.stopPropagation(); } }, true);
+})();
 function scheduleStops() {
   const date = $("date").value;
   const byAddress = new Map();
   plan.forEach(ticket => {
-    if (!byAddress.has(ticket.address)) byAddress.set(ticket.address, []);
-    byAddress.get(ticket.address).push(ticket);
+    const k = stopKey(ticket);
+    if (!byAddress.has(k)) byAddress.set(k, []);
+    byAddress.get(k).push(ticket);
   });
-  const stops = [...byAddress.values()].map(tickets => {
+  byAddress.forEach(l => { if (new Set(l.map(x => x.address)).size > 1) l.sort((a, b) => a.address.localeCompare(b.address, undefined, {numeric: true})); });   // 28, 28a, 28b po vrsti
+  const stops = [...byAddress.entries()].map(([key, tickets]) => {
     const booked = tickets.map(x => outlookOn(x, date)[0]).find(e => e && e.time);
-    return {tickets, duration: tickets.reduce((s, x) => s + minutesOf(x), 0), fixed: booked ? toMinutes(booked.time) : null, manual: !!(booked && booked.manual)};
+    return {key, tickets, duration: tickets.reduce((s, x) => s + minutesOf(x), 0), fixed: booked ? toMinutes(booked.time) : null, manual: !!(booked && booked.manual)};
   });
   const out = [];
   // 18.12.2026: termin pred 8:00 (npr. 7:30) → dan se začne ob terminu (ni »zamude«)
   const firstFixed = Math.min(...stops.filter(s => s.fixed !== null).map(s => s.fixed), Infinity);
   let here = originCoords(), now = Math.min(toMinutes(DAY_START), firstFixed);
   const dist = stop => { const p = ticketCoords(stop.tickets[0]); return here && p ? kmBetween(here, p) : 9999; };
+  const man = manualSeq(stops, date);
+  if (man) {
+    stops.length = 0;
+    man.forEach(s => {
+      const late = s.fixed !== null && now > s.fixed ? now - s.fixed : 0;
+      if (s.fixed !== null) now = Math.max(now, s.fixed);
+      out.push({key: s.key, tickets: s.tickets, start: now, duration: s.duration, booked: s.fixed !== null, fixed: s.fixed, manual: s.manual, late});
+      now += s.duration;
+    });
+    out.isManual = true;
+  }
   while (stops.length) {
     const nextFixed = stops.filter(s => s.fixed !== null).sort((a, b) => a.fixed - b.fixed)[0];
     let free = stops.filter(s => s.fixed === null).sort((a, b) => dist(a) - dist(b));
     // 18.12.2026: pred terminom najprej naprave na poti do termina / v njegovi bližini (najmanjši ovinek), ki gredo v čas
     if (nextFixed) {
       const tp = ticketCoords(nextFixed.tickets[0]);
-      const fits = s => (out.length ? now + TRAVEL_MIN : now) + s.duration + TRAVEL_MIN <= nextFixed.fixed;
+      const fits = s => (out.length ? now + TRAVEL_MIN : now) + s.duration + driveMin(s, nextFixed) <= nextFixed.fixed;   // 22.12.2026: tudi vožnja do termina
       const det = s => { const p = ticketCoords(s.tickets[0]); return p && tp ? (here ? kmBetween(here, p) : 0) + kmBetween(p, tp) : 9999; };
       const ok = free.filter(fits).sort((a, b) => det(a) - det(b));
       if (ok.length) free = ok.concat(free.filter(s => !ok.includes(s)));
     }
     let pick = free[0];
-    if (nextFixed && (!pick || (out.length ? now + TRAVEL_MIN : now) + pick.duration + TRAVEL_MIN > nextFixed.fixed)) pick = nextFixed;
+    if (nextFixed && (!pick || (out.length ? now + TRAVEL_MIN : now) + pick.duration + driveMin(pick, nextFixed) > nextFixed.fixed)) {
+      // 22.12.2026: brez vožnje bi šlo, z vožnjo ne → gre za termin, ob njej piše zakaj
+      free.forEach(s => { if (!s.moved && now + s.duration <= nextFixed.fixed) { const drive = driveMin(s, nextFixed); s.moved = {at: nextFixed.fixed, drive, begin: out.length ? null : nextFixed.fixed - drive - s.duration}; } });
+      pick = nextFixed;
+    }
     if (out.length) now += TRAVEL_MIN;
     const late = pick.fixed !== null && now > pick.fixed ? now - pick.fixed : 0;   // 18.12.2026: zamuda pri terminu
     if (pick.fixed !== null) now = Math.max(now, pick.fixed);
-    out.push({tickets: pick.tickets, start: now, duration: pick.duration, booked: pick.fixed !== null, manual: pick.manual, late});
+    out.push({key: pick.key, tickets: pick.tickets, start: now, duration: pick.duration, booked: pick.fixed !== null, fixed: pick.fixed, manual: pick.manual, late, moved: pick.moved});
     now += pick.duration;
     here = ticketCoords(pick.tickets[0]) || here;
     stops.splice(stops.indexOf(pick), 1);
@@ -17729,7 +17938,17 @@ function scheduleStops() {
   const kB = out.findIndex(s => s.booked);
   if (kB > 0) {
     const endBefore = out[kB - 1].start + out[kB - 1].duration, slack = out[kB].start - out[kB].late - TRAVEL_MIN - endBefore;
-    if (slack > 0) for (let i = 0; i < kB; i++) out[i].start += slack;
+    const move = slack - driveMin(out[kB - 1], out[kB]);   // 22.12.2026: pusti čas za vožnjo do termina
+    if (move > 0) for (let i = 0; i < kB; i++) out[i].start += move;
+  }
+  // 22.12.2026: do termina ni časa za vožnjo (npr. dvigalo 7:00–8:00, termin ob 8:00 drugje) → opozorilo, ure ostanejo
+  for (let i = 1; i < out.length; i++) {
+    const a = out[i - 1], b = out[i];
+    if (!b.booked) continue;
+    const free = b.start - (a.start + a.duration), drive = driveMin(a, b);
+    // ročni red: povej, kdaj bi bilo treba začeti
+    if (man && b.late + drive > free && !out.slice(0, i).some(s => s.booked)) { const g = out[0].start - (b.late + drive - free); if (g >= 300) b.begin = g; }
+    if (!b.late && free < drive) b.tight = {drive, free};
   }
   return out;
 }
@@ -17743,7 +17962,7 @@ function gapNearHTML(from, to, stop) {
   const L = {sl: ["prosto", "v bližini termina", "naprav", "nič v bližini, kar gre v ta čas", "Dodaj v plan"], de: ["frei", "in der Nähe des Termins", "Geräte", "nichts in der Nähe, das in diese Zeit passt", "In den Plan"],
     en: ["free", "near the appointment", "devices", "nothing nearby that fits this time", "Add to plan"], hr: ["slobodno", "blizu termina", "uređaja", "ništa u blizini što stane u ovo vrijeme", "Dodaj u plan"]}[lang()] || [];
   const inPlan = plannedAll();
-  const near = !tp ? [] : TICKETS.filter(x => x && !x.fromCal && !completed[x.id] && !inPlan.has(x.id) && !isLater(x) && !isNextYear(x, now) && !failActive(x) && minutesOf(x) <= mins)
+  const near = !tp ? [] : TICKETS.filter(x => x && !x.fromCal && !completed[x.id] && !inPlan.has(x.id) && !isLater(x) && !isNextYear(x, now) && !failActive(x) && minutesOf(x) + driveMin({tickets: [x]}, stop) <= mins)
     .map(x => { const p = ticketCoords(x); return {x, km: p ? kmBetween(p, tp) : 99}; })
     .filter(o => o.km <= NEAR_TERMIN_KM).sort((a, b) => a.km - b.km).slice(0, 12);
   const gk = $("date").value + "|" + from;
@@ -20010,7 +20229,7 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "22.12.2026 16:42";
+const APP_VER = "22.12.2026 18:08";
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `${w[0]} ${APP_VER} · © 2026 prijave953-art. ${w[1]}`; }
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
 function helpWords() {
@@ -20089,7 +20308,7 @@ const HELP_HOW = {
       "Pod »Objavi koledar« (Publish a calendar) izberi svoj koledar in »Lahko si ogleda vse podrobnosti« (Can view all details) – sicer ni naslovov.",
       "Klikni »Objavi« (Publish). Pokažeta se dve povezavi – kopiraj povezavo ICS (konča se z .ics).",
       "V aplikaciji: Arhiv → 📥 Uvoz/Izvoz → ⋯ Več možnosti → »Povezava do koledarja (iCal)« → prilepi → »Shrani in preizkusi«. Če piše »Povezava ni uspela«, je to pričakovano – Outlook ne dovoli neposrednega branja.",
-      "Vsak dan: tapni 📅 Termini → »⬇ 1. Prenesi koledar« (datoteka gre v Prenose) → »📂 2. Izberi preneseno datoteko« → Prenosi → datoteka .ics.",
+      "Vsak dan: tapni 📅 Termini → »Prenesi koledar« (datoteka gre v Prenose) → »📂 Izberi preneseno datoteko« → Prenosi → datoteka .ics.",
       "Če iPad namesto prenosa ponudi »Dodaj v Koledar« ali odpre koledar – ali če želiš, da se koledar vsako jutro prenese sam – naredi Kratek ukaz (glej razdelek »📲 Kratek ukaz za termine na iPadu«)."],
       "Povezava je skrivna: kdor jo ima, vidi tvoj koledar. Ne pošiljaj je nikomur (tudi ne po mailu ali v klepet). Ostane samo na tej napravi in ni v varnostni kopiji. Če »Objavi koledar« ni na voljo, ga je službeni IT izklopil."],
     ["list", "📊 Petkova lista samodejno v OneDrive (Power Automate)", "Tok v oblaku vsak petek sam shrani Excel priponko v tvoj službeni OneDrive. Urejanje je najlažje na računalniku (na iPadu urejevalnik ne drsi).", [
@@ -20121,10 +20340,10 @@ const HELP_HOW = {
       "Preizkus: tapni ▶ spodaj desno. Prvič vpraša za dovoljenje (dostop do strani / shranjevanje) → »Dovoli«. Nato v aplikaciji Datoteke → Na mojem iPadu → Termini mora biti termini.ics.",
       "Samodejno vsako jutro: zavihek »Avtomatizacija« → + → »Čas dneva« → npr. 6:00, »Tedensko« pon–pet → »Zaženi takoj« (ne »Zaženi po potrditvi«) → Naprej → izberi kratek ukaz »Termini« → Končano.",
       "Enkrat: v aplikaciji Datoteke mapo »Termini« dolgo pritisni → »Priljubljeno« – tako je v izbirniku takoj na voljo.",
-      "Vsak dan v aplikaciji: 📅 Termini → »📂 2. Izberi preneseno datoteko« → Priljubljene → Termini → termini.ics. Kljukice in plan ostanejo."],
+      "Vsak dan v aplikaciji: 📅 Termini → »📂 Izberi preneseno datoteko« → Priljubljene → Termini → termini.ics. Kljukice in plan ostanejo."],
       "Povezava je v kratkem ukazu shranjena na iPadu. Kratkega ukaza ne deli z nikomer – pri deljenju bi šla povezava zraven. iPad mora imeti ob uri zagona internet; če zjutraj ni nove datoteke, kratek ukaz zaženi ročno (▶) ali ga dodaj na domači zaslon (Deli → Dodaj na domači zaslon)."],
     ["week", "✅ Ko vse deluje – vsak dan termini, vsak teden lista", "Nastavitve so končane: Power Automate sam shranjuje listo, termini pridejo prek povezave. Ostane samo kratka rutina.", [
-      "Vsak dan (termini iz Outlooka): tapni 📅 Termini → ⬇ Prenesi koledar (ali ga je zjutraj že shranil Kratek ukaz) → 📂 Izberi datoteko .ics.",
+      "Vsak dan (termini iz Outlooka): tapni 📅 Termini → Prenesi koledar (ali ga je zjutraj že shranil Kratek ukaz) → 📂 Izberi datoteko .ics.",
       "Vsak petek (lista): Power Automate ob prihodu maila sam shrani novo listo v tvojo mapo v OneDrive – ti ne narediš nič.",
       "V aplikaciji tapni 📊 Servisni nalogi → Priljubljene → tvoja mapa → najnovejša datoteka (datum v imenu). Lista se uvozi, kljukice in plan ostanejo.",
       "Preveri petkov okvirček »📋 Petek – konec tedna«: zeleno = vse uvoženo; rdeče/utripa = nekaj še manjka.",
@@ -20145,7 +20364,7 @@ const HELP_HOW = {
       "Unter »Kalender veröffentlichen« (Publish a calendar) deinen Kalender und »Kann alle Details anzeigen« (Can view all details) wählen – sonst fehlen die Adressen.",
       "»Veröffentlichen« klicken. Es erscheinen zwei Links – den ICS-Link kopieren (endet auf .ics).",
       "In der App: Archiv → 📥 Import/Export → ⋯ Weitere Optionen → »Kalender-Link (iCal)« → einfügen → »Speichern und testen«. Steht »Link fehlgeschlagen«, ist das zu erwarten – Outlook erlaubt kein direktes Lesen.",
-      "Jeden Tag: 📅 Termine tippen → »⬇ 1. Kalender herunterladen« (Datei kommt in Downloads) → »📂 2. Heruntergeladene Datei wählen« → Downloads → .ics-Datei.",
+      "Jeden Tag: 📅 Termine tippen → »Kalender herunterladen« (Datei kommt in Downloads) → »📂 Heruntergeladene Datei wählen« → Downloads → .ics-Datei.",
       "Bietet das iPad statt Download »Zum Kalender hinzufügen« an oder öffnet den Kalender – oder soll der Kalender jeden Morgen von selbst heruntergeladen werden – mach einen Kurzbefehl (siehe Abschnitt »📲 Kurzbefehl für Termine am iPad«)."],
       "Der Link ist geheim: Wer ihn hat, sieht deinen Kalender. Niemandem schicken (auch nicht per Mail oder Chat). Er bleibt nur auf diesem Gerät und ist nicht in der Sicherung. Fehlt »Kalender veröffentlichen«, hat die Firmen-IT es deaktiviert."],
     ["list", "📊 Freitagsliste automatisch in OneDrive (Power Automate)", "Ein Cloud-Flow speichert jeden Freitag den Excel-Anhang in deinem Firmen-OneDrive. Bearbeiten am besten am Computer (am iPad scrollt der Editor nicht).", [
@@ -20177,10 +20396,10 @@ const HELP_HOW = {
       "Test: ▶ unten rechts tippen. Beim ersten Mal wird um Erlaubnis gefragt (Zugriff auf die Seite / Sichern) → »Erlauben«. Danach in der App Dateien → Auf meinem iPad → Termine muss termini.ics liegen.",
       "Automatisch jeden Morgen: Tab »Automation« → + → »Tageszeit« → z. B. 6:00, »Wöchentlich« Mo–Fr → »Sofort ausführen« (nicht »Nach Bestätigung ausführen«) → Weiter → Kurzbefehl »Termine« wählen → Fertig.",
       "Einmal: in der App Dateien den Ordner »Termine« lange drücken → »Favorit« – so ist er in der Auswahl sofort da.",
-      "Jeden Tag in der App: 📅 Termine → »📂 2. Heruntergeladene Datei wählen« → Favoriten → Termine → termini.ics. Haken und Plan bleiben."],
+      "Jeden Tag in der App: 📅 Termine → »📂 Heruntergeladene Datei wählen« → Favoriten → Termine → termini.ics. Haken und Plan bleiben."],
       "Der Link ist im Kurzbefehl am iPad gespeichert. Den Kurzbefehl mit niemandem teilen – beim Teilen ginge der Link mit. Das iPad braucht zur Startzeit Internet; liegt morgens keine neue Datei da, den Kurzbefehl von Hand starten (▶) oder zum Home-Bildschirm hinzufügen (Teilen → Zum Home-Bildschirm)."],
     ["week", "✅ Wenn alles läuft – täglich Termine, wöchentlich Liste", "Die Einrichtung ist fertig: Power Automate speichert die Liste selbst, die Termine kommen über den Link. Es bleibt nur eine kurze Routine.", [
-      "Jeden Tag (Outlook-Termine): 📅 Termine tippen → ⬇ Kalender herunterladen (oder der Kurzbefehl hat ihn morgens schon gespeichert) → 📂 .ics-Datei wählen.",
+      "Jeden Tag (Outlook-Termine): 📅 Termine tippen → Kalender herunterladen (oder der Kurzbefehl hat ihn morgens schon gespeichert) → 📂 .ics-Datei wählen.",
       "Jeden Freitag (Liste): Power Automate speichert beim Eintreffen der Mail die neue Liste selbst in deinem OneDrive-Ordner – du machst nichts.",
       "In der App 📊 Servicetickets tippen → Favoriten → dein Ordner → neueste Datei (Datum im Namen). Die Liste wird importiert, Haken und Plan bleiben.",
       "Freitags-Feld »📋 Freitag – Wochenabschluss« prüfen: grün = alles importiert; rot/blinkt = etwas fehlt noch.",
@@ -20201,7 +20420,7 @@ const HELP_HOW = {
       "Under »Publish a calendar« choose your calendar and »Can view all details« – otherwise addresses are missing.",
       "Click »Publish«. Two links appear – copy the ICS link (ends with .ics).",
       "In the app: Archive → 📥 Import/Export → ⋯ More options → »Calendar link (iCal)« → paste → »Save and test«. If it says »Link failed«, that is expected – Outlook does not allow direct reading.",
-      "Every day: tap 📅 Appointments → »⬇ 1. Download calendar« (file goes to Downloads) → »📂 2. Choose the downloaded file« → Downloads → .ics file.",
+      "Every day: tap 📅 Appointments → »Download calendar« (file goes to Downloads) → »📂 Choose the downloaded file« → Downloads → .ics file.",
       "If the iPad offers »Add to Calendar« or opens the calendar instead of downloading – or if you want the calendar downloaded by itself every morning – make a Shortcut (see section »📲 Shortcut for appointments on iPad«)."],
       "The link is secret: anyone who has it sees your calendar. Never send it to anyone (not by mail or chat). It stays only on this device and is not in the backup. If »Publish a calendar« is missing, your company IT has turned it off."],
     ["list", "📊 Friday list automatically to OneDrive (Power Automate)", "A cloud flow saves the Excel attachment to your work OneDrive every Friday. Editing is easiest on a computer (on iPad the editor does not scroll).", [
@@ -20233,10 +20452,10 @@ const HELP_HOW = {
       "Test: tap ▶ bottom right. The first time it asks for permission (access to the site / saving) → »Allow«. Then in the Files app → On My iPad → Appointments there must be termini.ics.",
       "Automatically every morning: tab »Automation« → + → »Time of Day« → e.g. 6:00, »Weekly« Mon–Fri → »Run Immediately« (not »Run After Confirmation«) → Next → choose the shortcut »Appointments« → Done.",
       "Once: in the Files app long-press the folder »Appointments« → »Favorite« – so it is right there in the picker.",
-      "Every day in the app: 📅 Appointments → »📂 2. Choose the downloaded file« → Favorites → Appointments → termini.ics. Ticks and plan stay."],
+      "Every day in the app: 📅 Appointments → »📂 Choose the downloaded file« → Favorites → Appointments → termini.ics. Ticks and plan stay."],
       "The link is stored in the Shortcut on the iPad. Do not share the Shortcut with anyone – sharing would include the link. The iPad needs internet at run time; if there is no new file in the morning, run the shortcut by hand (▶) or add it to the Home Screen (Share → Add to Home Screen)."],
     ["week", "✅ When everything works – appointments daily, list weekly", "Setup is done: Power Automate saves the list by itself, appointments come via the link. Only a short routine remains.", [
-      "Every day (Outlook appointments): tap 📅 Appointments → ⬇ Download calendar (or the Shortcut already saved it in the morning) → 📂 Choose the .ics file.",
+      "Every day (Outlook appointments): tap 📅 Appointments → Download calendar (or the Shortcut already saved it in the morning) → 📂 Choose the .ics file.",
       "Every Friday (list): when the mail arrives, Power Automate saves the new list into your OneDrive folder by itself – you do nothing.",
       "In the app tap 📊 Service tickets → Favorites → your folder → newest file (date in the name). The list is imported; ticks and plan stay.",
       "Check the Friday box »📋 Friday – end of week«: green = everything imported; red/blinking = something is still missing.",
@@ -20257,7 +20476,7 @@ const HELP_HOW = {
       "Pod »Objavi kalendar« (Publish a calendar) izaberi svoj kalendar i »Može vidjeti sve detalje« (Can view all details) – inače nema adresa.",
       "Klikni »Objavi« (Publish). Pojave se dva linka – kopiraj ICS link (završava se sa .ics).",
       "U aplikaciji: Arhiva → 📥 Uvoz/Izvoz → ⋯ Više opcija → »Link kalendara (iCal)« → zalijepi → »Spremi i testiraj«. Ako piše »Link nije uspio«, to je očekivano – Outlook ne dozvoljava direktno čitanje.",
-      "Svaki dan: dodirni 📅 Termini → »⬇ 1. Preuzmi kalendar« (datoteka ide u Preuzimanja) → »📂 2. Izaberi preuzetu datoteku« → Preuzimanja → .ics datoteka.",
+      "Svaki dan: dodirni 📅 Termini → »Preuzmi kalendar« (datoteka ide u Preuzimanja) → »📂 Izaberi preuzetu datoteku« → Preuzimanja → .ics datoteka.",
       "Ako iPad umjesto preuzimanja ponudi »Dodaj u Kalendar« ili otvori kalendar – ili ako želiš da se kalendar svako jutro sam preuzme – napravi Prečicu (vidi odjeljak »📲 Prečica za termine na iPadu«)."],
       "Link je tajan: ko ga ima, vidi tvoj kalendar. Ne šalji ga nikome (ni mailom ni u chat). Ostaje samo na ovom uređaju i nije u sigurnosnoj kopiji. Ako »Objavi kalendar« nije dostupan, službeni IT ga je isključio."],
     ["list", "📊 Petkov spisak automatski u OneDrive (Power Automate)", "Tok u oblaku svakog petka sam spremi Excel prilog u tvoj službeni OneDrive. Uređivanje je najlakše na računaru (na iPadu se uređivač ne pomjera).", [
@@ -20289,10 +20508,10 @@ const HELP_HOW = {
       "Test: dodirni ▶ dolje desno. Prvi put pita za dozvolu (pristup stranici / spremanje) → »Dozvoli«. Zatim u aplikaciji Datoteke → Na mom iPadu → Termini mora biti termini.ics.",
       "Automatski svako jutro: kartica »Automatizacija« → + → »Doba dana« → npr. 6:00, »Sedmično« pon–pet → »Pokreni odmah« (ne »Pokreni nakon potvrde«) → Dalje → izaberi prečicu »Termini« → Gotovo.",
       "Jednom: u aplikaciji Datoteke dugo pritisni mapu »Termini« → »Omiljeno« – tako je odmah dostupna u biraču.",
-      "Svaki dan u aplikaciji: 📅 Termini → »📂 2. Izaberi preuzetu datoteku« → Omiljeno → Termini → termini.ics. Kvačice i plan ostaju."],
+      "Svaki dan u aplikaciji: 📅 Termini → »📂 Izaberi preuzetu datoteku« → Omiljeno → Termini → termini.ics. Kvačice i plan ostaju."],
       "Link je spremljen u prečici na iPadu. Prečicu ne dijeli ni s kim – pri dijeljenju bi link išao s njom. iPad u vrijeme pokretanja treba internet; ako ujutro nema nove datoteke, pokreni prečicu ručno (▶) ili je dodaj na početni ekran (Dijeli → Dodaj na početni ekran)."],
     ["week", "✅ Kad sve radi – svaki dan termini, svake sedmice spisak", "Podešavanje je gotovo: Power Automate sam sprema spisak, termini dolaze preko linka. Ostaje samo kratka rutina.", [
-      "Svaki dan (termini iz Outlooka): dodirni 📅 Termini → ⬇ Preuzmi kalendar (ili ga je Prečica ujutro već spremila) → 📂 Izaberi .ics datoteku.",
+      "Svaki dan (termini iz Outlooka): dodirni 📅 Termini → Preuzmi kalendar (ili ga je Prečica ujutro već spremila) → 📂 Izaberi .ics datoteku.",
       "Svakog petka (spisak): Power Automate pri dolasku maila sam spremi novi spisak u tvoju mapu u OneDrive – ti ne radiš ništa.",
       "U aplikaciji dodirni 📊 Servisni nalozi → Omiljeno → tvoja mapa → najnovija datoteka (datum u imenu). Spisak se uveze, kvačice i plan ostaju.",
       "Provjeri petkov okvir »📋 Petak – kraj sedmice«: zeleno = sve uvezeno; crveno/treperi = nešto još nedostaje.",
