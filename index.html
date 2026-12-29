@@ -789,7 +789,9 @@
   .md-hist > small { flex: 0 0 auto; color: #12345a; font-weight: 600; }
   .md-hist button { flex: 0 0 auto; display: block; width: 100%; height: auto !important; text-align: left; padding: 7px 9px !important; min-height: 44px !important; font-size: .82rem; line-height: 1.25; white-space: normal; overflow: visible; background: #fff !important; }   /* 22.12.2026: brez stiskanja (iPad) – seznam se pomika */
   .md-hist button b { display: block; } .md-hist button small { display: block; margin-top: 1px; color: #555; font-size: .74rem; white-space: normal; }
-  .q-char { display: block; font-size: .62rem; font-weight: 600; color: #7a4fa0; line-height: 1; }
+  .q-exc { display: flex; align-items: center; justify-content: flex-end; gap: 6px; } .q-exc .q-extra { min-width: 26px; padding: 8px 0; }
+  .q-exc .q-char { width: auto !important; min-width: 50px !important; min-height: 36px !important; margin: 0; padding: 2px 8px !important; font-size: .8rem; font-weight: 600; line-height: 1; white-space: nowrap; color: #5b2a86; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 9px; }
+  .q-exc .q-char.on { background: #e6dbf3 !important; }
   .md-linked { font-size: .74rem; color: #12345a; padding: 0 0 4px 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .md-linked button { padding: 2px 8px !important; min-height: 0 !important; font-size: .74rem; }
   .md-link-list { display: flex; flex-direction: column; gap: 3px; margin: 0 0 6px 6px; }
@@ -850,7 +852,7 @@
   .dw-top .dw-now small { display: block; font-size: .7rem; color: #2e7d32; }
   .done-row .done-help { width: 26px !important; height: 24px; min-height: 24px !important; padding: 0 !important; flex: none; font-size: .8rem !important; opacity: .35; filter: grayscale(1); }
   .done-row .done-help.on { opacity: 1; filter: none; background: #fff4e0; border-color: #f0c27a; }
-  .qx-sub { margin: 10px 0 4px; font-weight: 600; font-size: .8rem; color: #7a4fa0; }
+  .qx-sub { margin: 10px 0 4px; font-weight: 600; font-size: .8rem; color: #7a4fa0; } .qx-sub:first-child { margin-top: 2px; } .qx-sub small { font-weight: 400; } .q-dist.qx-list { max-height: 340px; }
   .badge.manual-badge { background: #fff4e0; color: #8a4b00; border: 1px solid #f0c27a; }
   .icon-btn .btn-lbl { display: none; }
   @media (min-width: 761px) {
@@ -1387,7 +1389,8 @@
   .dropdown.month-due > summary { background: #fcebeb !important; border-color: #a32d2d !important; color: #791f1f !important; animation: custPulse 1.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .dropdown.month-due > summary { animation: none; } }
   .quota-stat { min-width: 0; max-width: 100%; overflow: hidden; }
-  .q-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, minmax(0, 46px)); gap: 4px; align-items: center; font-size: .8rem; padding: 3px 0; border-bottom: 1px solid #eef1f4; }
+  .q-row { display: grid; grid-template-columns: minmax(0, 1fr) 46px 100px repeat(3, 46px); gap: 4px; align-items: center; font-size: .8rem; padding: 3px 0; border-bottom: 1px solid #eef1f4; }
+  @media (max-width: 600px) { .q-row { grid-template-columns: minmax(0, 1fr) 34px 82px 40px 38px 42px; gap: 3px; } }
   .q-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .q-row .q-extra { color: #5b2a86; }
   .q-note { margin: 4px 0 0; font-size: .68rem; color: #8a96a3; line-height: 1.3; }
@@ -16764,6 +16767,15 @@ function qxListHTML(items, minus) {
   return chips + items.filter(x => x.a).map(x => `<div class="qx-item"${x.id && TICKETS.some(tk => tk.id === x.id) ? ` data-goto="${esc(x.id)}"` : ""}><span class="qx-k">${esc(minus ? "➖" : (x.k || "➕").replace(/^(😇|➕)(?=.)/u, "$1 "))}</span>` +
     `<span class="qx-a">${esc(x.a)}${x.u ? " – " + esc(x.u) : ""}</span>${x.d ? `<small>${esc(x.d.slice(8, 10) + "." + x.d.slice(5, 7) + ".")}</small>` : ""}</div>`).join("");
 }
+// 29.12.2026: odprt mesec v kvoti – najprej 😇 dobrodelne (dodane in že štete v kvoti), šele nato ostale dodatne
+function qxPlusHTML(r, onlyC) {
+  const W = qxWords(), isC = x => (x.k || "").startsWith("😇"), add = r.plus.filter(isC), rest = r.plus.filter(x => !isC(x)), n = charN(r);
+  const items = a => a.length ? qxListHTML(a, false).replace(/^<div class="qx-chips">.*?<\/div>/, "") : "", up = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const L = {sl: "že šteto v kvoti", de: "bereits in der Quote gezählt", en: "already counted in the quota", hr: "već brojano u kvoti"}[lang()];
+  if (!n) return qxListHTML(rest, false);
+  return `<p class="qx-sub">😇 ${esc(up(W.kinds["😇"]))} (${n})${r.char.length ? ` <small>· ${r.char.length} ${esc(L)}</small>` : ""}</p>${items(add)}${items(r.char)}` +
+    (rest.length && !onlyC ? `<p class="qx-sub">➕ ${esc(W.plus)} (${rest.length})</p>${qxListHTML(rest, false)}` : "");
+}
 // 18.12.2026: Arhiv → Mesečna kvota → okraj: klik na ○ = naprava opravljena danes (pozabljena / napačna kljukica); Razveljavi vrne
 function quotaTickDone(id, qk) {
   const dt = localDateStr(new Date());
@@ -17064,11 +17076,11 @@ function quotaHTML(yearArg, inWin) {
     const pct = end ? Math.min(100, Math.round(d / end * 100)) : 0;
     const on = quotaOpenMonth === k, ox = quotaOpenX.startsWith(k + "|") ? quotaOpenX.slice(8) : "";
     rows.push(`<div class="q-row q-click ${on || ox ? "on" : ""}" data-qm="${k}" role="button" tabindex="0"><span>${on ? "▾" : "▸"} ${esc(MONTHS[lang()][m - 1])}${ky !== year ? " " + ky : ""}</span><b>${s ? s.first : "–"}</b>` +
-      `<b class="q-extra q-x ${ox === "p" ? "on" : ""}" ${P || r.char.length ? `data-qx="${k}|p"` : ""}>${P ? "+" + P : "–"}${charN(r) ? `<small class="q-char">😇${charN(r)}</small>` : ""}</b>` +
+      `<span class="q-exc">${charN(r) ? `<button type="button" class="q-char ${ox === "c" ? "on" : ""}" data-qx="${k}|c" aria-expanded="${ox === "c"}" aria-label="${esc(QX.kinds["😇"])}: ${charN(r)}">😇 ${charN(r)}</button>` : ""}<b class="q-extra q-x ${ox === "p" ? "on" : ""}" ${P ? `data-qx="${k}|p"` : ""}>${P ? "+" + P : "–"}</b></span>` +
       `<b class="q-minus q-x ${ox === "m" ? "on" : ""}" ${M ? `data-qx="${k}|m"` : ""}>${M ? "−" + M : "–"}</b>` +
       `<b>${s || P ? end : "–"}</b>` +
       `<b class="q-done">${d || "–"}${end ? `<span class="q-bar"><i style="width:${pct}%"></i></span>` : ""}</b></div>` +
-      (ox ? `<div class="q-dist qx-list">${qxListHTML(ox === "p" ? r.plus : r.minus, ox === "m")}${ox === "p" && r.char.length ? `<p class="qx-sub">😇 ${esc({sl: "Dobrodelno, že šteto v kvoti", de: "Ehrenamt, bereits in der Quote gezählt", en: "Charity work, already counted in the quota", hr: "Dobrotvorno, već brojano u kvoti"}[lang()])} (${r.char.length})</p>${qxListHTML(r.char, false).replace(/^<div class="qx-chips">.*?<\/div>/, "")}` : ""}</div>` : "") + (on ? monthDistrictHTML(k) : ""));
+      (ox ? `<div class="q-dist qx-list">${ox === "m" ? qxListHTML(r.minus, true) : qxPlusHTML(r, ox === "c")}</div>` : "") + (on ? monthDistrictHTML(k) : ""));
   });
   if (!rows.length) return "";
   const h = s => esc(s).replace("-", "&shy;");
@@ -19118,7 +19130,7 @@ function wkSub(k, ok) {
   if (k === "send") return ok && f.send ? sub(`${esc(f.send.n)} · ${esc(I.where)}`) : "";
   if (k === "backup") {
     const canShare = !!(navigator.canShare && window.File);
-    return sub((ok && f.backup ? `${esc(f.backup.n)} · ${esc(I.where)}` : "") + (canShare ? ` <span class="wk-share" data-wkshare="1" role="button">📤 ${esc(I.share)}</span>` : ""));
+    return sub((ok && f.backup ? `${esc(lastFileText(f.backup))} · ${esc(I.where)}` : "") + (canShare ? ` <span class="wk-share" data-wkshare="1" role="button">📤 ${esc(I.share)}</span>` : ""));
   }
   return "";
 }
@@ -20450,6 +20462,8 @@ function ioWords() {
 // zadnje shranjene datoteke (za petkovo polje): {backup: {n, at}, send: {n, at}}
 const LASTFILE_KEY = "inspectionPlanner_lastFile";
 function lastFiles() { try { return JSON.parse(localStorage.getItem(LASTFILE_KEY) || "{}") || {}; } catch (e) { return {}; } }
+// 29.12.2026: namesto imena datoteke (ostane v jeziku, v katerem je bila shranjena) datum in ura v izbranem jeziku
+function lastFileText(e) { const s = String(e.at || ""); return `${{sl: "Zadnja", de: "Letzte", en: "Last", hr: "Zadnja"}[lang()]}: ${formatDateShort(s.slice(0, 10))} ${s.slice(11, 16)}`; }
 function noteLastFile(kind, name) { const f = lastFiles(); f[kind] = {n: name, at: nowStamp()}; try { localStorage.setItem(LASTFILE_KEY, JSON.stringify(f)); } catch (e) {} }
 // 11.12.2026: »ni poročil za uvoz« – ✕ utiša opomnik za uvoz poročil za 7 dni (nič ne utripa, če ni česa uvoziti)
 const GUTSKIP_KEY = "inspectionPlanner_gutSkip";
@@ -20469,7 +20483,7 @@ function awIoHTML(year) {
   const W = ioWords(), D = ioDue();
   const act = (id, ic, cls, title, sub, warn, file, ok) => `<button type="button" class="io-act ${warn ? "warn" : ok ? "ok" : ""}" ${id}><span class="io-ic ${cls}">${ic}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small>${file ? `<small class="io-file">${/^(⏭|🚫)/u.test(file) ? "" : "📁 "}${esc(file)}</small>` : ""}${warn ? `<small class="io-w">⚠ ${esc(warn)}</small>` : ""}</span></button>`;
   // 11.12.2026: zadnja shranjena datoteka (ime · Prenosi) pod gumbom
-  const LF = lastFiles(), fileOf = k => LF[k] ? `${LF[k].n} · ${W.where}` : "";
+  const LF = lastFiles(), fileOf = k => LF[k] ? `${lastFileText(LF[k])} · ${W.where}` : "";
   const bkA = bkAt(), bkN = bkA ? Math.round((new Date(localDateStr(new Date()) + "T12:00:00") - new Date(bkA + "T12:00:00")) / 864e5) : null;
   const sec = s => `<div class="io-h">${esc(s)}</div>`;
   // Lista in koledar: samo na glavni strani (📊 Servicetickets, 📅 Termini) – tukaj bi bila podvojena
@@ -20551,8 +20565,8 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "29.12.2026 14:02";
-const VER_NO = "1.2";   // 23.12.2026: številka verzije – ob vsaki novi verziji povečaj (1.0 → 1.1 …), datum doda gradnja
+const APP_VER = "29.12.2026 14:15";
+const VER_NO = "1.3";   // 23.12.2026: številka verzije – ob vsaki novi verziji povečaj (1.0 → 1.1 …), datum doda gradnja
 function verShort() { return APP_VER ? `V${VER_NO} (${APP_VER.split(" ")[0]})` : ""; }
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `© 2026 prijave953-art. ${w[1]}`; }   // številka verzije je samo na dnu glavne strani (#appVer)
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====

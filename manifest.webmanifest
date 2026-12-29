@@ -1,6 +1,6 @@
 ﻿{
-  "name": "Dnevni plan pregledov",
-  "short_name": "Plan pregledov",
+  "name": "Anlagenprüfung",
+  "short_name": "Anlagenprüfung",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
