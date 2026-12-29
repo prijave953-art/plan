@@ -748,6 +748,7 @@
   .tr-info > div:not(.tr-reps) { display: flex; gap: 6px; padding: 1px 0; }
   .tr-info > div > span { color: #5d6b7a; min-width: 8.5em; flex: none; }
   .tr-info b { font-weight: 500; overflow-wrap: anywhere; }
+  .tr-reps ul.tr-all { max-height: 300px; overflow-y: auto; } .tr-reps .tr-pl { display: block; color: #5d6b7a; overflow-wrap: anywhere; }
   .tr-reps { margin-top: 4px; } .tr-reps > span { color: #5d6b7a; }
   .tr-reps ul { margin: 2px 0 0; padding-left: 14px; } .tr-reps li.near { font-weight: 600; color: #0f4c81; }
   /* 9.12.2026: 🗄 Arhiv */
@@ -13693,8 +13694,8 @@ function selectedCustomers() { return [...multi.customers]; }
 function matchesSearch(ticket) {
   const query = $("search").value.trim().toLowerCase();
   if (!query) return true;
-  return [ticket.address, ticket.unit, ticket.factory, ticket.id, ticket.type, ticket.customer, ticket.district, ticket.plz]
-    .join(" ").toLowerCase().includes(query);
+  const text = [ticket.address, ticket.unit, ticket.factory, ticket.id, ticket.type, ticket.customer, ticket.district, ticket.plz].join(" ");
+  return text.toLowerCase().includes(query) || findHit(text, query);
 }
 
 // Kako dobro vstopnica ustreza izbiri. Izbira NE izloča naprav,
@@ -13870,7 +13871,7 @@ function parseICS(text) {
   return events;
 }
 function normText(s) {
-  return String(s || "").toLowerCase()
+  return String(s || "").normalize("NFC").toLowerCase()
     .replace(/ß/g, "ss").replace(/strasse|str\./g, "str")
     .replace(/[-–,;()]/g, " ").replace(/\s+/g, " ");
 }
@@ -13907,12 +13908,12 @@ function linkEvRender() {
   const score = x => { const nm = normText(x.address.split(",")[0].replace(/\s*\d.*$/, "")).trim(); let s = 0;
     if (plzE && x.plz === plzE) s += 2; nm.split(/\s+/).filter(w => w.length >= 4).forEach(w => { if (text.includes(w.slice(0, 5))) s += 3; }); return s; };
   const q = normText(lnkQ).trim();
-  const list = TICKETS.filter(x => !x.fromCal && !completed[x.id] && (!q || normText([x.address, x.unit, x.factory, x.customer].join(" ")).includes(q)))
-    .map(x => ({x, s: score(x)})).sort((a, b) => b.s - a.s || a.x.address.localeCompare(b.x.address)).slice(0, 30);
+  const LMAX = 60, lall = TICKETS.filter(x => !x.fromCal && !completed[x.id] && (!q || normText([x.address, x.unit, x.factory, x.customer].join(" ")).includes(q) || findHit([x.address, x.unit, x.factory, x.customer, x.plz].join(" "), lnkQ)))
+    .map(x => ({x, s: score(x)})).sort((a, b) => b.s - a.s || a.x.address.localeCompare(b.x.address)), list = lall.slice(0, LMAX);
   ov.innerHTML = `<div class="aw-win dn-win" role="dialog"><div class="dn-head"><b>${esc(W.title)}</b><button type="button" class="dn-x" onclick="lnkEvK=\x27\x27;linkEvRender()" aria-label="${esc(W.close)}">✕</button></div><div class="dn-body">` +
     `<div class="lnk-ev"><b>${esc(formatDateShort(e.date))} ${esc(e.time || "")}</b> · ${esc(eventText(e))}</div><p class="muted">${esc(W.hint)}</p>` +
     `<input type="search" id="lnkQ" placeholder="${esc(W.search)}" value="${esc(lnkQ)}">` +
-    `<div class="lnk-list">${list.length ? list.map(({x}) => `<button type="button" class="lnk-it" onclick="linkEvDo(\x27${x.id}\x27)"><b>${esc(x.address)}</b>${x.unit ? " – " + esc(x.unit) : ""}<small> · ${esc((TYPE_NAMES[lang()] || {})[x.type] || x.type)}${x.factory ? " · " + esc(x.factory) : ""}</small></button>`).join("") : `<p class="muted">${esc(W.none)}</p>`}</div></div>`;
+    `<div class="lnk-list">${list.length ? list.map(({x}) => `<button type="button" class="lnk-it" onclick="linkEvDo(\x27${x.id}\x27)"><b>${esc(x.address)}</b>${x.unit ? " – " + esc(x.unit) : ""}<small> · ${esc((TYPE_NAMES[lang()] || {})[x.type] || x.type)}${x.factory ? " · " + esc(x.factory) : ""}</small></button>`).join("") + (lall.length > LMAX ? `<p class="muted">… +${lall.length - LMAX}</p>` : "") : `<p class="muted">${esc(W.none)}</p>`}</div></div>`;
   const inp = document.getElementById("lnkQ"); inp.addEventListener("input", () => { lnkQ = inp.value; const pos = inp.selectionStart; linkEvRender(); const n = document.getElementById("lnkQ"); n.focus(); n.setSelectionRange(pos, pos); });
 }
 window.linkEvDo = id => {
@@ -13979,6 +13980,12 @@ function buildMatches() {
           return new RegExp("^\\s*(?:\\d+[a-z]?\\s*[-/\\s]\\s*){0,2}" + m[2].toLowerCase() + "(?![\\da-z])").test(after);
         });
         if (matched.length) break;
+      }
+      // 29.12.2026: ulica v terminu zapisana drugace kot na listi (skupaj/narazen, ae/oe/ue) - ista PLZ, ulica, stevilka in crka
+      if (!matched.length && ta) {
+        const hk = a => { const st = (String(a).split(",").map(p => p.trim()).find(p => /\d/.test(p) && !/^\d{4}\s/.test(p)) || ""); return (devNorm(st).match(/\d+\s*([a-z](?![a-z]))?/) || [])[1] || ""; };
+        const key = devAddrKey(ta.address), let0 = hk(ta.address);
+        if (/^\d{4}\|/.test(key)) matched = TICKETS.filter(t => !t.fromCal && devAddrKey(t.address, t.plz) === key && hk(t.address) === let0);
       }
       const text = tl;
       // 17.12.2026: termin omenja drugo vrsto naprave (dvigalo ↔ vrata) → ne pripnemo ga napravi druge vrste na istem naslovu
@@ -14097,7 +14104,9 @@ function calTitleAddr(title) {
   const st = /\d/.test(parts[i + 1] || "") ? parts[i + 1] : i > 0 && /\d/.test(parts[i - 1]) ? parts[i - 1]
     : parts.slice(i + 2).find(p => /\d/.test(p)) || "";
   const m = st.match(/^(\D+?\d+[a-z]?(?:\s*[-\/]\s*\d+[a-z]?)*)\s*(.*)$/i);
-  if (!m) return null;
+  const lt = !m && !st && devNorm(parts[i + 1] || "").match(LETTER_ADDR) ? parts[i + 1].match(/^(.*\s[a-h])(?:\s+(links|rechts|mitte))?$/i) : null;
+  if (!m && !lt) return null;
+  if (lt) return {address: `${lt[1].trim()}, ${parts[i]}`, unit: lt[2] || "", kind: parts.slice(0, i).join(", "), type: (calTitleAddr(`${parts.slice(0, i).join(", ")}, ${parts[i]}, X 1`) || {}).type || "elevator"};
   const kind = parts.filter((p, k) => k !== i && p !== st && !/\d/.test(p)).join(", ");
   const s = (kind + " " + title).toLowerCase();
   const type = /fahrtreppe|fahrsteig|rolltreppe/.test(s) ? "escalator" : /treppenlift|plattformlift|sitzlift/.test(s) ? "treppenlift"
@@ -14992,8 +15001,6 @@ function mdDoneAt(id, since) {
   const cut = since || localDateStr(new Date(Date.now() - 300 * 864e5));
   return Object.entries(yearLog).filter(([k, e]) => e.t === "d" && k.split("|")[1] === id && String(e.d || "") >= cut).map(([, e]) => e.d).sort().pop() || "";
 }
-let mdDoneOpen = false;
-document.addEventListener("toggle", ev => { if (ev.target && ev.target.id === "mdDone") mdDoneOpen = ev.target.open; }, true);
 function markedHelp() {
   const man = new Set(mdLoad().map(m => m.id)), y = String(new Date().getFullYear()), ids = new Set(Object.keys(lcLoad()));
   Object.entries(yearLog).forEach(([k, e]) => { if (e.t === "d" && String(e.d || "").startsWith(y) && String(e.k || "").startsWith("😇")) ids.add(k.split("|")[1]); });
@@ -15027,7 +15034,8 @@ function markedHelpHTML(mk, plain) {
 }
 function renderManualMenu() {
   const W = mdWords(), all = mdLoad(), mkAll = markedHelp(), isD = m => !!mdDoneAt(m.id, m.added);
-  const list = all.filter(m => !isD(m)), listD = all.filter(isD), mk = mkAll.filter(m => !m.d), mkD = mkAll.filter(m => m.d), nD = listD.length + mkD.length;
+  // 29.12.2026: narejene naprave gredo same iz polja; oznaka 😇/➕ in stetje ostaneta v arhivu (kljukica odstranjena -> spet v polju)
+  const list = all.filter(m => !isD(m)), mk = mkAll.filter(m => !m.d), nD = all.length - list.length + mkAll.length - mk.length;
   const stbS = stbDevLoad(), stbMiss = list.filter(m => !stbS[m.id]).length;
   $("manualSummary").textContent = `${W.title} (${list.length + mk.length})${stbMiss ? ` · 📄 ${stbDevWords()[3]} ${stbMiss}` : ""}`;
   [...$("mdStb").options].forEach((o, i) => { o.textContent = stbDevWords()[i]; });
@@ -15047,7 +15055,6 @@ function renderManualMenu() {
   $("mdKunden").innerHTML = customers.map(c => `<option value="${esc(c)}">`).join("");
   const mdFree = mdFreeEvents();
   const none = {sl: "Vse narejeno – nič ne čaka.", de: "Alles erledigt – nichts offen.", en: "All done – nothing open.", hr: "Sve obavljeno – ništa ne čeka."}[lang()];
-  const doneT = {sl: "Opravljene – štejejo v Arhivu", de: "Erledigt – zählen im Archiv", en: "Done – counted in the archive", hr: "Obavljeni – broje se u Arhivi"}[lang()];
   const rows = L => L.slice().sort((a, b) => a.address.localeCompare(b.address, undefined, {numeric: true}) || unitNumber(a) - unitNumber(b)).map(m => {
     const dup = off.some(x => x.plz === m.plz && mdNorm(x.address.split(",")[0]) === mdNorm(m.address.split(",")[0]));
     return `<div class="md-row"><button type="button" data-mdfind="${esc(m.id)}"><b>${m.cat === "extra" ? "➕" : "😇"} ${esc(m.address.split(",")[0])}${m.unit ? " – " + esc(m.unit) : ""}</b>` +
@@ -15059,8 +15066,7 @@ function renderManualMenu() {
         : mdFree.length ? `<div class="md-linked"><button type="button" class="small" data-mdlink="${esc(m.id)}">${esc(mdEvWords().link)}</button></div>` +
           (mdLinkOpen === m.id ? `<div class="md-link-list">${mdFree.map(e => `<button type="button" data-mdlinkto="${esc(m.id)}" data-k="${esc(evKey(e))}"><b>${esc(formatDateShort(e.date))} ${esc(e.time || "")}</b> <small>${esc((e.title || "").slice(0, 70))}</small></button>`).join("")}</div>` : "") : "");
   }).join("");
-  $("mdList").innerHTML = (list.length || mk.length ? rows(list) + markedHelpHTML(mk) : `<p class="muted">${esc(nD ? none : W.none)}</p>`) +
-    (nD ? `<details class="md-done" id="mdDone" ${mdDoneOpen ? "open" : ""}><summary>✓ ${esc(doneT)} (${nD})</summary>${rows(listD)}${markedHelpHTML(mkD, true)}</details>` : "");
+  $("mdList").innerHTML = (list.length || mk.length ? rows(list) + markedHelpHTML(mk) : `<p class="muted">${esc(nD ? none : W.none)}</p>`);
 }
 // ---------- 29.12.2026: »Je to ista naprava?« – ročno dodana naprava in naprava z liste na istem naslovu, podatki pa se ne ujemajo povsem ----------
 const SAME_KEY = "inspectionPlanner_mdNot";
@@ -15179,18 +15185,18 @@ function mdHistory() {
 }
 let mdHistCache = null;
 function mdHistShow() {
-  const box = $("mdHist"), q = devNorm($("mdStreet").value).replace(/[^a-z0-9]/g, "");
+  const box = $("mdHist"), q = devNorm($("mdStreet").value.trim()).replace(/strasse/g, "str").replace(/stra(s{1,2})?$/, "str").replace(/[^a-z0-9]/g, "");
   if (q.length < 3) { box.hidden = true; box.innerHTML = ""; return; }
   if (!mdHistCache) mdHistCache = mdHistory();
   const W = mdCatWords(), tn = TYPE_NAMES[lang()] || TYPE_NAMES.sl;
   // 22.12.2026: najprej ulice, ki se začnejo z vpisanim, nato beseda znotraj imena; zadetek sredi besede samo, če drugih ni
-  const rk = h => { const n = devNorm(h.street), c = n.replace(/[^a-z0-9]/g, ""); if (c.startsWith(q)) return 0; const w = n.split(/[^a-z0-9]+/); if (w.some((x, i) => i && w.slice(i).join("").startsWith(q))) return 1; return c.includes(q) ? 2 : 9; };
-  let rh = mdHistCache.map(h => [rk(h), h]).filter(([r]) => r < 9); if (rh.some(([r]) => r < 2)) rh = rh.filter(([r]) => r < 2);
-  const rm = new Map(rh.map(([r, h]) => [h, r])), hits = [...rm.keys()]
-    .sort((a, b) => rm.get(a) - rm.get(b) || a.street.localeCompare(b.street, undefined, {numeric: true}) || a.unit.localeCompare(b.unit, undefined, {numeric: true})).slice(0, 10);
+  const rk = h => { const n = devNorm(h.street).replace(/strasse/g, "str"), c = n.replace(/[^a-z0-9]/g, ""); if (c.startsWith(q)) return 0; const w = n.split(/[^a-z0-9]+/); if (w.some((x, i) => i && w.slice(i).join("").startsWith(q))) return 1; return c.includes(q) ? 2 : 9; };
+  const HMAX = 40; let rh = mdHistCache.map(h => [rk(h), h]).filter(([r]) => r < 9); if (rh.some(([r]) => r < 2)) rh = rh.filter(([r]) => r < 2);
+  const rm = new Map(rh.map(([r, h]) => [h, r])), hall = [...rm.keys()]
+    .sort((a, b) => rm.get(a) - rm.get(b) || a.street.localeCompare(b.street, undefined, {numeric: true}) || a.unit.localeCompare(b.unit, undefined, {numeric: true})), hits = hall.slice(0, HMAX);
   if (!hits.length) { box.hidden = true; box.innerHTML = ""; return; }
   box.innerHTML = `<small>${esc(W.hist)}</small>` + hits.map((h, i) => `<button type="button" data-mdh="${i}"><b>${esc(h.src)} ${esc(h.street)}${h.unit ? " – " + esc(h.unit) : ""}</b>` +
-    `<small>${[h.plz + " " + h.ort, h.type ? tn[h.type] || h.type : "", h.fab ? "Nr. " + h.fab : "", h.cust, h.d ? W.last + " " + h.d.slice(8, 10) + "." + h.d.slice(5, 7) + "." + h.d.slice(0, 4) : ""].filter(s => s && s.trim()).map(esc).join(" · ")}</small></button>`).join("");
+    `<small>${[h.plz + " " + h.ort, h.type ? tn[h.type] || h.type : "", h.fab ? "Nr. " + h.fab : "", h.cust, h.d ? W.last + " " + h.d.slice(8, 10) + "." + h.d.slice(5, 7) + "." + h.d.slice(0, 4) : ""].filter(s => s && s.trim()).map(esc).join(" · ")}</small></button>`).join("") + (hall.length > HMAX ? `<small>… +${hall.length - HMAX}</small>` : "");
   box._hits = hits; box.hidden = false;
 }
 $("mdStreet").addEventListener("input", () => { mdHistCache = null; mdHistShow(); });
@@ -15928,14 +15934,14 @@ function renderWhere() {
   const ql = q.toLowerCase(), seen = new Set(hits.map(x => x.id));
   Object.entries(yearLog).forEach(([k, e]) => {
     if (e.t !== "d") return; const id = k.split("|")[1];
-    if (seen.has(id) || !(`${e.a} ${e.u} ${e.f}`.toLowerCase().includes(ql))) return; seen.add(id);
+    if (seen.has(id) || !findHit(`${e.a} ${e.u} ${e.f}`, ql)) return; seen.add(id);
     rows.push(`<div class="wh-row"><span class="wh-a">${esc(String(e.a || "").split(",")[0])}${e.u ? " – " + esc(e.u) : ""}</span><span class="wh-tags"><span class="wh-t wh-done">✓ ${esc(W.done)} ${esc(dm(e.d))}</span><span class="wh-t">${esc(W.gone)}</span></span></div>`);
   });
   // 📝 zapiski naprav, ki jih ni več na listi
   const liveKeys = new Set(TICKETS.map(x => dnKey(x)));
   Object.entries(dnLoad()).forEach(([k, en]) => {
     if (liveKeys.has(k) || !en || !Array.isArray(en.n) || !en.n.length) return;
-    if (!(`${en.a} ${en.u} ${k} ${en.n.map(n => n.t).join(" ")}`.toLowerCase().includes(ql))) return;
+    if (!findHit(`${en.a} ${en.u} ${k} ${en.n.map(n => n.t).join(" ")}`, ql)) return;
     const last = en.n[en.n.length - 1];
     rows.push(`<div class="wh-row"><span class="wh-a">${esc(en.a || "")}${en.u ? " – " + esc(en.u) : ""}</span><span class="wh-tags"><span class="wh-t">${esc(W.gone)}</span><span class="wh-t wh-note wh-note-full">📝 ${esc(dnDm(last.d))}: ${esc(last.t)}${en.n.length > 1 ? ` (+${en.n.length - 1})` : ""}</span></span></div>`);
   });
@@ -16447,7 +16453,7 @@ function archHTML(inWin) {
   // 10.12.2026: v oknu Arhiv (inWin) samo ✓ in ⛔ – termini so v zavihku Termini, iskanje v Iskanje, leto v glavi
   const all = archItems(year).filter(e => !inWin || e.kind !== "t"), q = inWin ? "" : devNorm(archQuery.trim());
   const flt = inWin && archFilter === "t" ? "all" : archFilter;
-  const hit = e => !q || devNorm(`${e.a} ${e.u} ${(logInfo(e.id) || {}).factory || ""}`).includes(q);
+  const hit = e => !q || findHit(`${e.a} ${e.u} ${(logInfo(e.id) || {}).factory || ""}`, archQuery);
   const shown = all.filter(e => (flt === "all" || e.kind === flt) && hit(e)).sort((a, b) => b.d.localeCompare(a.d) || String(a.a).localeCompare(String(b.a)));
   const cnt = k => all.filter(e => (k === "all" || e.kind === k) && hit(e)).length;
   const chips = (inWin ? ["all", "d", "f"] : ["all", "d", "f", "t"]).map(k => `<button type="button" class="arch-chip ${flt === k ? "on" : ""}" data-archf="${k}">${k === "d" ? "✓ " : k === "f" ? "⛔ " : k === "t" ? "📌 " : ""}${esc(A[k])} ${cnt(k)}</button>`).join("");
@@ -19895,12 +19901,40 @@ function devHasOld(d) {
   if (d.old === undefined) { const y = String(new Date().getFullYear()); d.old = Object.values(d.a).some(l => l.some(e => (e.d || "9999") < y)); }
   return d.old;
 }
-function devNorm(s) { return String(s || "").toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue"); }
+function devNorm(s) { return String(s || "").normalize("NFC").toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue"); }
+// 29.12.2026: iskanje naslova ne glede na zapis: Str. = Strasse, ulica skupaj ali narazen, PLZ brez kraja (1010 Probeweg 5)
+const FIND_MEMO = new Map();
+function findNorm(s) {
+  s = String(s || "");
+  let r = FIND_MEMO.get(s);
+  if (!r) {
+    const n = devNorm(s.replace(/\u2560\u00ea/g, "\u0308").replace(/\u251c\u0192/g, "\u00df").normalize("NFC")).replace(/strasse/g, "str");
+    r = {n, w: new Set(n.split(/[^a-z0-9]+/).filter(Boolean)), c: n.replace(/[^a-z0-9]/g, "")};
+    if (FIND_MEMO.size > 8000) FIND_MEMO.clear();
+    FIND_MEMO.set(s, r);
+  }
+  return r;
+}
+function findHit(text, query) {
+  const raw = devNorm(String(query || "").normalize("NFC").trim());
+  if (!raw || devNorm(text).includes(raw)) return true;
+  const q = raw.replace(/strasse/g, "str").replace(/stra(s{1,2})?$/, "str"), h = findNorm(text);
+  if (!/[a-z]/.test(q)) return false;   // samo stevilke: natancno kot doslej
+  const c = q.replace(/[^a-z0-9]/g, "");
+  if (c.length >= 3 && h.c.includes(c)) return true;
+  // vse besede morajo biti v besedilu; hisna stevilka mora biti cela (19 ne najde 190 ali 2019)
+  const words = q.split(/[^a-z0-9]+/).filter(Boolean);
+  return words.length > 1 && words.every(w => /^\d+$/.test(w) ? h.w.has(w) || (w.length > 4 && h.c.includes(w)) : h.c.includes(w));
+}
 // "Mustergasse 12-14, 1100 Wien" in "1100 Wien, Mustergasse 12-14 STG 01" → "1100|mustergasse12"
+var LETTER_ADDR = /^([a-z][^\d]{3,}?)\s+([a-h])(?:\s+(links|rechts|mitte))?$/;
 function devAddrKey(a, plz) {
   const s = String(a || ""), parts = s.split(",").map(x => x.trim()).filter(Boolean);
   const pz = plz || (s.match(/\b(\d{4})\s+\D/) || [])[1] || "";
   const st = parts.find(p => /\d/.test(p) && !/^\d{4}\s/.test(p)) || "";
+  // 29.12.2026: ulica brez hisne stevilke, s crko stavbe (Probehain A links) -> ulica + crka; poveze se samo z enako zapisanim naslovom
+  const lt = !st && pz && parts.map(p => devNorm(p).match(LETTER_ADDR)).find(Boolean);
+  if (lt) return `${pz}|${lt[1].replace(/strasse|str\./g, "str").replace(/[^a-z]/g, "")}-${lt[2]}`;
   const r = devNorm(st).match(/^(.*?[a-z.])\s*(\d+)/);
   if (!r) return "";
   return `${pz}|${r[1].replace(/strasse|str\./g, "str").replace(/[^a-z]/g, "")}${r[2]}`;
@@ -20269,7 +20303,7 @@ function gutDistrictHTML(list, exp) {
   const m = new Map();
   list.forEach(x => {
     const r = String(x.a || "").match(/\b(\d{4})\s+([^,]+)/);
-    const key = r ? `${r[1]} ${VIENNA_DISTRICTS[r[1]] || r[2].trim()}` : "–";
+    const key = r ? `${r[1]} ${VIENNA_DISTRICTS[r[1]] || r[2].trim().replace(/^Sankt\s+/i, "St. ")}` : "–";
     (m.get(key) || m.set(key, []).get(key)).push(Object.assign({}, x, {f: x.a}));
   });
   if (!m.size) return "";
@@ -20359,11 +20393,13 @@ function terminYearRows(year) {
   }
   const allRep = terminYearRows.c.m, fixes = awFix();
   const out = rows.map(e => {
-    const k = devAddrKey(e.a);
     // 9.12.2026: ročni popravki iz Arhiva (odpadel / prestavljen / poročilo obstaja)
     const fx = e.s === "o" || e.s === "m" ? fixes[awFixKey(e)] || null : null, dd = fx && fx.moved || e.d;
+    // 29.12.2026: termin, povezan z napravo z drugace zapisanim naslovom: porocilo iscemo tudi pod naslovom iz koledarja
+    let k = devAddrKey(e.a);
+    if (e.s === "o" && !near(k, dd)) { const ta = calTitleAddr(e.ti || ""), k2 = ta ? devAddrKey(ta.address) : ""; if (k2 && k2 !== k && near(k2, dd)) k = k2; }
     const reps = (allRep.get(k) || []).slice().sort((a, b) => (b.dr || b.d || "").localeCompare(a.dr || a.d || ""));
-    e = Object.assign({}, e, {reps});
+    e = Object.assign({}, e, {reps, rk: k});
     // Outlook (in ročni) = dejanski termini → ✓/⚠; Excel lista = koliko terminov je dodeljenih v mesecu (samo štetje)
     let st = e.s === "x" ? "list" : fx && fx.cancel ? "cancel" : dd > today ? "fut" : (fx && fx.pdf) || near(k, dd) ? "ok" : (fx && fx.tick && yearLog[fx.tick]) || ticked(k, dd) ? "done" : "miss";
     // 9.12.2026: vrata na 2 leti – letos brez poročila, lani pa je bilo poročilo na tem naslovu → »🚪 2-letni« (ne ⚠)
@@ -20378,7 +20414,7 @@ function terminYearRows(year) {
   const pool = new Map(), gap = (x, d) => (new Date(x + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5;
   const poolOf = k => { if (!pool.has(k)) pool.set(k, (allRep.get(k) || []).map(x => x.dr || x.d).filter(Boolean)); return pool.get(k); };
   out.filter(e => e.st === "ok" && !(e.fx && e.fx.pdf)).forEach(e => {
-    const p = poolOf(devAddrKey(e.a)), i = p.findIndex(x => { const g = gap(x, e.dd); return g >= 0 && g <= 3; });
+    const p = poolOf(e.rk), i = p.findIndex(x => { const g = gap(x, e.dd); return g >= 0 && g <= 3; });
     if (i >= 0) p.splice(i, 1);
   });
   out.filter(e => e.st === "miss").sort((a, b) => String(a.dd).localeCompare(String(b.dd))).forEach(e => {
@@ -20434,6 +20470,12 @@ function terminMon(e) {
   if (k && (terminDoneByAddr().get(k) || []).some(x => x.d >= from && x.d < e.d && (!eu || !x.u || x.u === eu))) return e.d.slice(0, 7);
   return `${y}-${String(e.pm).padStart(2, "0")}`;
 }
+// 29.12.2026: pri terminu so vidna VSA porocila naslova (prej najvec 6) z oznako naprave (npr. 19 5-6 2)
+function repPlace(x) {
+  const s = String(x.f || "").replace(/\.pdf$/i, "").replace(/^\d{4}\s+[^,]+,\s*/, "").trim() || String(x.a || "").replace(/^\d{4}\s+[^,]+,\s*/, "").trim();
+  return s.slice(0, 70);
+}
+function repsSorted(l) { return l.slice().sort((a, b) => (b.dr || b.d || "").localeCompare(a.dr || a.d || "") || repPlace(a).localeCompare(repPlace(b), "de", {numeric: true})); }
 function terminRepHTML(year, exp) {
   const T = terminWords(), rows = terminYearRows(year);
   const ic = {ok: "✓", early: "✓", miss: "⚠", fut: "🕒", open: "⏳", two: "🚪", list: "📋", done: "☑", cancel: "✕"}, src = {o: "📅", x: "📋", m: "✍"};
@@ -20456,7 +20498,7 @@ function terminRepHTML(year, exp) {
     const li = (a, b) => b ? `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>` : "";
     const near = e.d && e.reps.length ? e.reps.reduce((p, x) => Math.abs(new Date((x.dr || x.d) + "T12:00:00") - new Date(e.d + "T12:00:00")) < Math.abs(new Date((p.dr || p.d) + "T12:00:00") - new Date(e.d + "T12:00:00")) ? x : p) : null;
     return `<div class="tr-info">${li(I[0], T[e.s])}${li(I[1], e.ti)}${li(I[2], e.lo)}${e.s === "o" ? li(I[3], String(e.n || 0)) : ""}${li(I[4], e.no)}${li(I[5], e.fa)}${e.s === "x" ? li(I[9], fmtY(e.f)) : ""}` +
-      `<div class="tr-reps"><span>📄 ${esc(I[6])}</span>${e.reps.length ? `<ul>${e.reps.slice(0, 6).map(x => `<li class="${x === near ? "near" : ""}">${esc(fmtY(x.dr || x.d))} · ${esc(kindL(x))}${x.an ? " · " + esc(x.an) : ""}${x === near ? ` <small>(${esc(I[8])})</small>` : ""}</li>`).join("")}</ul>` : `<p class="muted">${esc(I[7])}</p>`}</div></div>`;
+      `<div class="tr-reps"><span>📄 ${esc(I[6])}${e.reps.length ? ` (${e.reps.length})` : ""}</span>${e.reps.length ? `<ul class="tr-all">${repsSorted(e.reps).map(x => `<li class="${x === near ? "near" : ""}">${esc(fmtY(x.dr || x.d))} · ${esc(kindL(x))}${x.an ? " · " + esc(x.an) : ""}${repPlace(x) ? `<small class="tr-pl">${esc(repPlace(x))}</small>` : ""}${x === near ? ` <small>(${esc(I[8])})</small>` : ""}</li>`).join("")}</ul>` : `<p class="muted">${esc(I[7])}</p>`}</div></div>`;
   };
   const row = e => `<details class="tr-it st-${e.st}"><summary class="tr-row"><span class="tr-d">${e.s === "x" ? esc(e.k || "📌") : esc(fmtD(e.d))}${e.t ? `<small>${esc(e.t)}</small>` : ""}</span>` +
     `<span class="tr-a">${esc(e.a || "–")}${e.u ? " · " + esc(e.u) : ""}${e.c ? `<small>${esc(e.c)}</small>` : ""}</span><span class="tr-s" title="${esc(T[e.s])}">${src[e.s]}</span><span class="tr-st" title="${esc(T[e.st])}">${ic[e.st]}</span></summary>${info(e)}</details>`;
@@ -20694,8 +20736,8 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "29.12.2026 14:52";
-const VER_NO = "1.5";   // 23.12.2026: številka verzije – ob vsaki novi verziji povečaj (1.0 → 1.1 …), datum doda gradnja
+const APP_VER = "29.12.2026 16:28";
+const VER_NO = "1.0";   // 23.12.2026: številka verzije – ob vsaki novi verziji povečaj (1.0 → 1.1 …), datum doda gradnja
 function verShort() { return APP_VER ? `V${VER_NO} (${APP_VER.split(" ")[0]})` : ""; }
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `© 2026 prijave953-art. ${w[1]}`; }   // številka verzije je samo na dnu glavne strani (#appVer)
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
@@ -21096,12 +21138,12 @@ function awPaths(m, rows, dlog) {
     const k = devAddrKey(x.a);
     const o = take(O, usedO, e => devAddrKey(e.a) === k);
     const t = own(o ? awFixKey(o) : awFixKey({s: "x", d: m, a: x.a, u: x.u})) || take(ticks, usedT, e => devAddrKey(e.a) === k && ((x.fa && e.f === x.fa) || (x.u && e.u === x.u))) || (o && take(ticks, usedT, e => devAddrKey(e.a) === k && awInWin(e.d, o.dd || o.d)));
-    out.push({a: x.a, u: x.u, x, added: !!(q.firstAt && x.f && x.f > q.firstAt), o, t, pdf: pdfFor(k, o && (o.dd || o.d), t && t.d),
+    out.push({a: x.a, u: x.u, x, added: !!(q.firstAt && x.f && x.f > q.firstAt), o, t, pdf: pdfFor(k, o && (o.dd || o.d), t && t.d) || (o && pdfFor(o.rk, o.dd || o.d)) || "",
       key: o ? awFixKey(o) : awFixKey({s: "x", d: m, a: x.a, u: x.u}), pm: x.pm, fa: x.fa});
   });
   O.filter(o => !usedO.has(o)).forEach(o => {
     const k = devAddrKey(o.a), t = own(awFixKey(o)) || take(ticks, usedT, e => devAddrKey(e.a) === k && !String(e.id).startsWith("arch:") && awInWin(e.d, o.dd || o.d));
-    out.push({a: o.a, u: o.u, x: null, o, t, pdf: pdfFor(k, o.dd || o.d, t && t.d), two: o.st === "two", key: awFixKey(o), pm: o.pm});
+    out.push({a: o.a, u: o.u, x: null, o, t, pdf: pdfFor(k, o.dd || o.d, t && t.d) || pdfFor(o.rk, o.dd || o.d), two: o.st === "two", key: awFixKey(o), pm: o.pm});
   });
   ticks.filter(t => !usedT.has(t)).forEach(t => out.push({a: t.a, u: t.u, x: null, o: null, t, pdf: pdfFor(devAddrKey(t.a), t.d), key: awFixKey({s: "t", d: t.d, a: t.a, u: t.u}), pm: t.pm, fa: t.f}));
   out.forEach(p => {
@@ -21172,7 +21214,7 @@ function awOverviewHTML(year) {
   const W = awWords(), q = devNorm(awQ.trim());
   let res = `<p class="muted">${esc(W.min)}</p>`;
   if (q.length >= 3) {
-    const hit = s => devNorm(s).includes(q), L = Object.values(terminLog()), desc = (a, b) => String(b.d || b.f || "").localeCompare(String(a.d || a.f || ""));
+    const hit = s => findHit(s, awQ), L = Object.values(terminLog()), desc = (a, b) => String(b.d || b.f || "").localeCompare(String(a.d || a.f || ""));
     const kindL = x => (GUT_KINDS.find(g => g[0] === gutKind(x)) || [])[1] || "";
     const sec = (title, arr, line) => arr.length ? `<div class="aw-sr-h">${esc(title)} <small>${arr.length}</small></div>` + arr.slice(0, 40).map(line).join("") + (arr.length > 40 ? `<p class="muted">… +${arr.length - 40}</p>` : "") : "";
     const row = (d, a, sub) => `<div class="aw-sr-r"><span>${esc(d)}</span><span>${esc(a)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></div>`;
@@ -21455,7 +21497,7 @@ async function saveStatsPdf(year, gall, done, fmt) {
   bars(L[0], gutGroups(devs, "bj", GUT_YEARS));
   bars(L[1], gutGroups(devs, "hs", GUT_STOPS));
   const dm = new Map();
-  gall.forEach(x => { const r = String(x.a || "").match(/\b(\d{4})\s+([^,]+)/); const k = r ? `${r[1]} ${VIENNA_DISTRICTS[r[1]] || r[2].trim()}` : "–"; dm.set(k, (dm.get(k) || 0) + 1); });
+  gall.forEach(x => { const r = String(x.a || "").match(/\b(\d{4})\s+([^,]+)/); const k = r ? `${r[1]} ${VIENNA_DISTRICTS[r[1]] || r[2].trim().replace(/^Sankt\s+/i, "St. ")}` : "–"; dm.set(k, (dm.get(k) || 0) + 1); });
   bars(L[2], [...dm.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
   // mesečna kvota + okraji po mesecih (tekoče leto)
   if (String(year) === localDateStr(new Date()).slice(0, 4)) {
@@ -21503,7 +21545,7 @@ async function saveStatsXlsx(year, gall, done, fmt) {
   gutGroups(devs, "bj", GUT_YEARS).forEach(([l, n]) => { if (n) grp.push([L[11], l, n]); });
   gutGroups(devs, "hs", GUT_STOPS).forEach(([l, n]) => { if (n) grp.push([L[12], l, n]); });
   const dm = new Map();
-  gall.forEach(x => { const r = String(x.a || "").match(/\b(\d{4})\s+([^,]+)/); const k = r ? `${r[1]} ${VIENNA_DISTRICTS[r[1]] || r[2].trim()}` : "–"; dm.set(k, (dm.get(k) || 0) + 1); });
+  gall.forEach(x => { const r = String(x.a || "").match(/\b(\d{4})\s+([^,]+)/); const k = r ? `${r[1]} ${VIENNA_DISTRICTS[r[1]] || r[2].trim().replace(/^Sankt\s+/i, "St. ")}` : "–"; dm.set(k, (dm.get(k) || 0) + 1); });
   [...dm.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).forEach(([k, n]) => grp.push([L[10], k, n]));
   const curYear = String(year) === localDateStr(new Date()).slice(0, 4), q = curYear ? quotaExportRows() : {quota: [], dist: []};
   // 1. list »Pregled«: vse na enem listu (predogled na iPadu/telefonu pokaže samo prvi list)
