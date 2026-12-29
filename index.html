@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Dnevni plan pregledov
+  Anlagenprüfung
   (c) 2026 prijave953-art. Vse pravice pridrzane. / All rights reserved.
   Kopiranje, spreminjanje in prodaja brez dovoljenja niso dovoljeni.
   Copying, modifying or selling without permission is not allowed.
@@ -11,14 +11,14 @@
 <meta name="author" content="prijave953-art">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dnevni plan pregledov</title>
+<title>Anlagenprüfung</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plan pregledov">
+<meta name="apple-mobile-web-app-title" content="Anlagenprüfung">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, Arial, sans-serif; color: #172033; background: #f3f6fa; }
@@ -826,6 +826,7 @@
   .md-row { display: flex; align-items: center; gap: 4px; }
   .md-row > button:first-child { flex: 1 1 auto !important; width: auto !important; min-width: 0; text-align: left; }
   .md-row > button.small { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding: 4px 8px !important; }
+  .md-mk { flex: 1 1 auto; min-width: 0; padding: 6px 10px; } .md-row > .done-help { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; min-height: 0 !important; padding: 4px 10px !important; } .md-mk-t { margin: 10px 0 4px; font-weight: 700; color: #12345a; }
   .md-row small { display: block; color: var(--muted, #5d6b7a); }
   .md-row small.md-dup { color: #b71c1c; font-weight: 600; }
   .dw-day.fut { background: #f3f7fd; border-color: #d6e4fb; }
@@ -1458,7 +1459,7 @@
     html body .plan-box .pin-link { position: relative; } html body .plan-box .pin-link::after { content: ""; position: absolute; inset: -10px -14px -10px -6px; }   /* večja površina za dotik, videz isti */
   }
   button, [title] { -webkit-touch-callout: none; }
-  .app-ver { margin: 6px 0 18px; text-align: center; font-size: .75rem; color: #667; } .app-ver:empty { display: none; }
+  .brand-text h1 { display: inline-block; } .app-ver { display: inline-block; margin-left: 8px; font-size: .75rem; color: #667; white-space: nowrap; } .app-ver:empty { display: none; }
 #awTitle .aw-ver { display: block; font-size: .68rem; font-weight: 400; color: #778; line-height: 1.2; margin-top: 1px; }
   /* 11.12.2026: gumb Arhiv brez pike – obarvan cel gumb (kot ostala polja): zelena / oranžna / rdeča */
   .route-row #archTop.bk-g { border-color: #2e7d32 !important; background: #eef8f0 !important; color: #1b5e20 !important; }
@@ -1726,8 +1727,8 @@
 <header>
   <div class="brand" id="myLogo" style="display:none"></div>
   <div class="brand-text">
-    <h1 id="title">Dnevni plan pregledov</h1>
-    <div id="subtitle">Predlog lahko pregledate, dopolnite in potrdite.</div>
+    <h1 id="title">Anlagenprüfung</h1><small id="appVer" class="app-ver"></small>
+    <div id="subtitle">Načrtovanje pregledov dvigal</div>
   </div>
   <div class="header-search">
     <label for="search" id="searchLabel" class="sr-only">Iskanje: naslov, naprava ali tovarniška številka</label>
@@ -2049,7 +2050,6 @@
 
 
 </main>
-<p id="appVer" class="app-ver"></p>
 
 <!-- Obvestilo z gumbom Razveljavi -->
 <div class="toast" id="toast" hidden role="status">
@@ -12595,7 +12595,7 @@ const TYPE_NAMES = {
 
 const TEXT = {
   hr: {
-    title:"Dnevni plan pregleda", subtitle:"Prijedlog možete pregledati, dopuniti i potvrditi.",
+    title:"Anlagenprüfung", subtitle:"Planiranje pregleda liftova",
     date:"Datum", district:"Okrug", customer:"Stranka", month:"Mjesec",
     search:"Pretraga: adresa, uređaj ili fabrički broj", language:"Jezik", searchPh:"Traži adresu, stranku, fab. br.",
     deviceCount:"Broj uređaja dnevno (do 30)", deviceCountAuto:"7 (petak 3)",
@@ -12641,7 +12641,7 @@ const TEXT = {
     icsSummary:"Pregled", icsAuto:"Automatski iz Outlooka", icsManual:"Ručno uvezeno", weekend:"je vikend", movedTo:"premješteno na", nextDayTitle:"Termini sljedeći radni dan", manualTermin:"Upisan termin", terminTitle:"Upis termina", terminTime:"Vrijeme", terminSave:"Sačuvaj", terminRemove:"Ukloni termin", terminCancel:"Odustani", terminBtn:"Termin", terminAll:"Termin za sve", terminFixed:"termin", originFound:"Pronađeno", originSearching:"Tražim adresu …", originNotFound:"Adresa nije pronađena – koristi se poštanski broj.", originOffline:"Nema interneta – koristi se poštanski broj.", originPlzOnly:"Koristi se poštanski broj (za tačnu adresu kliknite Primijeni uz internet).", currentLocation:"📍 Trenutna lokacija (mobitel)", gpsMapsFallback:"Google Maps će kao polazište koristiti trenutnu lokaciju mobitela. Radijus i udaljenosti računaju se bez nje.", gpsInsecure:"Pretraživač ne dozvoljava GPS za datoteku na mobitelu.", gpsDenied:"Pristup lokaciji je odbijen (dozvolite ga u postavkama pretraživača).", gpsTimeout:"Lokacija nije pronađena na vrijeme.", gpsUnavailable:"Lokacija nije dostupna (uključite GPS).", gpsSearching:"Tražim lokaciju …", nSelected:"izabrano", toastAdded:"Dodano u plan", toastRemoved:"Uklonjeno iz plana", toastDone:"Obavljeno", terminiShort:"termin", removeFilter:"Ukloni filter", filtersTitle:"Filtri", printPlan:"Ispiši", mapOffline:"Karta treba internet.", inPlanBadge:"U planu", doneDay:"Dan", doneUnknownDay:"Bez datuma", statsDoneToday:"Obavljeno taj dan", importMenu:"Uvezi/Izvezi", importIcs:"Outlook kalendar (.ics)", importXls:"Spisak uređaja – Excel", importPdf:"Spisak uređaja – PDF", importIcsClear:"Ukloni uvezene termine", listResetBtn:"Vrati automatski spisak", listAuto:"Spisak (automatski)", listManual:"Spisak (ručno uvezen)", xlsImported:"Uvezeno iz Excela", xlsNoCoords:"Nove adrese bez tačnih koordinata (koristi se poštanski broj)", xlsBadColumns:"U Excelu nedostaju kolone PLZ, Ort ili Strasse.", importOffline:"Za uvoz Excel/PDF potreban je internet.", importFailed:"Datoteku nije moguće pročitati.", pdfNotRecognized:"U PDF-u nije pronađen nijedan fabrički broj s spiska – za novi spisak koristite Excel.", pdfAllOpen:"Svi uređaji s spiska još su u PDF-u (još otvoreni)", pdfFound:"Pronađeno u PDF-u", pdfMissing:"Više nije u PDF-u", pdfConfirm:"Označiti uređaje kojih više nema u PDF-u kao obavljene?", pdfMarked:"Označeno kao obavljeno", pdfImported:"Pronađeno u PDF-u", pdfNew:"novih", pdfGone:"više nije na spisku", pdfInfo:"s napomenom (Info/Klärungsbedarf)", pdfReplace:"Zamijeniti spisak uređaja ovim PDF-om? (Kvačice »obavljeno« ostaju.)", noFilterHint:"Za prijedlog dnevnog plana izaberite filtar: Bezirk, stranka ili mjesec – ili »Predloži sam«.", autoPick:"Predloži sam", aroundTermin:"najbliže terminu", terminTop:"Termini", notOnList:"nije na spisku", notOnListLong:"Nije na spisku – nedostaje tehnički list? 📞 Pozovi kancelariju", splitLess:"− 1 dan", splitMore:"+ 1 dan", splitWarn:"{name}: {n} otvorenih uređaja – više od {limit} dnevno. Prijedlog: podijeliti na {d} dana ({split}); danas prvi dio.", overWarn:"Plan + prijedlog = {n} uređaja – više od {limit} (cijela adresa ostaje zajedno)."
   },
   sl: {
-    title:"Dnevni plan pregledov", subtitle:"Predlog lahko pregledate, dopolnite in potrdite.",
+    title:"Anlagenprüfung", subtitle:"Načrtovanje pregledov dvigal",
     date:"Datum", district:"Okrožje", customer:"Stranka", month:"Mesec",
     search:"Iskanje: naslov, naprava ali tovarniška številka", language:"Jezik", searchPh:"Išči naslov, stranko, tov. št.",
     deviceCount:"Število naprav na dan (do 30)", deviceCountAuto:"7 (petek 3)",
@@ -12687,7 +12687,7 @@ const TEXT = {
     icsSummary:"Pregled", icsAuto:"Samodejno iz Outlooka", icsManual:"Ročno uvoženo", weekend:"je vikend", movedTo:"premaknjeno na", nextDayTitle:"Termini naslednji delovni dan", manualTermin:"Vpisan termin", terminTitle:"Vpis termina", terminTime:"Ura", terminSave:"Shrani", terminRemove:"Odstrani termin", terminCancel:"Prekliči", terminBtn:"Termin", terminAll:"Termin za vse", terminFixed:"termin", originFound:"Najdeno", originSearching:"Iščem naslov …", originNotFound:"Naslov ni najden – uporabljena je poštna številka.", originOffline:"Ni interneta – uporabljena je poštna številka.", originPlzOnly:"Uporabljena je poštna številka (za točen naslov kliknite Uporabi z internetom).", currentLocation:"📍 Trenutna lokacija (telefon)", gpsMapsFallback:"Google Maps bo kot začetek uporabil trenutno lokacijo telefona. Radij in razdalje se računajo brez nje.", gpsInsecure:"Brskalnik datoteki na telefonu ne dovoli GPS.", gpsDenied:"Dostop do lokacije je zavrnjen (dovolite ga v nastavitvah brskalnika).", gpsTimeout:"Lokacija ni bila najdena pravočasno.", gpsUnavailable:"Lokacija ni na voljo (vklopite GPS).", gpsSearching:"Iščem lokacijo …", nSelected:"izbranih", toastAdded:"Dodano v plan", toastRemoved:"Odstranjeno iz plana", toastDone:"Opravljeno", terminiShort:"termin", removeFilter:"Odstrani filter", filtersTitle:"Filtri", printPlan:"Natisni", mapOffline:"Zemljevid potrebuje internet.", inPlanBadge:"V planu", doneDay:"Dan", doneUnknownDay:"Brez datuma", statsDoneToday:"Opravljeno ta dan", importMenu:"Uvozi/Izvozi", importIcs:"Outlook koledar (.ics)", importXls:"Seznam naprav – Excel", importPdf:"Seznam naprav – PDF", importIcsClear:"Odstrani uvožene termine", listResetBtn:"Vrni samodejni seznam", listAuto:"Seznam (samodejno)", listManual:"Seznam (ročno uvožen)", xlsImported:"Uvoženo iz Excela", xlsNoCoords:"Novi naslovi brez točnih koordinat (uporabi se poštna številka)", xlsBadColumns:"V Excelu manjkajo stolpci PLZ, Ort ali Strasse.", importOffline:"Za uvoz Excel/PDF je potreben internet.", importFailed:"Datoteke ni bilo mogoče prebrati.", pdfNotRecognized:"V PDF ni najdena nobena tovarniška številka iz seznama – za nov seznam uporabite Excel.", pdfAllOpen:"Vse naprave iz seznama so še v PDF (še odprte)", pdfFound:"Najdeno v PDF", pdfMissing:"Ni več v PDF", pdfConfirm:"Naprave, ki jih ni več v PDF, označim kot opravljene?", pdfMarked:"Označeno kot opravljeno", pdfImported:"V PDF najdenih", pdfNew:"novih", pdfGone:"ni več v seznamu", pdfInfo:"z opombo (Info/Klärungsbedarf)", pdfReplace:"Zamenjam seznam naprav s tem PDF? (Kljukice »opravljeno« ostanejo.)", noFilterHint:"Za predlog dnevnega plana izberite filter: Prednostni Bezirk, Kunde ali Mesec – ali »Predlagaj sam«.", autoPick:"Predlagaj sam", aroundTermin:"najbližje terminu", terminTop:"Termini", notOnList:"ni na listi", notOnListLong:"Ni na listi – manjka tehnični list? 📞 Pokliči pisarno", splitLess:"− 1 dan", splitMore:"+ 1 dan", splitWarn:"{name}: {n} odprtih naprav – več kot {limit} na dan. Predlog: razdeli na {d} dni ({split}); danes prvi del.", overWarn:"Plan + predlog = {n} naprav – več kot {limit} (cel naslov ostane skupaj)."
   },
   de: {
-    title:"Tagesplan für Prüfungen", subtitle:"Vorschlag prüfen, ergänzen und bestätigen.",
+    title:"Anlagenprüfung", subtitle:"Planung der Aufzugsprüfungen",
     date:"Datum", district:"Bezirk", customer:"Kunde", month:"Monat",
     search:"Suche: Adresse, Gerät oder Fabriknummer", language:"Sprache", searchPh:"Adresse, Kunde, Fabr.-Nr. suchen",
     deviceCount:"Anzahl Geräte pro Tag (bis 30)", deviceCountAuto:"7 (Freitag 3)",
@@ -12733,7 +12733,7 @@ const TEXT = {
     icsSummary:"Prüfung", icsAuto:"Automatisch aus Outlook", icsManual:"Manuell importiert", weekend:"ist Wochenende", movedTo:"verschoben auf", nextDayTitle:"Termine am nächsten Arbeitstag", manualTermin:"Eingetragener Termin", terminTitle:"Termin eintragen", terminTime:"Uhrzeit", terminSave:"Speichern", terminRemove:"Termin entfernen", terminCancel:"Abbrechen", terminBtn:"Termin", terminAll:"Termin für alle", terminFixed:"Termin", originFound:"Gefunden", originSearching:"Adresse wird gesucht …", originNotFound:"Adresse nicht gefunden – PLZ wird verwendet.", originOffline:"Kein Internet – PLZ wird verwendet.", originPlzOnly:"Es wird die PLZ verwendet (für die genaue Adresse mit Internet auf Übernehmen klicken).", currentLocation:"📍 Aktueller Standort (Handy)", gpsMapsFallback:"Google Maps verwendet den aktuellen Standort des Handys als Start. Radius und Entfernungen werden ohne ihn berechnet.", gpsInsecure:"Der Browser erlaubt GPS für eine Datei am Handy nicht.", gpsDenied:"Standortzugriff verweigert (in den Browser-Einstellungen erlauben).", gpsTimeout:"Standort wurde nicht rechtzeitig gefunden.", gpsUnavailable:"Standort nicht verfügbar (GPS einschalten).", gpsSearching:"Standort wird gesucht …", nSelected:"ausgewählt", toastAdded:"Zum Plan hinzugefügt", toastRemoved:"Aus dem Plan entfernt", toastDone:"Erledigt", terminiShort:"Termin", removeFilter:"Filter entfernen", filtersTitle:"Filter", printPlan:"Drucken", mapOffline:"Die Karte braucht Internet.", inPlanBadge:"Im Plan", doneDay:"Tag", doneUnknownDay:"Ohne Datum", statsDoneToday:"Erledigt an diesem Tag", importMenu:"Import/Export", importIcs:"Outlook-Kalender (.ics)", importXls:"Geräteliste – Excel", importPdf:"Geräteliste – PDF", importIcsClear:"Importierte Termine entfernen", listResetBtn:"Automatische Liste wiederherstellen", listAuto:"Liste (automatisch)", listManual:"Liste (manuell importiert)", xlsImported:"Aus Excel importiert", xlsNoCoords:"Neue Adressen ohne genaue Koordinaten (PLZ wird verwendet)", xlsBadColumns:"Im Excel fehlen die Spalten PLZ, Ort oder Strasse.", importOffline:"Für den Excel/PDF-Import wird Internet benötigt.", importFailed:"Die Datei konnte nicht gelesen werden.", pdfNotRecognized:"Im PDF wurde keine Fabriknummer aus der Liste gefunden – für eine neue Liste Excel verwenden.", pdfAllOpen:"Alle Geräte der Liste sind noch im PDF (noch offen)", pdfFound:"Im PDF gefunden", pdfMissing:"Nicht mehr im PDF", pdfConfirm:"Geräte, die nicht mehr im PDF sind, als erledigt markieren?", pdfMarked:"Als erledigt markiert", pdfImported:"Im PDF gefunden", pdfNew:"neu", pdfGone:"nicht mehr in der Liste", pdfInfo:"mit Hinweis (Info/Klärungsbedarf)", pdfReplace:"Geräteliste durch dieses PDF ersetzen? (Haken »erledigt« bleiben.)", noFilterHint:"Für einen Tagesplan-Vorschlag einen Filter wählen: Bezirk, Kunde oder Monat – oder »Selbst vorschlagen«.", autoPick:"Selbst vorschlagen", aroundTermin:"nächstgelegen zum Termin", terminTop:"Termine", notOnList:"nicht in der Liste", notOnListLong:"Nicht in der Liste – Stammblatt fehlt? 📞 Büro anrufen", splitLess:"− 1 Tag", splitMore:"+ 1 Tag", splitWarn:"{name}: {n} offene Geräte – mehr als {limit} pro Tag. Vorschlag: auf {d} Tage aufteilen ({split}); heute der erste Teil.", overWarn:"Plan + Vorschlag = {n} Geräte – mehr als {limit} (ganze Adresse bleibt zusammen)."
   },
   en: {
-    title:"Daily inspection plan", subtitle:"Review, edit, and confirm the proposed plan.",
+    title:"Anlagenprüfung", subtitle:"Lift inspection planning",
     date:"Date", district:"District", customer:"Customer", month:"Month",
     search:"Search: address, device, or factory number", language:"Language", searchPh:"Search address, customer, factory no.",
     deviceCount:"Devices per day (up to 30)", deviceCountAuto:"7 (Friday 3)",
@@ -14977,10 +14977,30 @@ function stbDevHTML(devs, done) {
   if (done && ok) return "";
   return `<label class="stb-chk ${ok ? "on" : ""}" title="${esc(ok ? W[1] : W[2])}"><input type="checkbox" ${ok ? "checked" : ""} data-ids="${esc(m.map(x => x.id).join(","))}" onchange="toggleStbDev(this.dataset.ids, this.checked)"> 📄 ${esc(ok ? W[1] : W[0])}${!ok && m.length > 1 ? ` (${miss.length}/${m.length})` : ""}</label>`;
 }
+// 29.12.2026: z gumbom 😇 označene naprave (z liste ali že opravljene) – v istem meniju pod ročno dodanimi in v njegovem številu
+function markedHelp() {
+  const man = new Set(mdLoad().map(m => m.id)), y = String(new Date().getFullYear()), ids = new Set(Object.keys(lcLoad()));
+  Object.entries(yearLog).forEach(([k, e]) => { if (e.t === "d" && String(e.d || "").startsWith(y) && String(e.k || "").startsWith("😇")) ids.add(k.split("|")[1]); });
+  return [...ids].filter(id => !man.has(id)).map(id => {
+    const x = TICKETS.find(t => t.id === id), cat = idCat(id);
+    const d = completed[id] || Object.entries(yearLog).filter(([k, e]) => e.t === "d" && k.split("|")[1] === id).map(([, e]) => e.d).sort().pop() || "";
+    const e = d ? yearLog[`d|${id}|${d}`] : null;
+    if (!cat || (!x && !e) || (x && x.manual)) return null;
+    return {id, cat, d, a: String((x ? x.address : e.a) || "").split(",")[0], u: (x ? x.unit : e.u) || "", live: !!x && !completed[id]};
+  }).filter(Boolean).sort((a, b) => a.a.localeCompare(b.a, undefined, {numeric: true}) || a.u.localeCompare(b.u, undefined, {numeric: true}));
+}
+function markedHelpHTML(mk) {
+  if (!mk.length) return "";
+  const L = {sl: ["Označene z 😇", "opravljeno", "odprto"], de: ["Mit 😇 markiert", "erledigt", "offen"], en: ["Marked with 😇", "done", "open"], hr: ["Označeni sa 😇", "obavljeno", "otvoreno"]}[lang()];
+  return `<p class="md-mk-t">${esc(L[0])} (${mk.length})</p>` + mk.map(m => {
+    const txt = `<b>${m.cat === "extra" ? "➕" : "😇"} ${esc(m.a)}${m.u ? " – " + esc(m.u) : ""}</b><small>${m.d ? "✓ " + esc(L[1]) + " " + esc(formatDateShort(m.d)) : esc(L[2])}</small>`;
+    return `<div class="md-row">${m.live ? `<button type="button" data-mdfind="${esc(m.id)}">${txt}</button>` : `<div class="md-mk">${txt}</div>`}${doneHelpBtn(m)}</div>`;
+  }).join("");
+}
 function renderManualMenu() {
-  const W = mdWords(), list = mdLoad();
+  const W = mdWords(), list = mdLoad(), mk = markedHelp();
   const stbS = stbDevLoad(), stbMiss = list.filter(m => !stbS[m.id]).length;
-  $("manualSummary").textContent = `${W.title} (${list.length})${stbMiss ? ` · 📄 ${stbDevWords()[3]} ${stbMiss}` : ""}`;
+  $("manualSummary").textContent = `${W.title} (${list.length + mk.length})${stbMiss ? ` · 📄 ${stbDevWords()[3]} ${stbMiss}` : ""}`;
   [...$("mdStb").options].forEach((o, i) => { o.textContent = stbDevWords()[i]; });
   [["mdStreetL", "street"], ["mdPlzL", "plz"], ["mdOrtL", "ort"], ["mdBezirkL", "bezirk"], ["mdTypeL", "type"], ["mdStgL", "stg"], ["mdUnitL", "unit"], ["mdKundeL", "kunde"], ["mdMonthL", "month"], ["mdFabL", "fab"], ["mdTermL", "termin"]]
     .forEach(([id, k]) => { $(id).textContent = W[k]; });
@@ -14997,7 +15017,7 @@ function renderManualMenu() {
   $("mdStreets").innerHTML = streets.map(s => `<option value="${esc(s)}">`).join("");
   $("mdKunden").innerHTML = customers.map(c => `<option value="${esc(c)}">`).join("");
   const mdFree = mdFreeEvents();
-  $("mdList").innerHTML = !list.length ? `<p class="muted">${esc(W.none)}</p>` : list.slice().sort((a, b) => a.address.localeCompare(b.address, undefined, {numeric: true}) || unitNumber(a) - unitNumber(b)).map(m => {
+  $("mdList").innerHTML = (!list.length ? (mk.length ? "" : `<p class="muted">${esc(W.none)}</p>`) : list.slice().sort((a, b) => a.address.localeCompare(b.address, undefined, {numeric: true}) || unitNumber(a) - unitNumber(b)).map(m => {
     const dup = off.some(x => x.plz === m.plz && mdNorm(x.address.split(",")[0]) === mdNorm(m.address.split(",")[0]));
     return `<div class="md-row"><button type="button" data-mdfind="${esc(m.id)}"><b>${m.cat === "extra" ? "➕" : "😇"} ${esc(m.address.split(",")[0])}${m.unit ? " – " + esc(m.unit) : ""}</b>` +
       `<small>${esc(m.customer || "–")} · ${esc(m.plz)} ${esc(m.district)} · ${esc(mdWords().month)}: ${esc(m.month)}${m.factory ? " · " + esc(m.factory) : ""}${m.kind && m.kind !== "regular" ? " · " + esc(gutTL(m.kind)) : ""}</small>${dup ? `<small class="md-dup">${esc(W.dup)}</small>` : ""}</button>` +
@@ -15007,7 +15027,7 @@ function renderManualMenu() {
       (m.ev ? `<div class="md-linked">${esc(mdEvWords().linked)}: ${esc(formatDateShort(m.ev.split("|")[0]))} ${esc(m.ev.split("|")[1] || "")} <button type="button" class="small" data-mdunlink="${esc(m.id)}">${esc(mdEvWords().unlink)}</button></div>`
         : mdFree.length ? `<div class="md-linked"><button type="button" class="small" data-mdlink="${esc(m.id)}">${esc(mdEvWords().link)}</button></div>` +
           (mdLinkOpen === m.id ? `<div class="md-link-list">${mdFree.map(e => `<button type="button" data-mdlinkto="${esc(m.id)}" data-k="${esc(evKey(e))}"><b>${esc(formatDateShort(e.date))} ${esc(e.time || "")}</b> <small>${esc((e.title || "").slice(0, 70))}</small></button>`).join("")}</div>` : "") : "");
-  }).join("");
+  }).join("")) + markedHelpHTML(mk);
 }
 // ---------- 29.12.2026: »Je to ista naprava?« – ročno dodana naprava in naprava z liste na istem naslovu, podatki pa se ne ujemajo povsem ----------
 const SAME_KEY = "inspectionPlanner_mdNot";
@@ -18919,8 +18939,8 @@ $("syncShare").addEventListener("click", async () => {
   const text = $("syncText").value;
   try {
     const file = new File([text], syncFileName(), {type: "application/json"});
-    if (navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({files: [file], title: "Dnevni plan – stanje"});
-    else await navigator.share({title: "Dnevni plan – stanje", text});
+    if (navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({files: [file], title: "Anlagenprüfung"});
+    else await navigator.share({title: "Anlagenprüfung", text});
     syncDone();
   } catch (e) { if (e && e.name !== "AbortError") $("syncMsg").textContent = "⚠ " + words().syncUseCopy; }
 });
@@ -20531,8 +20551,8 @@ function awEl() {
   return ov;
 }
 // 13.12.2026: verzija + © v glavi Arhiva (vpiše build_aplikacija.ps1; na PC prazno)
-const APP_VER = "29.12.2026 13:08";
-const VER_NO = "1.1";   // 23.12.2026: številka verzije – ob vsaki novi verziji povečaj (1.0 → 1.1 …), datum doda gradnja
+const APP_VER = "29.12.2026 14:02";
+const VER_NO = "1.2";   // 23.12.2026: številka verzije – ob vsaki novi verziji povečaj (1.0 → 1.1 …), datum doda gradnja
 function verShort() { return APP_VER ? `V${VER_NO} (${APP_VER.split(" ")[0]})` : ""; }
 function appVerText() { const w = {sl: ["Verzija", "Vse pravice pridržane."], de: ["Version", "Alle Rechte vorbehalten."], en: ["Version", "All rights reserved."], hr: ["Verzija", "Sva prava pridržana."]}[lang()] || ["Verzija", "Vse pravice pridržane."]; return `© 2026 prijave953-art. ${w[1]}`; }   // številka verzije je samo na dnu glavne strani (#appVer)
 // ===== 19.12.2026: ❓ Znaki – legenda vseh znakov + dolg pritisk (pol sekunde) pokaže razlago =====
